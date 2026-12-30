@@ -1,0 +1,45 @@
+.jungle-popover .jungle-canonical-grid { display: grid; grid-template-columns: 156px minmax(0, 1fr); gap: 12px; }
+.jungle-popover .jungle-canonical-info { display: grid; align-content: start; gap: 10px; min-width: 0; }
+.jungle-popover .jungle-champion-tab { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.jungle-popover .jungle-champion-tab img { border-radius: 3px; flex: none; }
+.jungle-popover .jungle-tabs-viewport { width: 100%; min-width: 0; flex: 0 0 auto; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; scrollbar-color: rgba(155, 176, 198, .65) transparent; }
+.jungle-popover .jungle-tabs-viewport::-webkit-scrollbar { height: 6px; }
+.jungle-popover .jungle-tabs-viewport::-webkit-scrollbar-thumb { border-radius: 6px; background: rgba(155, 176, 198, .65); }
+.jungle-popover .jungle-tabs-viewport .jungle-tabs.ui-tabs { width: max-content; min-width: 100%; max-width: none; overflow: visible; }
+.jungle-popover .jungle-summary-title { margin-bottom: 5px; font-size: 12px; font-weight: 700; }
+.jungle-popover .jungle-summary-body { display: grid; gap: 4px; }
+.jungle-popover .jungle-summary-row { display: flex; flex-wrap: wrap; gap: 5px; font-size: 11px; align-items: center; }
+.jungle-popover .jungle-summary-muted, .jungle-popover .jungle-summary-bar { opacity: .65; }
+.jungle-popover .jungle-objective-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; font-size: 11px; }
+.jungle-popover .jungle-objective-item { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
+.jungle-popover .jungle-objective-svg { width: 14px; height: 14px; }
+.jungle-popover .jungle-gank-map, .jungle-popover .jungle-clear-map { position: relative; flex: none; overflow: visible; }
+.jungle-popover .jungle-gank-map-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 4px; }
+.jungle-popover .jungle-gank-map-overlay { position: absolute; inset: 0; width: 100%; height: 100%; }
+.jungle-popover .jungle-gank-position-dot, .jungle-popover .jungle-gank-heat-cell { position: absolute; width: 4px; height: 4px; border-radius: 50%; transform: translate(-50%, -50%); }
+.jungle-popover .jungle-gank-kill-marker, .jungle-popover .jungle-kill-mark { position: absolute; width: 7px; height: 7px; transform: translate(-50%, -50%); }
+.jungle-popover .jungle-gank-kill-marker span, .jungle-popover .jungle-kill-mark span, .jungle-popover .jungle-legend-kill span { position: absolute; top: 50%; left: 0; width: 7px; height: 1.5px; background: currentColor; transform: rotate(45deg); }
+.jungle-popover .jungle-gank-kill-marker span + span, .jungle-popover .jungle-kill-mark span + span, .jungle-popover .jungle-legend-kill span + span { transform: rotate(-45deg); }
+.jungle-popover .jungle-pref-legend { display: grid; gap: 4px; margin-top: 5px; font-size: 10px; }
+.jungle-popover .jungle-legend-row, .jungle-popover .jungle-legend-hint { display: flex; gap: 6px; align-items: center; position: relative; }
+.jungle-popover .jungle-legend-dot-grid, .jungle-popover .jungle-legend-kill-grid { display: flex; gap: 5px; width: 35px; }
+.jungle-popover .jungle-legend-dot { width: 5px; height: 5px; border-radius: 50%; }
+.jungle-popover .jungle-legend-kill { position: relative; width: 7px; height: 7px; }
+.jungle-popover .jungle-legend-hint-body { display: none; }
+.jungle-popover .jungle-legend-hint:hover .jungle-legend-hint-body { display: block; position: absolute; top: 100%; left: 0; width: 220px; padding: 7px; background: #101b2b; z-index: 2; }
+.jungle-popover .jungle-clear-summary { grid-column: 1 / -1; display: flex; gap: 16px; align-items: start; }
+.jungle-popover .jungle-clear-lines { flex: 1; min-width: 0; display: grid; gap: 12px; font-size: 11px; }
+.jungle-popover .jungle-clear-side, .jungle-popover .jungle-clear-side-body { display: grid; gap: 5px; }
+.jungle-popover .jungle-camp-dot { position: absolute; width: 10px; height: 10px; border-radius: 50%; transform: translate(-50%, -50%); background: #55a8ef; border: 1px solid #fff; z-index: 1; }
+.jungle-popover .jungle-camp-dot.red-side { background: #ef626c; }
+.jungle-popover .jungle-camp-dot.invade { outline: 2px solid #f4b840; }
+.jungle-popover .jungle-camp-popover { display: none; }
+.jungle-popover .jungle-camp-dot:hover .jungle-camp-popover { display: grid; gap: 3px; position: absolute; bottom: 14px; left: -30px; width: 170px; background: #101b2b; border: 1px solid #65758b; padding: 6px; z-index: 2; }
+.jungle-popover .jungle-camp-value { display: none; }
+.jungle-popover .jungle-kill-mark.level3 { color: #60a5fa; }
+.jungle-popover .jungle-kill-mark.level4 { color: #f6bb50; }
+.jungle-popover .jungle-canonical-note { grid-column: 1 / -1; }
+@media (max-width: 420px) {
+  .jungle-popover .jungle-canonical-grid { grid-template-columns: minmax(0, 1fr); }
+  .jungle-popover .jungle-clear-summary { flex-wrap: wrap; }
+}

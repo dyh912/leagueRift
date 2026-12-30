@@ -1,0 +1,4 @@
+img.lcu-image-placeholder {
+  background: rgba(128, 144, 170, 0.12);
+  object-fit: contain;
+}

@@ -1,0 +1,648 @@
+.match-history-page .match-overview-jungle-card {
+  min-width: 0;
+}
+
+.match-history-page .match-overview-jungle-card .jungle-pathing-hover {
+  width: 100%;
+  display: block;
+}
+
+.match-history-page .match-overview-jungle-card .jungle-pathing-trigger.compact-card {
+  width: 100%;
+}
+
+.match-history-page .match-detail-inline {
+  padding-bottom: 8px;
+}
+
+.match-history-page .match-detail-panel.inline {
+  min-height: 0;
+}
+
+.match-history-page .match-detail-panel.inline .detail-content {
+  padding: 10px 12px;
+  overflow-x: auto;
+  overflow-y: visible;
+}
+
+.match-history-page .match-detail-panel.inline .match-overview-teams {
+  display: grid;
+  gap: 8px;
+}
+
+.match-history-page .match-detail-panel.inline .detail-augments-cell {
+  gap: 3px;
+}
+
+.match-history-page .match-detail-panel.inline .detail-augments {
+  grid-auto-rows: 20px;
+  gap: 2px;
+}
+
+.match-history-page .match-detail-panel.inline .detail-augments-empty {
+  color: rgba(255,255,255,.48);
+  font-size: 14px;
+  line-height: 1;
+}
+
+.match-history-page .match-detail-panel .match-card-timeline {
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.match-history-page .match-detail-panel .timeline-view-tabs {
+  width: fit-content;
+  max-width: 100%;
+  display: inline-flex;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 8px;
+  background: rgba(255,255,255,.035);
+}
+
+.match-history-page .match-detail-panel .timeline-view-tabs button {
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  color: #9faaba;
+  background: transparent;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.match-history-page .match-detail-panel .timeline-view-tabs button.active {
+  color: #edf4fb;
+  background: rgba(119,185,232,.16);
+}
+
+.match-history-page .match-detail-panel .stats-line {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 204px;
+  gap: 12px;
+  align-items: start;
+}
+
+.match-history-page .match-detail-panel .stats-line-main,
+.match-history-page .match-detail-panel .stats-line-side,
+.match-history-page .match-detail-panel .stats-line-empty {
+  min-width: 0;
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: 8px;
+  background: #111720;
+}
+
+.match-history-page .match-detail-panel .stats-line-main {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 10px 12px 12px;
+}
+
+.match-history-page .match-detail-panel .stats-line-current-player {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 8px 34px minmax(0,1fr);
+  align-items: center;
+  gap: 8px;
+}
+
+.match-history-page .match-detail-panel .stats-line-current-player > i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.match-history-page .match-detail-panel .stats-line-current-player img {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.match-history-page .match-detail-panel .stats-line-current-player strong,
+.match-history-page .match-detail-panel .stats-line-current-player span {
+  min-width: 0;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.match-history-page .match-detail-panel .stats-line-current-player strong {
+  color: #edf2f8;
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+.match-history-page .match-detail-panel .stats-line-current-player span {
+  margin-top: 2px;
+  color: #8d98a8;
+  font-size: 10px;
+}
+
+.match-history-page .match-detail-panel .stats-line-slider {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 42px minmax(0,1fr) 42px;
+  gap: 8px;
+  align-items: center;
+  color: #9aa5b4;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.match-history-page .match-detail-panel .stats-line-slider input {
+  min-width: 0;
+}
+
+.match-history-page .match-detail-panel .stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 10px 12px;
+}
+
+.match-history-page .match-detail-panel .stat-cell {
+  min-width: 0;
+  padding: 0 2px;
+  border-radius: 0;
+  background: transparent;
+}
+
+.match-history-page .match-detail-panel .stat-label {
+  color: #a8b3c2;
+  font-size: 11px;
+}
+
+.match-history-page .match-detail-panel .stat-value {
+  margin-top: 3px;
+  overflow: hidden;
+  color: #f6f9fd;
+  font-size: 18px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.match-history-page .match-detail-panel .stats-line-side {
+  width: 204px;
+  min-height: 0;
+  max-height: 430px;
+  display: grid;
+  grid-template-rows: auto minmax(0,1fr);
+  gap: 8px;
+  padding: 8px;
+}
+
+.match-history-page .match-detail-panel .stats-line--no-map .stats-line-side {
+  grid-template-rows: minmax(0,1fr);
+}
+
+.match-history-page .match-detail-panel .stats-line-map {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #0f141a;
+}
+
+.match-history-page .match-detail-panel .stats-line-map img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  opacity: .92;
+}
+
+.match-history-page .match-detail-panel .stats-line-map b {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgba(255,255,255,.9);
+  border-radius: 50%;
+  background: #f0c45d;
+  box-shadow: 0 0 0 4px rgba(240,196,93,.16);
+}
+
+.match-history-page .match-detail-panel .stats-line-roster {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding-right: 1px;
+}
+
+.match-history-page .match-detail-panel .stats-line-roster > strong {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 0 0 2px;
+  color: #9aa6b6;
+  background: #171a20;
+  font-size: 10px;
+}
+
+.match-history-page .match-detail-panel .stats-line-roster button {
+  min-width: 0;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 12px 6px 22px minmax(0,1fr);
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: #dce4ee;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.match-history-page .match-detail-panel .stats-line-roster button:hover,
+.match-history-page .match-detail-panel .stats-line-roster button.selected {
+  border-color: rgba(137,178,255,.26);
+  background: rgba(105,139,211,.13);
+}
+
+.match-history-page .match-detail-panel .stats-line-radio {
+  width: 12px;
+  height: 12px;
+  border: 1px solid rgba(150,163,190,.5);
+  border-radius: 50%;
+  background: rgba(255,255,255,.03);
+}
+
+.match-history-page .match-detail-panel .stats-line-roster button.selected .stats-line-radio {
+  border-color: #bda2ff;
+  box-shadow: inset 0 0 0 4px #171a20;
+  background: #bda2ff;
+}
+
+.match-history-page .match-detail-panel .stats-line-roster button > i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.match-history-page .match-detail-panel .stats-line-roster img {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.match-history-page .match-detail-panel .stats-line-roster button > span:last-child {
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+
+.match-history-page .match-detail-panel .stats-line-roster b,
+.match-history-page .match-detail-panel .stats-line-roster em {
+  min-width: 0;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.match-history-page .match-detail-panel .stats-line-roster b {
+  color: #eef4fb;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.match-history-page .match-detail-panel .stats-line-roster em {
+  color: #8f9bad;
+  font-size: 9px;
+  font-style: normal;
+}
+
+.match-history-page .match-detail-panel .chart-layout.match-timeline-chart {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 238px;
+  gap: 12px;
+  align-items: stretch;
+}
+
+.match-history-page .match-detail-panel .match-timeline-chart-panel,
+.match-history-page .match-detail-panel .match-timeline-chart-controls {
+  min-width: 0;
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: 8px;
+  background: #101720;
+}
+
+.match-history-page .match-detail-panel .match-timeline-chart-panel {
+  position: relative;
+  min-height: 560px;
+  display: grid;
+  grid-template-rows: auto minmax(0,1fr);
+  padding: 14px 16px 12px;
+}
+
+.match-history-page .match-detail-panel .match-timeline-chart-panel h4 {
+  margin: 0 0 6px;
+  color: #eef4fb;
+  font-size: 15px;
+}
+
+.match-history-page .match-detail-panel .match-timeline-chart-panel svg {
+  width: 100%;
+  height: 100%;
+  min-height: 500px;
+  display: block;
+  overflow: hidden;
+}
+
+.match-history-page .match-detail-panel .match-timeline-chart-panel line {
+  stroke: rgba(255,255,255,.18);
+  stroke-width: 1;
+}
+
+.match-history-page .match-detail-panel .match-timeline-chart-panel polyline {
+  fill: none;
+  stroke-width: 3.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 4px rgba(0,0,0,.35));
+}
+
+.match-history-page .match-detail-panel .match-timeline-chart-panel .axis-label,
+.match-history-page .match-detail-panel .match-timeline-chart-panel .axis-title {
+  fill: #aeb9c8;
+  font-size: 12px;
+}
+
+.match-history-page .match-detail-panel .match-timeline-chart-panel .axis-title {
+  font-weight: 700;
+}
+
+.match-history-page .match-detail-panel .chart-empty {
+  position: absolute;
+  inset: 54px 18px 12px;
+  display: grid;
+  place-items: center;
+  color: #94a0b0;
+  font-size: 13px;
+  pointer-events: none;
+}
+
+.match-history-page .match-detail-panel .match-timeline-chart-controls {
+  width: 238px;
+  max-height: 620px;
+  overflow: auto;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 12px;
+}
+
+.match-history-page .match-detail-panel .match-timeline-chart-controls strong {
+  color: #dce6f1;
+  font-size: 12px;
+}
+
+.match-history-page .match-detail-panel .match-timeline-chart-controls label {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 16px minmax(0,1fr);
+  align-items: center;
+  gap: 8px;
+  color: #c4cfdd;
+  font-size: 12px;
+}
+
+.match-history-page .match-detail-panel .match-timeline-chart-controls label:has(> i) {
+  grid-template-columns: 16px 10px minmax(0,1fr);
+}
+
+.match-history-page .match-detail-panel .match-timeline-chart-controls label:has(> img) {
+  grid-template-columns: 16px 10px 22px minmax(0,1fr);
+}
+
+.match-history-page .match-detail-panel .match-timeline-chart-controls input {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+}
+
+.match-history-page .match-detail-panel .match-timeline-chart-controls i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.match-history-page .match-detail-panel .match-timeline-chart-controls img {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.match-history-page .match-detail-panel .match-timeline-chart-controls span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.match-history-page .match-detail-panel .match-timeline-chart-controls hr {
+  width: 100%;
+  height: 1px;
+  border: 0;
+  margin: 6px 0;
+  background: rgba(255,255,255,.08);
+}
+
+.match-history-page .match-detail-panel .event-map {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #0f141a;
+}
+
+.match-history-page .match-detail-panel .event-map img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.match-history-page .match-detail-panel .event-map-point {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgba(255,255,255,.9);
+  border-radius: 50%;
+  background: #7fb9ff;
+  cursor: pointer;
+}
+
+.match-history-page .match-detail-panel .event-map-point.selected {
+  background: #f0c45d;
+  box-shadow: 0 0 0 5px rgba(240,196,93,.18);
+}
+
+.match-history-page .match-detail-panel .event-map > span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  color: #9aa6b6;
+  font-size: 11px;
+  text-align: center;
+}
+
+.match-history-page .match-detail-panel .event-map-caption {
+  color: #aeb9c8;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.match-history-page .match-detail-panel .event-map-caption strong {
+  display: block;
+  color: #eef4fb;
+}
+
+.match-history-page .match-detail-panel .stats-line-empty {
+  padding: 16px;
+  color: #929dad;
+  font-size: 11px;
+}
+
+@media (max-width: 1180px) {
+  .match-history-page {
+    --match-page-sidebar-width: 220px;
+  }
+
+  .match-history-page .match-page-main {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+
+  .match-history-page .match-history-feed .match-cards .match-row.arena-3x6-row,
+  .match-history-page .match-history-feed .match-cards .match-row.arena-3x6-row:has(.augment-stack),
+  .match-history-page .match-history-feed .match-cards .match-row.arena-3x6-row:has(.augment-stack:empty) {
+    grid-template-columns: 68px 106px repeat(3,calc(var(--history-stat-column-width) - 10px)) minmax(10px,1fr) 176px 32px;
+  }
+
+  .match-history-page .match-history-feed .match-cards .match-row.no-creep-score-row {
+    grid-template-columns: 68px 54px repeat(2,var(--history-stat-column-width)) minmax(0,1fr) 32px;
+    grid-template-areas:
+      "champion loadout kda participation . detail"
+      "result loadout kda participation . detail"
+      "meta meta meta meta . detail";
+  }
+
+  .match-history-page .match-history-feed .match-cards .match-row.no-creep-score-row:has(.augment-stack) {
+    grid-template-columns: 68px 106px repeat(2,calc(var(--history-stat-column-width) - 10px)) minmax(0,1fr) 32px;
+  }
+
+  .match-history-page .match-history-feed .match-cards .match-row.arena-3x6-row.no-creep-score-row,
+  .match-history-page .match-history-feed .match-cards .match-row.arena-3x6-row.no-creep-score-row:has(.augment-stack),
+  .match-history-page .match-history-feed .match-cards .match-row.arena-3x6-row.no-creep-score-row:has(.augment-stack:empty) {
+    grid-template-columns: 68px 106px repeat(2,calc(var(--history-stat-column-width) - 10px)) minmax(10px,1fr) 176px 32px;
+    grid-template-areas:
+      "champion loadout kda participation . roster detail"
+      "result loadout kda participation . roster detail"
+      "meta meta meta meta . roster detail";
+  }
+}
+
+@media (max-width: 900px) {
+  .match-history-page .match-page-content {
+    width: min(100%, var(--match-page-feed-width));
+    max-width: var(--match-page-feed-width);
+  }
+
+  .match-history-page .match-page-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .match-history-page .match-history-sidebar {
+    position: static;
+  }
+
+  .match-history-page .match-detail-panel .chart-layout.match-timeline-chart {
+    grid-template-columns: minmax(0,1fr);
+  }
+
+  .match-history-page .match-detail-panel .match-timeline-chart-panel {
+    min-height: 460px;
+  }
+
+  .match-history-page .match-detail-panel .match-timeline-chart-panel svg {
+    min-height: 390px;
+  }
+
+  .match-history-page .match-detail-panel .match-timeline-chart-controls {
+    width: 100%;
+    max-height: 280px;
+  }
+}
+
+@media (max-width: 760px) {
+  .match-history-page .match-page-top-tabs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .match-history-page .match-history-feed .match-cards .arena-preview {
+    display: none;
+  }
+
+  .match-history-page .match-history-feed .match-cards .match-row.no-creep-score-row,
+  .match-history-page .match-history-feed .match-cards .match-row.no-creep-score-row:has(.augment-stack),
+  .match-history-page .match-history-feed .match-cards .match-row.no-creep-score-row:has(.augment-stack:empty),
+  .match-history-page .match-history-feed .match-cards .match-row.arena-3x6-row.no-creep-score-row,
+  .match-history-page .match-history-feed .match-cards .match-row.arena-3x6-row.no-creep-score-row:has(.augment-stack),
+  .match-history-page .match-history-feed .match-cards .match-row.arena-3x6-row.no-creep-score-row:has(.augment-stack:empty) {
+    grid-template-columns: 64px minmax(0,1fr) 96px;
+    grid-template-areas:
+      "champion loadout kda"
+      "result loadout kda"
+      "participation participation participation"
+      "meta meta meta";
+  }
+
+  .match-history-page .match-detail-panel .stats-line {
+    grid-template-columns: minmax(0,1fr);
+  }
+
+  .match-history-page .match-detail-panel .stats-line-side {
+    width: 100%;
+  }
+
+  .match-history-page .match-detail-panel .stats-line-side,
+  .match-history-page .match-detail-panel .stats-line--no-map .stats-line-side {
+    grid-template-rows: auto;
+  }
+
+  .match-history-page .match-detail-panel .stats-line-roster {
+    max-height: 260px;
+  }
+
+  .match-history-page .match-detail-panel .match-timeline-chart-panel {
+    min-height: 390px;
+    padding: 12px;
+  }
+
+  .match-history-page .match-detail-panel .match-timeline-chart-panel svg {
+    min-height: 320px;
+  }
+
+}

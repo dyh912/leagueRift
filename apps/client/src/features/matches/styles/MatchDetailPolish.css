@@ -1,0 +1,79 @@
+/* MatchCard 风格的对局详情样式增强仅限定在战绩页作用域内。 */
+.match-history-page .purchase-batch {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 5px;
+  padding: 3px 5px;
+  border: 1px solid rgba(255, 255, 255, .08);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, .025);
+}
+
+.match-history-page .purchase-batch > span {
+  position: relative;
+  display: grid;
+  gap: 3px;
+  justify-items: center;
+}
+
+.match-history-page .purchase-batch > span:not(:last-child)::after {
+  content: "+";
+  position: absolute;
+  top: 7px;
+  left: calc(100% + 1px);
+  color: #697487;
+  font-size: 10px;
+}
+
+.match-history-page .rune-shards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  color: #aeb7c6;
+  font-size: 10px;
+}
+
+.match-history-page .rune-shards span {
+  padding: 4px 6px;
+  border: 1px solid rgba(255, 255, 255, .08);
+  border-radius: 5px;
+  background: rgba(255, 255, 255, .025);
+}
+
+/* Akari 风格对局详情精修：所有规则均限定在对局详情作用域下，确保好友、语音、赛事与全局卡片保持原有布局。 */
+
+.match-history-page .match-detail-panel .detail-content {
+  min-width: 0;
+  scrollbar-color: rgba(97, 232, 255, .35) transparent;
+}
+
+.match-history-page .match-detail-panel .rune-player-card,
+.match-history-page .match-detail-panel .events-layout,
+.match-history-page .match-detail-panel .build-grid,
+.match-history-page .match-detail-panel .stats-view {
+  border-color: rgba(255, 255, 255, .08);
+  background: rgba(7, 12, 22, .42);
+}
+
+.match-history-page .match-detail-panel .build-label {
+  color: #9ed8e8;
+  letter-spacing: .02em;
+}
+
+@media (max-width: 900px) {
+  .match-history-page .match-detail-panel:not(.inline) .detail-content {
+    overflow-x: auto;
+  }
+}
+
+@media (max-width: 680px) {
+
+  .match-history-page .match-detail-panel .rune-shards {
+    gap: 4px;
+  }
+
+  .match-history-page .match-detail-panel .purchase-batch {
+    gap: 3px;
+    padding-inline: 3px;
+  }
+}

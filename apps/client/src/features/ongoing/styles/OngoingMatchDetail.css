@@ -1,0 +1,149 @@
+.ongoing-match-detail-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  place-items: center;
+  padding: 20px;
+  background: rgba(5, 7, 15, .18);
+}
+
+.ongoing-match-detail-dialog {
+  --rift-primary-text: #eeeaf3;
+  --rift-secondary-text: #b9b3c4;
+  position: relative;
+  width: min(1050px, 100%);
+  max-height: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgba(165, 139, 194, .3);
+  border-radius: 4px;
+  background: rgba(40, 36, 55, .96);
+  color: var(--rift-primary-text);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, .28);
+  outline: none;
+}
+
+.ongoing-match-detail-scroll { min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.ongoing-match-detail-card { position: relative; }
+.ongoing-match-detail-card.has-custom-result .result { visibility: hidden; }
+.ongoing-match-detail-custom-result { position: absolute; top: 77px; left: 18px; width: 54px; text-align: left; font-size: 18px; }
+.ongoing-match-detail-window-actions { position: absolute; top: 5px; right: 5px; z-index: 2; display: flex; gap: 3px; }
+.ongoing-match-detail-window-actions button { width: 24px; height: 24px; padding: 0; border: 0; border-radius: 3px; background: rgba(25, 21, 36, .65); color: #cfc8db; font-size: 17px; cursor: pointer; }
+.ongoing-match-detail-window-actions button:hover { background: rgba(255,255,255,.15); color: #fff; }
+.ongoing-match-detail-window-actions button:focus-visible { outline: 2px solid #b99ce6; outline-offset: 1px; }
+.ongoing-match-detail-status { margin: 0; padding: 10px 16px; color: var(--rift-secondary-text); font-size: 12px; }
+
+/* 优先级高于战绩页的视口媒体查询规则：此预览按自身容器尺寸排版，
+   以确保在 1024px 宽度下双方五人阵容依然完整可见。 */
+.ongoing-match-detail-dialog .match-history-page .match-history-feed .ongoing-match-detail-card .match-cards .match-row {
+  --history-stat-column-width: 110px;
+  --history-stat-number-size: 22px;
+  --history-stat-sub-size: 14px;
+  --history-stat-number-line: 26px;
+  --history-stat-sub-line: 20px;
+  --history-stat-block-height: 54px;
+  display: grid;
+  grid-template-columns: 84px 58px repeat(3,110px) minmax(0,1fr) 240px;
+  grid-template-rows: 54px 34px 24px;
+  grid-template-areas:
+    "champion loadout kda participation performance . roster"
+    "result equipment equipment equipment equipment . roster"
+    "meta meta meta meta meta . roster";
+  gap: 4px 12px;
+  min-height: 144px;
+  margin: 0;
+  padding: 12px 40px 10px 18px;
+  border: 0;
+  border-radius: 0;
+  background: rgba(89, 53, 87, .86);
+  box-shadow: none;
+  transform: none;
+}
+.ongoing-match-detail-dialog .match-history-page .match-history-feed .ongoing-match-detail-card .match-row:has(.result.win) { background: rgba(52, 62, 92, .86); }
+.ongoing-match-detail-dialog .ongoing-match-detail-card .match-loadout,
+.ongoing-match-detail-dialog .ongoing-match-detail-card .match-loadout-data { display: contents; }
+.ongoing-match-detail-dialog .ongoing-match-detail-card .match-utilities { grid-area: loadout; }
+.ongoing-match-detail-dialog .ongoing-match-detail-card .match-champion-wrap,
+.ongoing-match-detail-dialog .ongoing-match-detail-card .match-champion-icon { width: 54px; height: 54px; }
+.ongoing-match-detail-dialog .ongoing-match-detail-card .match-equipment-line { grid-area: equipment; align-self: center; }
+.ongoing-match-detail-dialog .ongoing-match-detail-card .match-meta { font-size: 14px; line-height: 24px; }
+.ongoing-match-detail-dialog .ongoing-match-detail-card .result { text-align: left; padding-top: 8px; }
+.ongoing-match-detail-dialog .match-history-page .match-history-feed .ongoing-match-detail-card .match-rosters {
+  display: grid;
+  grid-area: roster;
+  width: 240px;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 8px;
+  padding: 0 5px;
+  border: 0;
+}
+.ongoing-match-detail-dialog .ongoing-match-detail-card .match-roster-player b { font-size: 14px; font-weight: 500; }
+.ongoing-match-detail-dialog .ongoing-match-detail-card .roster-label { display: none; }
+
+/* 局部表格密度与紫色面板样式；不改动共享 TeamTable 组件。 */
+.ongoing-match-detail-dialog .match-history-page .match-detail-panel.inline { background: transparent; border: 0; }
+.ongoing-match-detail-dialog .match-detail-inline { background: transparent; }
+.ongoing-match-detail-dialog .match-detail-panel .ongoing-match-detail-level { position: absolute; right: -1px; bottom: -2px; min-width: 15px; padding: 0 2px; border-radius: 3px; background: #191623; color: #eeeaf3; text-align: center; font-size: 11px; line-height: 15px; }
+.ongoing-match-detail-dialog .match-detail-panel .ongoing-match-detail-role { width: 14px; height: 14px; object-fit: contain; }
+.ongoing-match-detail-dialog .match-detail-panel .detail-toolbar { height: 48px; margin: 8px 10px; padding: 4px; gap: 5px; border-radius: 5px; background: rgba(255,255,255,.045); }
+.ongoing-match-detail-dialog .match-detail-panel .detail-tabs { height: 40px; padding: 4px; background: transparent; }
+.ongoing-match-detail-dialog .match-detail-panel .detail-tabs button { height: 32px; font-size: 14px; font-weight: 500; }
+.ongoing-match-detail-dialog .match-detail-panel .detail-tabs button.active { background: rgba(151, 126, 196, .32); }
+.ongoing-match-detail-dialog .match-history-page .match-detail-panel.inline .detail-content { padding: 0 10px 10px; }
+.ongoing-match-detail-dialog .match-detail-panel .detail-team { margin: 0; background: rgba(42, 40, 60, .78); border: 0; border-radius: 4px; overflow: visible; }
+.ongoing-match-detail-dialog .match-detail-panel .detail-team > .detail-team-head { min-height: 40px; grid-template-columns: auto minmax(0,1fr) auto; gap: 16px; padding: 5px 10px; background: rgba(142, 126, 171, .14); font-size: 14px; }
+.ongoing-match-detail-dialog .match-detail-panel .detail-team-result { gap: 12px; }
+.ongoing-match-detail-dialog .match-detail-panel .detail-team-result span,
+.ongoing-match-detail-dialog .match-detail-panel .detail-team-result b { font-size: 14px; font-weight: 500; }
+.ongoing-match-detail-dialog .match-detail-panel .detail-objectives span { font-size: 13px; }
+.ongoing-match-detail-dialog .match-detail-panel .detail-objectives svg { width: 16px; height: 16px; }
+.ongoing-match-detail-dialog .match-detail-panel .detail-bans { grid-column: auto; justify-content: flex-end; }
+.ongoing-match-detail-dialog .match-detail-panel .detail-bans span { font-size: 12px; }
+.ongoing-match-detail-dialog .match-detail-panel .detail-player { min-height: 60px; padding: 6px 10px; font-size: 14px; }
+.ongoing-match-detail-dialog .match-detail-panel .detail-player-info { grid-template-columns: 40px 42px minmax(0,1fr); gap: 5px; }
+.ongoing-match-detail-dialog .match-detail-panel .detail-player-avatar-wrap,
+.ongoing-match-detail-dialog .match-detail-panel .detail-player-avatar { width: 40px; height: 40px; border-radius: 50%; }
+.ongoing-match-detail-dialog .match-detail-panel .detail-utilities { grid-template-columns: repeat(2,20px); }
+.ongoing-match-detail-dialog .match-detail-panel .detail-utilities > div { grid-auto-rows: 20px; }
+.ongoing-match-detail-dialog .match-detail-panel .detail-utilities > .detail-rune-stack { grid-template-rows: repeat(2,20px); }
+.ongoing-match-detail-dialog .match-detail-panel .detail-utilities img { width: 20px; height: 20px; }
+.ongoing-match-detail-dialog .match-detail-panel .detail-overview-cell strong,
+.ongoing-match-detail-dialog .match-detail-panel .detail-kda span,
+.ongoing-match-detail-dialog .match-detail-panel .detail-cs span,
+.ongoing-match-detail-dialog .match-detail-panel .detail-gold span { font-size: 14px; font-weight: 500; }
+.ongoing-match-detail-dialog .match-detail-panel .participant-position-line { font-size: 13px; }
+.ongoing-match-detail-dialog .match-detail-panel .detail-damage-bar { height: 7px; margin-top: 2px; }
+.ongoing-match-detail-dialog .match-detail-panel .detail-items .game-data-hover,
+.ongoing-match-detail-dialog .match-detail-panel .detail-items i,
+.ongoing-match-detail-dialog .match-detail-panel .detail-items img { width: 24px; height: 24px; flex-basis: 24px; border-radius: 2px; }
+
+/* 缺省数据占位容器沿用相同的紧凑横向层级。 */
+.ongoing-match-detail-fallback { display: grid; grid-template-columns: 84px minmax(0,1fr) 240px; grid-template-rows: 92px 24px; gap: 4px 12px; padding: 12px 40px 10px 18px; min-height: 144px; box-sizing: border-box; background: rgba(89,53,87,.86); }
+.ongoing-match-detail-fallback.win { background: rgba(52,62,92,.86); }
+.ongoing-match-detail-player { display: grid; align-content: start; gap: 10px; font-size: 18px; }
+.ongoing-match-detail-metrics { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); align-content: start; gap: 12px; padding-top: 5px; }
+.ongoing-match-detail-metrics > div { display: grid; gap: 3px; text-align: center; }
+.ongoing-match-detail-metrics strong { font-size: 22px; white-space: nowrap; }
+.ongoing-match-detail-metrics span,
+.ongoing-match-detail-fallback-roster { font-size: 14px; color: var(--rift-secondary-text); }
+.ongoing-match-detail-fallback-roster { align-self: center; text-align: center; }
+.ongoing-match-detail-fallback-meta { grid-column: 1 / -1; font-size: 14px; color: var(--rift-secondary-text); }
+
+@media (max-width: 1100px) {
+  .ongoing-match-detail-dialog .match-history-page .match-history-feed .ongoing-match-detail-card .match-row { grid-template-columns: 68px 54px repeat(3,92px) minmax(0,1fr) 224px; column-gap: 10px; }
+  .ongoing-match-detail-dialog .match-history-page .match-history-feed .ongoing-match-detail-card .match-rosters { width: 224px; }
+}
+@media (max-width: 850px) {
+  .ongoing-match-detail-backdrop { padding: 8px; }
+  .ongoing-match-detail-card { overflow-x: auto; }
+  .ongoing-match-detail-dialog .match-history-page .match-history-feed .ongoing-match-detail-card .match-row { min-width: 800px; }
+  .ongoing-match-detail-fallback { grid-template-columns: 64px minmax(0,1fr); padding-right: 42px; }
+  .ongoing-match-detail-fallback-roster { display: none; }
+  .ongoing-match-detail-metrics strong { font-size: 17px; }
+  .ongoing-match-detail-fallback-meta { font-size: 11px; }
+}

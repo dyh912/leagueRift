@@ -1,0 +1,12 @@
+{
+  "name": "@leaguerift/domain",
+  "private": true,
+  "version": "0.14.5",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./league-rift-id": "./src/league-rift-id.ts",
+    "./draft-rules": "./src/draft-rules.ts",
+    "./bp-simulation": "./src/bp-simulation.ts"
+  }
+}

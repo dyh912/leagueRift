@@ -1,0 +1,474 @@
+/* 战绩总览参与者行：对齐英雄联盟客户端紧凑排布。 */
+.match-history-feed .match-cards {
+  gap: 6px;
+  justify-items: stretch;
+  --history-stat-block-height: 50px;
+  --history-stat-number-line: 20px;
+  --history-stat-sub-line: 15px;
+  --history-stat-number-size: 18px;
+  --history-stat-sub-size: 11px;
+  --history-stat-column-width: 106px;
+  --history-stat-column-gap: 16px;
+}
+.match-history-feed .match-entry {
+  border-radius: 0;
+}
+.match-history-feed .match-cards .match-row {
+  min-height: 129px;
+  width: 100%;
+  max-width: 100%;
+  justify-self: stretch;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 72px 57px repeat(3,var(--history-stat-column-width)) minmax(0,1fr) 232px 34px;
+  grid-template-rows: 58px 30px 24px;
+  grid-template-areas:
+    "champion loadout kda participation performance . roster detail"
+    "result loadout kda participation performance . roster detail"
+    "meta meta meta meta meta . roster detail";
+  gap: 0 var(--history-stat-column-gap);
+  align-items: start;
+  overflow: hidden;
+  border: 0;
+  border-top: 1px solid rgba(255,255,255,.055);
+  border-left: 3px solid rgba(228,122,134,.92);
+  border-radius: 0;
+  padding: 10px 0 7px 12px;
+  background:
+    linear-gradient(120deg, rgba(70,29,34,.97), rgba(58,26,29,.96)),
+    #391e22;
+  box-shadow: none;
+  transform: none;
+}
+.match-history-feed .match-cards .match-row:has(.augment-stack) {
+  grid-template-columns: 72px 111px repeat(3,calc(var(--history-stat-column-width) - 16px)) minmax(0,1fr) 232px 34px;
+}
+.match-history-feed .match-cards .match-row:has(.augment-stack:empty) {
+  grid-template-columns: 72px 30px repeat(3,var(--history-stat-column-width)) minmax(0,1fr) 232px 34px;
+}
+.match-history-feed .match-cards .match-row:has(.result.win) {
+  border-left-color: rgba(119,185,232,.9);
+  background:
+    linear-gradient(120deg, rgba(27,46,54,.97), rgba(31,48,58,.94)),
+    #1b2e36;
+}
+.match-history-feed .match-cards .match-row:hover {
+  background:
+    linear-gradient(120deg, rgba(78,33,38,.98), rgba(63,29,33,.97)),
+    #402127;
+  transform: none;
+}
+.match-history-feed .match-cards .match-row:has(.result.win):hover {
+  background:
+    linear-gradient(120deg, rgba(31,53,64,.98), rgba(35,55,67,.97)),
+    #203642;
+}
+.match-history-feed .match-cards .match-row.selected {
+  border-color: rgba(255,255,255,.08);
+  border-left-color: rgba(228,122,134,.92);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.045);
+}
+.match-history-feed .match-cards .match-row.selected:has(.result.win) {
+  border-left-color: rgba(119,185,232,.9);
+}
+.match-history-feed .match-cards .match-loadout {
+  display: contents;
+}
+.match-history-feed .match-cards .match-champion-wrap {
+  grid-area: champion;
+  width: 54px;
+  height: 54px;
+  align-self: start;
+  justify-self: start;
+}
+.match-history-feed .match-cards .match-champion-icon {
+  width: 54px;
+  height: 54px;
+  border: 1px solid rgba(255,136,145,.75);
+  border-radius: 9px;
+  object-fit: cover;
+}
+.match-history-feed .match-cards .match-row:has(.result.win) .match-champion-icon {
+  border-color: rgba(119,185,232,.72);
+}
+.match-history-feed .match-cards .match-position-badge {
+  right: -4px;
+  bottom: -4px;
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+}
+.match-history-feed .match-cards .match-loadout-data {
+  grid-area: loadout;
+  min-width: 0;
+  display: grid;
+  grid-template-rows: 54px 26px;
+  align-content: start;
+  gap: 8px;
+  padding-top: 0;
+}
+.match-history-feed .match-cards .match-utilities {
+  display: grid;
+  grid-template-columns: repeat(2,23px);
+  grid-auto-rows: 23px;
+  gap: 4px;
+  align-self: start;
+  justify-self: start;
+}
+.match-history-feed .match-cards .match-row:has(.augment-stack) .match-utilities {
+  grid-template-columns: 23px 77px;
+}
+.match-history-feed .match-cards .spell-stack,
+.match-history-feed .match-cards .rune-stack {
+  display: grid;
+  grid-template-columns: 23px;
+  grid-template-rows: repeat(2,23px);
+  gap: 4px;
+}
+.match-history-feed .match-cards .spell-stack .game-data-hover,
+.match-history-feed .match-cards .rune-stack .game-data-hover,
+.match-history-feed .match-cards .spell-stack img,
+.match-history-feed .match-cards .rune-stack img {
+  width: 23px;
+  height: 23px;
+  border-radius: 4px;
+}
+.match-history-feed .match-cards .rune-stack img {
+  background-color: transparent;
+  border: 0;
+  border-radius: 2px;
+  object-fit: contain;
+}
+.match-history-feed .match-cards .augment-stack {
+  width: 77px;
+  grid-template-columns: repeat(3,23px);
+  grid-auto-rows: 23px;
+  gap: 4px;
+}
+.match-history-feed .match-cards .augment-stack:empty {
+  display: none;
+}
+.match-history-feed .match-cards .augment-stack .game-data-hover,
+.match-history-feed .match-cards .augment-stack img,
+.match-history-feed .match-cards .augment-stack .augment-empty {
+  width: 23px;
+  height: 23px;
+  border-radius: 4px;
+}
+.match-history-feed .match-cards .augment-stack .augment-empty {
+  display: block;
+  background:
+    linear-gradient(135deg, rgba(199,131,238,.18), rgba(119,185,232,.14)),
+    rgba(255,255,255,.045);
+  box-shadow: inset 0 0 0 1px rgba(199,131,238,.32);
+}
+.match-history-feed .match-cards .match-loadout .items {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+  width: max-content;
+  max-width: 230px;
+  min-height: 24px;
+  padding: 0;
+  overflow: visible;
+}
+.match-history-feed .match-cards .match-loadout .items .game-data-hover,
+.match-history-feed .match-cards .match-loadout .items i,
+.match-history-feed .match-cards .match-loadout .items img {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  border-radius: 4px;
+}
+.match-history-feed .match-cards .result {
+  position: static;
+  grid-area: result;
+  align-self: start;
+  justify-self: start;
+  width: 54px;
+  min-width: 0;
+  min-height: 0;
+  padding: 8px 0 0 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  text-shadow: none;
+  color: #ff858f;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 22px;
+  text-align: center;
+}
+.match-history-feed .match-cards .result.win {
+  color: #77b9e8;
+}
+.match-history-feed .match-cards .kda,
+.match-history-feed .match-cards .match-participation,
+.match-history-feed .match-cards .match-performance {
+  align-self: start;
+  justify-self: stretch;
+  height: var(--history-stat-block-height);
+  display: grid;
+  grid-template-rows: var(--history-stat-number-line) var(--history-stat-sub-line);
+  align-content: center;
+  row-gap: 3px;
+  justify-items: center;
+  padding-top: 0;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.match-history-feed .match-cards .kda {
+  grid-area: kda;
+}
+.match-history-feed .match-cards .match-participation {
+  grid-area: participation;
+  padding-left: 0;
+}
+.match-history-feed .match-cards .match-performance {
+  grid-area: performance;
+  gap: 4px;
+}
+.match-history-feed .match-cards .kda strong,
+.match-history-feed .match-cards .match-participation strong,
+.match-history-feed .match-cards .match-performance > span:first-child {
+  min-height: var(--history-stat-number-line);
+  height: var(--history-stat-number-line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: var(--history-stat-number-size);
+  font-weight: 700;
+  line-height: var(--history-stat-number-line);
+  text-shadow: 0 0 12px rgba(255,255,255,.16);
+  white-space: nowrap;
+}
+.match-history-feed .match-cards .kda strong {
+  gap: 4px;
+}
+.match-history-feed .match-cards .kda strong > span {
+  color: #ffffff;
+  text-shadow: 0 0 12px rgba(255,255,255,.16);
+}
+.match-history-feed .match-cards .kda strong em {
+  color: #ff9aa6;
+  text-shadow: 0 0 12px rgba(255,154,166,.26);
+}
+.match-history-feed .match-cards .match-performance > span:first-child {
+  margin-top: 0;
+  color: #ffffff;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  text-shadow: 0 0 12px rgba(255,255,255,.16);
+}
+.match-history-feed .match-cards .match-performance > span:first-child b {
+  color: #ffffff;
+  margin-right: 0;
+  font-size: var(--history-stat-number-size);
+  font-weight: 700;
+  line-height: var(--history-stat-number-line);
+}
+.match-history-feed .match-cards .kda > span,
+.match-history-feed .match-cards .match-participation > span,
+.match-history-feed .match-cards .match-performance > span {
+  margin-top: 0;
+  width: 100%;
+  color: #b7c2ce;
+  font-size: var(--history-stat-sub-size);
+  font-weight: 500;
+  line-height: var(--history-stat-sub-line);
+  text-align: center;
+  white-space: nowrap;
+}
+.match-history-feed .match-cards .match-participation strong {
+  color: #ffffff;
+}
+.match-history-feed .match-cards .match-meta {
+  grid-area: meta;
+  align-self: end;
+  justify-self: start;
+  min-width: 0;
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  padding: 0 0 1px 0;
+  color: #b9c3cf;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.match-history-feed .match-cards .match-meta b {
+  color: inherit;
+  font-weight: inherit;
+}
+.match-history-feed .match-cards .match-meta > * {
+  min-width: 0;
+  flex: 0 1 auto;
+}
+.match-history-feed .match-cards .match-meta > * + *:before {
+  margin: 0 7px;
+  color: #8996a4;
+}
+.match-history-feed .match-cards .match-rosters {
+  grid-area: roster;
+  width: 232px;
+  min-width: 0;
+  max-width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2,105px);
+  gap: 6px;
+  align-self: stretch;
+  justify-self: end;
+  justify-content: end;
+  padding: 0 8px;
+  border-left: 1px solid rgba(255,255,255,.08);
+}
+.match-history-feed .match-cards .match-rosters > div {
+  min-width: 0;
+  display: grid;
+  grid-template-rows: repeat(5,20px);
+  align-content: center;
+  gap: 2px;
+}
+.match-history-feed .match-cards .match-roster-player {
+  width: 100%;
+  min-height: 20px;
+  gap: 5px;
+  padding: 0 2px;
+  border-radius: 3px;
+  justify-content: flex-start;
+}
+.match-history-feed .match-cards .match-roster-player img {
+  width: 19px;
+  height: 19px;
+  flex: 0 0 19px;
+  border-radius: 4px;
+}
+.match-history-feed .match-cards .match-roster-player b {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  color: #c7d1dc;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.05;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.match-history-feed .match-cards .enemy-roster .match-roster-player b {
+  color: #c7d1dc;
+}
+.match-history-feed .match-cards .match-roster-player.current-player b {
+  color: #ffffff;
+  font-weight: 700;
+  text-shadow: 0 0 10px rgba(119,185,232,.24);
+}
+.match-history-feed .match-cards .match-roster-player.current-player img {
+  box-shadow: 0 0 0 1px rgba(119,185,232,.72), 0 0 10px rgba(119,185,232,.22);
+}
+.match-history-feed .match-cards .match-detail-button {
+  position: static;
+  grid-area: detail;
+  align-self: stretch;
+  justify-self: stretch;
+  width: 34px;
+  height: auto;
+  transform: none;
+  border: 0;
+  border-left: 1px solid rgba(255,255,255,.09);
+  border-radius: 0;
+  color: #b8c1ca;
+  background: rgba(255,255,255,.035);
+}
+
+@media (max-width: 1500px) {
+  .match-history-feed .match-cards .match-row {
+    --history-stat-column-width: 94px;
+    --history-stat-column-gap: 12px;
+    grid-template-columns: 72px 57px repeat(3,var(--history-stat-column-width)) minmax(0,1fr) 232px 34px;
+    gap: 0 var(--history-stat-column-gap);
+  }
+  .match-history-feed .match-cards .match-row:has(.augment-stack) {
+    grid-template-columns: 72px 111px repeat(3,calc(var(--history-stat-column-width) - 16px)) minmax(0,1fr) 232px 34px;
+  }
+  .match-history-feed .match-cards .match-row:has(.augment-stack:empty) {
+    grid-template-columns: 72px 30px repeat(3,var(--history-stat-column-width)) minmax(0,1fr) 232px 34px;
+  }
+}
+
+@media (max-width: 1180px) {
+  .match-history-feed .match-cards .match-row {
+    --history-stat-number-line: 19px;
+    --history-stat-sub-line: 14px;
+    --history-stat-number-size: 17px;
+    --history-stat-sub-size: 10px;
+    --history-stat-column-width: 84px;
+    --history-stat-column-gap: 10px;
+    grid-template-columns: 68px 54px repeat(3,var(--history-stat-column-width)) minmax(0,1fr) 204px 32px;
+    gap: 0 var(--history-stat-column-gap);
+  }
+  .match-history-feed .match-cards .match-row:has(.augment-stack) {
+    grid-template-columns: 68px 106px repeat(3,calc(var(--history-stat-column-width) - 10px)) minmax(0,1fr) 204px 32px;
+  }
+  .match-history-feed .match-cards .match-row:has(.augment-stack:empty) {
+    grid-template-columns: 68px 30px repeat(3,var(--history-stat-column-width)) minmax(0,1fr) 204px 32px;
+  }
+  .match-history-feed .match-cards .kda strong,
+  .match-history-feed .match-cards .match-participation strong,
+  .match-history-feed .match-cards .match-performance > span:first-child b {
+    font-size: var(--history-stat-number-size);
+  }
+  .match-history-feed .match-cards .match-performance > span:first-child {
+    font-size: var(--history-stat-sub-size);
+  }
+  .match-history-feed .match-cards .match-rosters {
+    width: 204px;
+    grid-template-columns: repeat(2,92px);
+    padding-inline: 7px;
+  }
+  .match-history-feed .match-cards .match-roster-player b {
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 780px) {
+  .match-history-feed .match-cards .match-row {
+    min-height: 176px;
+    grid-template-columns: 64px minmax(0,1fr) 96px;
+    grid-template-rows: 58px 30px 42px 28px;
+    grid-template-areas:
+      "champion loadout kda"
+      "result loadout kda"
+      "participation performance performance"
+      "meta meta meta";
+    padding: 11px 12px 9px;
+  }
+  .match-history-feed .match-cards .match-champion-wrap,
+  .match-history-feed .match-cards .match-champion-icon {
+    width: 52px;
+    height: 52px;
+  }
+  .match-history-feed .match-cards .result {
+    width: 52px;
+  }
+  .match-history-feed .match-cards .match-participation,
+  .match-history-feed .match-cards .match-performance {
+    padding-top: 8px;
+  }
+  .match-history-feed .match-cards .match-performance {
+    justify-self: start;
+  }
+  .match-history-feed .match-cards .match-meta {
+    font-size: 12px;
+  }
+  .match-history-feed .match-cards .match-rosters,
+  .match-history-feed .match-cards .match-detail-button {
+    display: none;
+  }
+}

@@ -1,0 +1,25 @@
+.draft-champion-picker { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.draft-champion-picker .draft-champion-picker__search { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px; }
+.draft-champion-picker .draft-champion-picker__search label { display: flex; flex: 1 1 180px; flex-direction: column; gap: 6px; max-width: 360px; min-width: 0; color: #aabac8; font-size: 12px; }
+.draft-champion-picker .draft-champion-picker__search input { width: 100%; min-width: 0; padding: 8px 10px; border: 1px solid #344859; border-radius: 6px; color: #e3edf5; background: #111e29; }
+.draft-champion-picker .draft-champion-picker__lanes { display: flex; flex-wrap: wrap; gap: 6px; }
+.draft-champion-picker .draft-champion-picker__lanes button { display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; border: 1px solid #304759; border-radius: 6px; color: #bacbda; background: #132330; cursor: pointer; font-size: 12px; }
+.draft-champion-picker .draft-champion-picker__lanes button[aria-pressed="true"] { color: #e6f6ff; border-color: #6ab7e3; background: #214159; }
+.draft-champion-picker .draft-champion-picker__lanes span { color: #94aabc; font-size: 10px; }
+.draft-champion-picker .draft-champion-picker__status { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; color: #a4bdcf; font-size: 12px; }
+.draft-champion-picker .draft-champion-picker__status small { color: #7f96a8; font-size: 11px; }
+.draft-champion-picker .draft-champion-picker__grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(94px,1fr)); align-content: start; gap: 7px; max-height: 438px; overflow: auto; padding: 3px; min-width: 0; }
+.draft-champion-picker .draft-champion-card { display: flex; flex-direction: column; align-items: center; justify-content: start; gap: 4px; min-width: 0; min-height: 108px; padding: 8px 5px; border: 1px solid #304656; border-radius: 7px; color: #dbeaf5; background: #152633; cursor: pointer; }
+.draft-champion-picker .draft-champion-card:hover:not(:disabled) { border-color: #669ebc; background: #1c3344; }
+.draft-champion-picker .draft-champion-card[aria-pressed="true"] { border-color: #86d4ff; box-shadow: inset 0 0 0 1px #86d4ff; background: #24445a; }
+.draft-champion-picker .draft-champion-card:disabled { opacity: .55; cursor: not-allowed; }
+.draft-champion-picker .draft-champion-card__title, .draft-champion-picker .draft-champion-card__name { display: block; max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: center; font-size: 11px; line-height: 1.45; }
+.draft-champion-picker .draft-champion-card__title { color: #96adbf; font-weight: 400; }
+.draft-champion-picker .draft-champion-card__name { color: #e2edf5; font-weight: 600; }
+.draft-champion-picker .draft-champion-card small { color: #d3a5a5; font-size: 10px; }
+.draft-champion-picker .draft-champion-picker__message { margin: 0; color: #d9bd86; font-size: 12px; line-height: 1.6; }
+.draft-champion-picker .draft-champion-picker__message button, .draft-champion-picker .draft-champion-picker__empty button { padding: 4px 8px; margin-left: 6px; border: 1px solid #3f657e; border-radius: 5px; color: #cceaff; background: #183141; cursor: pointer; }
+.draft-champion-picker .draft-champion-picker__empty { padding: 18px 10px; color: #a1b6c6; font-size: 12px; }
+.draft-champion-picker button:focus-visible, .draft-champion-picker input:focus-visible { outline: 2px solid #7dcfff; outline-offset: 2px; }
+.draft-champion-portrait { display: inline-block; flex-shrink: 0; max-width: 100%; object-fit: cover; border-radius: 4px; vertical-align: middle; }
+.draft-champion-portrait--failed { display: inline-flex; align-items: center; justify-content: center; border: 1px solid #634d42; color: #e4b89f; background: #282022; font-size: 10px; line-height: 1.2; text-align: center; }

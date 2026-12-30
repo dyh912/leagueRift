@@ -1,0 +1,2 @@
+.ongoing-player-sort { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-size: 11px; color: #a8b9ce; }
+.ongoing-player-sort select { max-width: 132px; padding: 5px 7px; color: #e3ebf7; background: #101b2b; border: 1px solid rgba(140, 168, 202, .25); border-radius: 5px; font: inherit; }

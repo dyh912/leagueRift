@@ -1,0 +1,266 @@
+.match-history-page {
+  --match-page-sidebar-width: 260px;
+  --match-page-gap: 16px;
+  --match-page-feed-width: 930px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* 从原全局样式表迁移而来：仅作用于战绩页的布局覆盖规则。 */
+.match-history-page .match-overview-card h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.match-history-page .match-overview-card h3 small {
+  color: #8793a2;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.match-history-page .match-detail-inline {
+  padding-bottom: 0;
+}
+
+.match-history-page .match-detail-panel.inline {
+  min-height: 0;
+}
+
+.match-history-page .match-detail-panel.inline .detail-content {
+  padding: 12px;
+  overflow-x: auto;
+  overflow-y: visible;
+}
+
+.match-history-page .match-page-shell {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.match-history-page .match-page-content {
+  width: min(
+    100%,
+    calc(var(--match-page-sidebar-width) + var(--match-page-gap) + var(--match-page-feed-width))
+  );
+  max-width: calc(
+    var(--match-page-sidebar-width) + var(--match-page-gap) + var(--match-page-feed-width)
+  );
+  margin-inline: auto;
+  min-width: 0;
+  box-sizing: border-box;
+  display: grid;
+  gap: 12px;
+}
+
+.match-history-page .match-history-top,
+.match-history-page .match-page-top-tabs,
+.match-history-page .match-page-main,
+.match-history-page .match-history-feed,
+.match-history-page .match-history-feed .match-list,
+.match-history-page .match-history-feed .match-entry {
+  width: 100%;
+  min-width: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  content-visibility: auto;
+  contain-intrinsic-size: 116px;
+}
+
+.match-history-page .match-page-top-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.match-history-page .match-page-main {
+  display: grid;
+  grid-template-columns: var(--match-page-sidebar-width) minmax(0, 1fr);
+  gap: var(--match-page-gap);
+  align-items: start;
+}
+
+.match-history-page .match-page-main > .match-history-feed {
+  min-width: 0;
+}
+
+.match-history-page .match-history-load-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  color: #ffbdc6;
+  font-size: 12px;
+}
+
+.match-history-page .match-history-load-error button {
+  flex: none;
+  border: 1px solid rgba(255, 189, 198, .4);
+  border-radius: 6px;
+  padding: 5px 10px;
+  color: inherit;
+  background: rgba(255, 189, 198, .08);
+  cursor: pointer;
+}
+
+.match-history-page .match-history-sidebar {
+  max-height: none;
+  overflow: visible;
+  overscroll-behavior: auto;
+  padding-right: 0;
+}
+
+.match-history-page .match-history-sidebar::-webkit-scrollbar {
+  display: none;
+}
+
+.match-history-page .match-history-feed .match-cards {
+  width: 100%;
+  justify-items: stretch;
+}
+
+.match-history-page .match-history-feed .match-cards .match-row {
+  width: 100%;
+  justify-self: stretch;
+  border: 1px solid rgba(255,255,255,.085);
+  border-left-width: 3px;
+  border-radius: 8px;
+}
+
+.match-history-page .match-history-feed .match-cards .match-loadout .items {
+  width: fit-content;
+}
+
+.match-history-page .match-history-feed .match-cards .match-row.arena-3x6-row,
+.match-history-page .match-history-feed .match-cards .match-row.arena-3x6-row:has(.augment-stack),
+.match-history-page .match-history-feed .match-cards .match-row.arena-3x6-row:has(.augment-stack:empty) {
+  grid-template-columns: 72px 111px repeat(3,calc(var(--history-stat-column-width) - 16px)) minmax(16px,1fr) 176px 32px;
+}
+
+.match-history-page .match-history-feed .match-cards .match-row.no-creep-score-row {
+  grid-template-columns: 72px 57px repeat(2,var(--history-stat-column-width)) minmax(0,1fr) 232px 32px;
+  grid-template-areas:
+    "champion loadout kda participation . roster detail"
+    "result loadout kda participation . roster detail"
+    "meta meta meta meta . roster detail";
+}
+
+.match-history-page .match-history-feed .match-cards .match-row.no-creep-score-row:has(.augment-stack) {
+  grid-template-columns: 72px 111px repeat(2,calc(var(--history-stat-column-width) - 16px)) minmax(0,1fr) 232px 32px;
+}
+
+.match-history-page .match-history-feed .match-cards .match-row.no-creep-score-row:has(.augment-stack:empty) {
+  grid-template-columns: 72px 30px repeat(2,var(--history-stat-column-width)) minmax(0,1fr) 232px 32px;
+}
+
+.match-history-page .match-history-feed .match-cards .match-row.arena-3x6-row.no-creep-score-row,
+.match-history-page .match-history-feed .match-cards .match-row.arena-3x6-row.no-creep-score-row:has(.augment-stack),
+.match-history-page .match-history-feed .match-cards .match-row.arena-3x6-row.no-creep-score-row:has(.augment-stack:empty) {
+  grid-template-columns: 72px 111px repeat(2,calc(var(--history-stat-column-width) - 16px)) minmax(16px,1fr) 176px 32px;
+  grid-template-areas:
+    "champion loadout kda participation . roster detail"
+    "result loadout kda participation . roster detail"
+    "meta meta meta meta . roster detail";
+}
+
+.match-history-page .match-history-feed .match-cards .arena-preview {
+  grid-area: roster;
+  box-sizing: border-box;
+  flex: 0 0 176px;
+  width: 176px;
+  max-width: 176px;
+  min-width: 0;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: repeat(2,76px);
+  grid-auto-rows: 16px;
+  align-content: center;
+  justify-content: space-between;
+  column-gap: 8px;
+  row-gap: 4px;
+  align-self: center;
+  justify-self: end;
+  padding: 0 0 0 8px;
+  border-left: 1px solid rgba(255,255,255,.08);
+}
+
+.match-history-page .match-history-feed .match-cards .arena-preview--3x6 {
+  grid-template-columns: repeat(2,76px);
+  grid-template-rows: repeat(3,16px);
+  grid-auto-flow: column;
+}
+
+.match-history-page .match-history-feed .match-cards .arena-preview-team {
+  width: 76px;
+  min-width: 76px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+}
+
+.match-history-page .match-history-feed .match-cards .arena-preview-place,
+.match-history-page .match-history-feed .match-cards .arena-preview-icon {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+}
+
+.match-history-page .match-history-feed .match-cards .arena-preview-place {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #101418;
+  background: #f0c45d;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.match-history-page .match-history-feed .match-cards .arena-preview-icon {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+}
+
+.match-history-page .match-history-feed .match-cards .arena-preview-icon img {
+  max-width: none;
+  width: 16px;
+  height: 16px;
+  display: block;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+.match-history-page .match-history-feed .match-cards .arena-preview-icon.current-player img {
+  box-shadow: 0 0 0 1px rgba(119,185,232,.82), 0 0 8px rgba(119,185,232,.24);
+}
+
+.match-history-page .match-history-feed .match-cards .match-detail-button {
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 0 8px 8px 0;
+  font-size: 18px;
+  line-height: 1;
+}
+
+@media (min-width: 781px) {
+  .match-history-page .match-history-feed .match-cards .match-detail-button {
+    position: absolute;
+    grid-area: auto;
+    inset: 0 0 0 auto;
+    width: 32px;
+    height: auto;
+    transform: none;
+  }
+}

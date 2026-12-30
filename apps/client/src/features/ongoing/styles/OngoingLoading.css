@@ -1,0 +1,289 @@
+@keyframes ongoing-history-loading-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+.match-history-overlay.error {
+  flex-direction: column;
+  gap: 8px;
+  color: #fdba74;
+}
+.match-history-overlay button {
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 4px;
+  padding: 2px 8px;
+  color: rgba(255,255,255,.86);
+  background: rgba(255,255,255,.08);
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 700;
+}
+.current-recent-stack {
+  min-height: 0;
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  overflow: auto;
+  padding-right: 2px;
+}
+.current-recent-stack::-webkit-scrollbar { width: 5px; }
+.current-recent-stack::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(181,192,198,.22);
+}
+.current-recent-match {
+  min-width: 0;
+  min-height: 38px;
+  display: grid;
+  grid-template-columns: 30px minmax(0,1fr) auto;
+  gap: 6px;
+  align-items: center;
+  border: 0;
+  border-radius: 3px;
+  padding: 4px 6px;
+  color: #e8ecef;
+  background: #1f3b63;
+  cursor: pointer;
+  text-align: left;
+}
+.current-recent-match.loss { background: #5b2225; }
+.current-recent-match:hover { filter: brightness(1.12); }
+.current-recent-match img {
+  width: 30px;
+  height: 30px;
+  border-radius: 4px;
+  object-fit: cover;
+}
+.current-recent-match span {
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+.current-recent-match strong,
+.current-recent-match small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.current-recent-match strong {
+  color: #f2f5f8;
+  font-size: 11px;
+  font-weight: 700;
+}
+.current-recent-match small {
+  color: #c8d0d8;
+  font-size: 10px;
+  font-weight: 600;
+}
+.current-recent-match small b {
+  color: #77b9e8;
+  font-weight: 700;
+}
+.current-recent-match.loss small b { color: #ff8790; }
+.current-recent-match em {
+  color: #f2f5f8;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.current-recent-empty {
+  min-height: 76px;
+  display: grid;
+  place-items: center;
+  border: 1px dashed rgba(181,192,198,.16);
+  border-radius: 3px;
+  color: #87939a;
+  font-size: 11px;
+}
+.ongoing-sort-select {
+  min-height: 34px;
+  display: inline-grid;
+  grid-template-columns: auto minmax(108px,1fr);
+  align-items: center;
+  gap: 6px;
+  border: 1px solid rgba(255,255,255,.075);
+  border-radius: 4px;
+  padding: 0 7px 0 9px;
+  background: rgba(10,13,16,.64);
+}
+.ongoing-sort-select span {
+  color: #87939a;
+  font-size: 11px;
+}
+.ongoing-sort-select select {
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  color: #e8ecef;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 700;
+}
+.ongoing-overview-controls {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ongoing-display-settings {
+  position: relative;
+  min-height: 34px;
+}
+.ongoing-display-settings summary {
+  min-height: 34px;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid rgba(255,255,255,.075);
+  border-radius: 4px;
+  padding: 0 11px;
+  color: #e8ecef;
+  background: rgba(10,13,16,.64);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+  list-style: none;
+}
+.ongoing-display-settings summary::-webkit-details-marker { display: none; }
+.ongoing-display-settings[open] summary {
+  border-color: rgba(92,226,222,.34);
+  background: rgba(24,45,51,.94);
+}
+.ongoing-display-settings > div {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 7px);
+  z-index: 30;
+  width: 360px;
+  display: grid;
+  gap: 9px;
+  border: 1px solid rgba(92,226,222,.22);
+  border-radius: 4px;
+  padding: 11px;
+  background: rgba(9,12,15,.98);
+  box-shadow: 0 18px 50px rgba(0,0,0,.42);
+}
+.ongoing-display-settings > div > span {
+  color: #87939a;
+  font-size: 11px;
+  font-weight: 700;
+}
+.ongoing-setting-grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 6px;
+}
+.ongoing-setting-grid label {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 3px;
+  padding: 7px 8px;
+  color: #dce7f1;
+  background: rgba(255,255,255,.045);
+  font-size: 11px;
+  font-weight: 700;
+}
+.ongoing-setting-grid input {
+  accent-color: #5ce2de;
+}
+.ongoing-setting-select {
+  min-width: 0;
+  display: grid;
+}
+.ongoing-setting-select select {
+  min-height: 32px;
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 4px;
+  padding: 0 9px;
+  color: #e8ecef;
+  background: rgba(13,17,20,.94);
+  outline: 0;
+  font-size: 12px;
+  font-weight: 700;
+}
+.ongoing-setting-select select:disabled {
+  opacity: .55;
+}
+.player-card-tag-settings {
+  max-height: 164px;
+  overflow: auto;
+  padding-right: 2px;
+}
+.current-snapshot-summary {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(6,minmax(0,1fr));
+  gap: 7px;
+}
+.current-snapshot-summary div {
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 4px;
+  padding: 10px 11px;
+  background: linear-gradient(180deg, rgba(15,22,27,.86), rgba(8,12,15,.78));
+}
+.current-snapshot-summary span {
+  color: #87939a;
+  font-size: 10px;
+  font-weight: 700;
+}
+.current-snapshot-summary strong {
+  overflow: hidden;
+  color: #f2f5f8;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.current-match-layout {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(300px,360px);
+  gap: 12px;
+  align-items: start;
+}
+.current-match-layout.no-inspector {
+  grid-template-columns: minmax(0,1fr);
+}
+.current-match-side {
+  min-width: 0;
+  position: sticky;
+  top: 18px;
+  display: grid;
+  gap: 12px;
+}
+.current-match-side .current-player-inspector {
+  position: static;
+}
+.current-team-line {
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 28px;
+  border: 0;
+  border-radius: 0;
+  padding: 2px 0 4px;
+  background: transparent;
+}
+.current-team-title {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: 0 0 auto;
+}
+.current-team-title > div {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+.current-team-title small {
+  overflow: hidden;
+  color: #87939a;
+  font-size: 10px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

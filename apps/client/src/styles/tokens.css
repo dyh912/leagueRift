@@ -1,0 +1,53 @@
+:root {
+  /* 布局 */
+  --page-max-width: 1480px;
+  --page-padding-inline: 24px;
+
+  /* 间距 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+  /* 圆角 */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+
+  /* 排版 */
+  --text-page-title: 26px;
+  --text-section-title: 18px;
+  --text-card-title: 15px;
+  --text-body: 14px;
+  --text-secondary: 13px;
+  --text-caption: 12px;
+  --text-primary: var(--rift-primary-text);
+  --text-secondary-color: var(--rift-secondary-text);
+  --text-muted: var(--rift-muted-text);
+  --text-disabled: #68737f;
+
+  /* 控件 */
+  --control-height-sm: 28px;
+  --control-height-md: 34px;
+  --control-height-lg: 40px;
+  --transition-fast: 120ms ease;
+  --transition-base: 160ms ease;
+  --transition-slow: 200ms ease;
+}
+
+@media (min-width: 1440px) {
+  :root { --page-max-width: 1560px; }
+}
+
+@media (max-width: 1199px) {
+  :root { --page-padding-inline: 20px; }
+}
+
+@media (max-width: 959px) {
+  :root { --page-padding-inline: 16px; }
+}

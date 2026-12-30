@@ -1,0 +1,323 @@
+.match-reference-overview-card {
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 16px 16px 14px;
+  border: 1px solid #edf0f4;
+  border-radius: 3px;
+  color: #38506a;
+  background: #fff;
+  box-shadow: 0 8px 18px rgba(36, 58, 82, .08);
+}
+
+.match-reference-overview-header,
+.match-reference-overview-side-heading,
+.match-reference-overview-section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.match-reference-overview-header {
+  margin-bottom: 21px;
+}
+
+.match-reference-overview-header h3 {
+  margin: 0;
+  color: #223a55;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.match-reference-overview-header > span {
+  color: #58718e;
+  font-size: 12px;
+}
+
+.match-reference-overview-lead {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+}
+
+.match-reference-overview-ring {
+  --overview-ring-size: 104px;
+  position: relative;
+  width: var(--overview-ring-size);
+  height: var(--overview-ring-size);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, #2e83ef 0 var(--overview-win-rate), #ef5757 var(--overview-win-rate) 100%);
+}
+
+.match-reference-overview-ring::before {
+  position: absolute;
+  inset: 10px;
+  border-radius: 50%;
+  background: #fff;
+  content: "";
+}
+
+.match-reference-overview-ring > div {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+}
+
+.match-reference-overview-ring strong {
+  color: #293e57;
+  font-size: 21px;
+  line-height: 1;
+}
+
+.match-reference-overview-ring span {
+  color: #47617c;
+  font-size: 11px;
+}
+
+.match-reference-overview-metrics {
+  min-width: 0;
+  display: grid;
+  gap: 13px;
+  margin: 0;
+}
+
+.match-reference-overview-metrics > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 7px;
+}
+
+.match-reference-overview-metrics dt {
+  color: #506a85;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.match-reference-overview-metrics dd {
+  margin: 0;
+  color: #35516f;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.match-reference-overview-metrics dd b {
+  color: #2f425b;
+  font-size: 16px;
+}
+
+.match-reference-overview-help {
+  display: inline-grid;
+  width: 13px;
+  height: 13px;
+  margin-left: 2px;
+  place-items: center;
+  border: 1px solid #60758b;
+  border-radius: 50%;
+  color: #60758b;
+  font-size: 9px;
+  cursor: help;
+}
+
+.match-reference-overview-section {
+  min-height: 28px;
+  margin-top: 13px;
+}
+
+.match-reference-overview-label {
+  color: #415c78;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.match-reference-overview-champion-list {
+  display: flex;
+  align-items: center;
+  padding-right: 2px;
+}
+
+.match-reference-overview-champion-list button {
+  width: 35px;
+  height: 35px;
+  padding: 0;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #edf1f5;
+  box-shadow: 0 2px 5px rgba(33, 52, 72, .2);
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.match-reference-overview-champion-list button + button {
+  margin-left: -8px;
+}
+
+.match-reference-overview-champion-list button.active {
+  position: relative;
+  z-index: 1;
+  box-shadow: 0 0 0 2px #2f83ed, 0 2px 5px rgba(33, 52, 72, .2);
+}
+
+.match-reference-overview-champion-list img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.match-reference-overview-role-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 72%;
+  padding: 5px 9px;
+  overflow: hidden;
+  border-radius: 999px;
+  color: #647b92;
+  background: #f0f2f5;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.match-reference-overview-role-pill img {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  object-fit: contain;
+}
+
+.match-reference-overview-muted {
+  color: #99a5b2;
+  font-size: 11px;
+}
+
+.match-reference-overview-side {
+  display: grid;
+  align-items: stretch;
+  gap: 8px;
+  margin-top: 11px;
+}
+
+.match-reference-overview-side-heading {
+  gap: 10px;
+}
+
+.match-reference-overview-side-heading > span:last-child {
+  color: #657a91;
+  font-size: 11px;
+}
+
+.match-reference-overview-side-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  container-type: inline-size;
+}
+
+.match-reference-overview-side-pill {
+  position: relative;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 5px 4px;
+  border-radius: 999px;
+  font-size: clamp(9px, 3.2cqi, 11px);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.match-reference-overview-side-pill.blue {
+  color: #47739c;
+  background: #edf1f5;
+}
+
+.match-reference-overview-side-pill.red {
+  color: #ef4d5e;
+  background: #fff0f2;
+}
+
+.match-reference-overview-side-pill.empty {
+  color: #8a98a7;
+  background: #f3f5f7;
+}
+
+.match-reference-overview-side-pill > i {
+  position: absolute;
+  top: -4px;
+  right: -3px;
+  width: 8px;
+  height: 8px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.match-reference-overview-empty {
+  padding: 28px 0 18px;
+  color: #8a98a7;
+  font-size: 12px;
+  text-align: center;
+}
+
+@media (max-width: 360px) {
+  .match-reference-overview-card {
+    padding-inline: 12px;
+  }
+
+  .match-reference-overview-lead {
+    grid-template-columns: 92px minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .match-reference-overview-ring {
+    --overview-ring-size: 88px;
+  }
+
+  .match-reference-overview-ring strong {
+    font-size: 18px;
+  }
+
+  .match-reference-overview-metrics {
+    gap: 9px;
+  }
+
+  .match-reference-overview-metrics dt,
+  .match-reference-overview-metrics dd {
+    font-size: 11px;
+  }
+
+  .match-reference-overview-side-heading > span:last-child {
+    font-size: 10px;
+  }
+}
+
+/* 好友详情侧栏宽于通用战绩侧栏；即使在页面缩放过程中也限制指标数值不溢出。 */
+.friend-history-layout .match-reference-overview-card {
+  overflow: hidden;
+}
+
+.friend-history-layout .match-reference-overview-metrics > div {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+}
+
+.friend-history-layout .match-reference-overview-metrics dt {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.friend-history-layout .match-reference-overview-metrics dd {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

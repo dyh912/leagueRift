@@ -1,0 +1,36 @@
+.settings-dialog-backdrop { position: fixed; inset: 0; z-index: 230; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; padding: 20px; background: rgba(3, 7, 18, .68); backdrop-filter: blur(5px); }
+.player-tag-manager-dialog { width: min(720px, 100%); max-height: min(700px, 100%); overflow: hidden; display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 14px; color: var(--text); background: var(--surface); box-shadow: 0 24px 76px rgba(0, 0, 0, .52); }
+.player-tag-manager-dialog .settings-dialog-head { display: flex; justify-content: space-between; gap: 14px; padding: 18px 20px; border-bottom: 1px solid var(--border); }
+.player-tag-manager-dialog .settings-dialog-head h3 { margin: 3px 0 0; font-size: 18px; }
+.player-tag-manager-dialog .settings-dialog-head p { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
+.settings-dialog-close { width: 30px; height: 30px; border: 0; border-radius: 7px; color: var(--muted); background: transparent; cursor: pointer; font-size: 23px; }
+.settings-dialog-toolbar, .settings-preset-row, .settings-dialog-foot { padding: 12px 20px; }
+.settings-dialog-toolbar { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--border); }
+.settings-dialog-search { display: grid; grid-template-columns: auto minmax(160px, 1fr); gap: 8px; align-items: center; color: var(--muted); font-size: 11px; }
+.settings-dialog-search input { height: 30px; border: 1px solid var(--border); border-radius: 7px; padding: 0 9px; color: var(--text); background: var(--theme-control-bg); outline: 0; font: inherit; font-size: 11px; }
+.settings-inline-actions { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 11px; }
+.settings-preset-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; border-bottom: 1px solid var(--border); }
+.settings-preset-row button { display: grid; gap: 3px; padding: 8px; border: 1px solid var(--border); border-radius: 7px; color: var(--muted); background: transparent; cursor: pointer; text-align: left; }
+.settings-preset-row button.active { border-color: color-mix(in srgb, var(--green) 60%, var(--border)); color: var(--text); background: color-mix(in srgb, var(--green) 9%, transparent); }
+.settings-preset-row strong { font-size: 11px; }
+.settings-preset-row span { font-size: 10px; line-height: 1.4; }
+.settings-tag-dialog-body { min-height: 0; overflow: auto; padding: 14px 20px; }
+.settings-tag-group { margin-bottom: 16px; }
+.settings-tag-group:last-child { margin-bottom: 0; }
+.settings-tag-group header { display: grid; gap: 3px; margin-bottom: 8px; }
+.settings-tag-group header strong { color: var(--text); font-size: 12px; }
+.settings-tag-group header span { color: var(--muted); font-size: 10px; }
+.settings-tag-option-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.settings-tag-option { display: flex; gap: 7px; align-items: center; min-width: 0; padding: 7px 9px; border: 1px solid var(--border); border-radius: 7px; color: var(--muted); font-size: 11px; }
+.settings-tag-option input { accent-color: var(--green); }
+.settings-dialog-empty { margin: 0; color: var(--muted); font-size: 12px; }
+.settings-dialog-foot { display: flex; justify-content: space-between; gap: 8px; border-top: 1px solid var(--border); }
+.settings-dialog-foot .settings-action-button { min-height: 30px; border: 1px solid color-mix(in srgb, var(--green) 42%, var(--border)); border-radius: 7px; padding: 0 12px; color: var(--green); background: color-mix(in srgb, var(--green) 11%, transparent); cursor: pointer; font: inherit; font-size: 11px; font-weight: 700; }
+
+@media (max-width: 620px) {
+  .settings-dialog-backdrop { padding: 10px; }
+  .player-tag-manager-dialog { width: calc(100vw - 20px); max-height: calc(100vh - 20px); }
+  .settings-dialog-toolbar { align-items: stretch; flex-direction: column; }
+  .settings-dialog-search { grid-template-columns: 1fr; }
+  .settings-preset-row, .settings-tag-option-grid { grid-template-columns: 1fr; }
+}

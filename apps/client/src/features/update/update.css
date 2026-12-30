@@ -1,0 +1,210 @@
+.update-settings-panel,
+.update-about-grid,
+.update-inline-actions,
+.update-progress,
+.update-dialog {
+  min-width: 0;
+}
+
+.update-check-button {
+  white-space: nowrap;
+}
+
+.update-inline-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.update-progress {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .12);
+}
+
+.update-progress span {
+  display: block;
+  height: 100%;
+  min-width: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--green), rgb(var(--theme-accent-rgb) / .74));
+  transition: width .25s ease;
+}
+
+.update-progress-unknown span { animation: update-indeterminate 1.4s ease-in-out infinite alternate; }
+@keyframes update-indeterminate { to { transform: translateX(230%); } }
+.update-success-notes {
+  position: fixed;
+  z-index: 12051;
+  top: 90px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 12px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+@media (prefers-reduced-motion: reduce) { .update-progress-unknown span { animation: none; } }
+
+.update-progress-copy {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: right;
+}
+
+.update-dialog-backdrop {
+  position: fixed;
+  z-index: 220;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 22px;
+  background: rgba(3, 7, 18, .58);
+  backdrop-filter: blur(5px);
+}
+
+.update-dialog {
+  width: min(560px, calc(100vw - 36px));
+  max-height: min(620px, calc(100vh - 44px));
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: 0 22px 68px rgba(0, 0, 0, .46);
+}
+
+.update-dialog header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.update-dialog h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.update-dialog header button {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.update-dialog header button:hover {
+  color: var(--text);
+  background: var(--theme-control-bg);
+}
+
+.update-dialog-versions {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.update-dialog-versions strong {
+  font-size: 22px;
+}
+
+.update-dialog-versions span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.update-notes {
+  max-height: 190px;
+  overflow: auto;
+  margin-top: 14px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+.update-error {
+  margin: 10px 0 0;
+  color: rgb(255, 134, 134);
+  font-size: 12px;
+}
+
+.update-dialog footer {
+  margin-top: 16px;
+}
+
+.update-dialog footer button {
+  min-height: 32px;
+  padding: 5px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  background: var(--theme-control-bg);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.update-dialog footer button:last-child { color: var(--green); background: color-mix(in srgb, var(--green) 16%, transparent); }
+.update-dialog footer button:hover:not(:disabled) { border-color: var(--green); }
+.update-dialog footer button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.update-dialog footer button:disabled { opacity: .5; cursor: default; }
+
+.update-about-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.update-about-grid article {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-soft);
+}
+
+.update-about-grid span {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.update-about-grid strong {
+  display: block;
+  margin-top: 5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 620px) {
+  .update-dialog {
+    padding: 16px;
+  }
+  .update-about-grid {
+    grid-template-columns: 1fr;
+  }
+  .update-inline-actions {
+    justify-content: stretch;
+  }
+  .update-inline-actions button {
+    flex: 1 1 140px;
+  }
+}

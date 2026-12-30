@@ -1,0 +1,21 @@
+.gd-rich-tooltip:has(> .gd-item-tooltip) { width: min(520px, calc(100vw - 24px)); padding: 12px; background: #211e31; border-color: #5b526b; border-radius: 4px; }
+.gd-item-tooltip { min-width: 0; color: #f0f1f7; font-size: 14px; line-height: 1.25; }
+.gd-item-heading { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+.gd-item-heading > img { width: 32px; height: 32px; flex: none; border-radius: 2px; }
+.gd-item-name { line-height: 1.2; }
+.gd-item-name strong { color: #fff; font-size: 14px; }
+.gd-item-name span { color: #a9a8c3; }
+.gd-item-price { margin-top: 3px; color: #fff; }
+.gd-item-references { margin: 0 0 6px 20px; }
+.gd-item-references > div { display: flex; flex-wrap: wrap; gap: 3px; }
+.gd-item-references .gd-rich-item-reference { min-width: 24px; }
+.gd-item-references .gd-rich-item-reference img { width: 24px; height: 24px; border-radius: 2px; }
+.gd-item-references .gd-rich-item-reference small { display: none; }
+.gd-item-tooltip .gd-rich-description { white-space: normal; overflow-wrap: break-word; }
+.gd-item-tooltip .gd-rich-paragraph { margin: 0; }
+.gd-item-tooltip .gd-rich-stats { display: block; margin: 0; padding: 0; border-radius: 0; background: none; }
+.gd-item-tooltip .gd-rich-stats > strong, .gd-item-tooltip .gd-rich-stats > br { display: none; }
+.gd-item-tooltip .gd-rich-stats .gd-rich-number { color: #ffcc1d; }
+.gd-item-tooltip .gd-rich-number { color: #ffcc1d; font-weight: 700; }
+.gd-item-tooltip .gd-rich-passive, .gd-item-tooltip .gd-rich-keyword { color: #fff; font-style: italic; font-weight: 700; }
+.gd-item-tooltip .gd-rich-active { color: #fff; font-style: italic; font-weight: 700; }

@@ -1,0 +1,56 @@
+.encounter-tag-popover {
+  box-sizing: border-box;
+  position: fixed;
+  z-index: 10000;
+  width: max-content;
+  overflow: auto;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 3px;
+  background: #48484e;
+  box-shadow: 0 3px 6px -4px rgba(0, 0, 0, .24), 0 6px 16px rgba(0, 0, 0, .2), 0 9px 28px 8px rgba(0, 0, 0, .12);
+  color: #d1d5db;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.5;
+  pointer-events: auto;
+  overscroll-behavior: contain;
+}
+
+.encounter-tag-heading { margin-bottom: 4px; color: #f3f4f6; }
+.encounter-tag-table-scroll { max-width: 100%; overflow-x: auto; }
+.encounter-tag-table { width: max-content; border-collapse: collapse; border-spacing: 0; font-size: 12px; }
+.encounter-tag-id-column { width: 180px; }
+.encounter-tag-table th,
+.encounter-tag-table td { border: 1px solid rgba(255, 255, 255, .25); padding: 2px 8px; text-align: center; white-space: nowrap; }
+.encounter-tag-table th { color: #f3f4f6; font-weight: 700; }
+.encounter-tag-inspect {
+  border: 0;
+  border-radius: 3px;
+  padding: 2px 4px;
+  background: rgba(255, 255, 255, .12);
+  color: #f3f4f6;
+  font: inherit;
+  line-height: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.encounter-tag-inspect:hover { background: rgba(255, 255, 255, .2); color: #fff; }
+.encounter-tag-inspect:focus-visible { outline: 2px solid #5cacea; outline-offset: 1px; }
+.encounter-tag-inspect:disabled { cursor: default; opacity: .65; }
+.encounter-tag-stats { display: flex; align-items: center; gap: 4px; }
+.encounter-tag-result,
+.encounter-tag-relation { font-size: 12px; line-height: 12px; font-weight: 700; }
+.encounter-tag-result.win { color: #34d399; }
+.encounter-tag-result.loss { color: #f87171; }
+.encounter-tag-result.unknown { color: #9ca3af; }
+.encounter-tag-relation.ally { color: #34d399; }
+.encounter-tag-relation.enemy { color: #f87171; }
+.encounter-tag-relation { margin-right: 8px; }
+.encounter-tag-lane,
+.encounter-tag-champion { display: block; width: 16px; height: 16px; flex: 0 0 16px; object-fit: contain; }
+.encounter-tag-champion { object-fit: cover; }
+.encounter-tag-kda { display: flex; gap: 2px; color: rgba(255, 255, 255, .9); font-size: 11px; }
+.encounter-tag-divider { width: 1px; height: 12px; flex: 0 0 1px; margin: 0 4px; background: rgba(255, 255, 255, .25); }
+.encounter-tag-unavailable,
+.encounter-tag-empty { color: #b6b9c1; font-size: 11px; }

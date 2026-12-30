@@ -1,0 +1,17 @@
+.player-champion-usage-row { min-width: 0; width: 100%; display: flex; align-items: center; gap: 3px; margin: 0; overflow: visible; }
+.player-champion-usage-icon { position: relative; width: 20px; height: 20px; flex: 0 0 20px; border: 0; border-radius: 3px; padding: 0; background: transparent; cursor: pointer; }
+.player-champion-usage-icon:hover { filter: brightness(1.12); }
+.player-champion-usage-icon:focus-visible { outline: 2px solid rgba(92,226,222,.55); outline-offset: 1px; }
+.player-champion-usage-mastery-star { position: absolute; z-index: 1; right: -2px; bottom: -2px; width: 12px; height: 12px; color: #fff838; fill: #fff838; stroke: rgba(0,0,0,.8); stroke-width: 1.4px; paint-order: stroke; filter: drop-shadow(0 1px 1px rgba(0,0,0,.9)); }
+.player-champion-usage-popover { box-sizing: border-box; width: 244px; max-width: calc(100vw - 24px); max-height: calc(100vh - 24px); overflow: auto; display: grid; gap: 10px; padding: 9px 11px; pointer-events: none; }
+.player-champion-usage-popover header { display: flex; align-items: center; gap: 7px; }
+.player-champion-usage-popover strong { color: #f2f5f8; font-size: 12px; line-height: 1.2; }
+.player-champion-usage-popover span { color: rgba(225,232,238,.78); font-size: 11px; line-height: 1.4; }
+.player-champion-usage-section { display: grid; gap: 5px; }
+.player-champion-usage-section + .player-champion-usage-section { padding-top: 8px; border-top: 1px solid rgba(255,255,255,.1); }
+.player-champion-usage-section h4 { margin: 0; color: rgba(225,232,238,.65); font-size: 11px; font-weight: 600; }
+.player-champion-usage-details { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 4px 10px; margin: 0; font-size: 11px; line-height: 1.4; }
+.player-champion-usage-details dt { color: rgba(225,232,238,.65); }
+.player-champion-usage-details dd { margin: 0; color: #eef3fa; font-variant-numeric: tabular-nums; }
+.player-champion-usage-grades { display: flex; flex-wrap: wrap; gap: 4px; }
+.player-champion-usage-grades > span { padding: 0 4px; border-radius: 3px; color: #fff; background: #4e82cf; }

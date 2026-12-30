@@ -1,0 +1,39 @@
+.page.active.bp-simulator { min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 18px; }
+.bp-simulator h2, .bp-simulator h3, .bp-simulator h4, .bp-simulator p { margin: 0 0 8px; }
+.bp-simulator p, .bp-simulator small { color: #9cabba; line-height: 1.6; }
+.bp-simulator button { padding: 8px 12px; border: 1px solid #344b60; border-radius: 7px; background: #172735; color: #e4edf5; cursor: pointer; }
+.bp-simulator button:disabled { opacity: .45; cursor: not-allowed; }
+.bp-simulator button:focus-visible, .bp-simulator input:focus-visible, .bp-simulator select:focus-visible { outline: 2px solid #73bfee; outline-offset: 2px; }
+.bp-simulator button.active, .bp-simulator button.selected { border-color: #80c8f5; background: #254460; }
+.bp-simulator input, .bp-simulator select { min-width: 0; max-width: 100%; padding: 8px; border: 1px solid #344859; border-radius: 6px; background: #111e29; color: #dce8f0; }
+.bp-sim-tabs, .bp-sim-actions, .bp-sim-room-header, .bp-sim-invite-form, .bp-sim-pool-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.bp-sim-setup { display: flex; flex-wrap: wrap; gap: 14px; padding: 14px; border: 1px solid #2e4253; border-radius: 10px; }
+.bp-sim-setup label, .bp-sim-invite-form label, .bp-sim-pool-head label, .bp-sim-manual label { display: flex; flex-direction: column; gap: 6px; min-width: 0; font-size: 13px; }
+.bp-sim-setup p { flex-basis: 100%; margin: 0; }
+.bp-sim-setup .bp-sim-checkbox { flex-direction: row; align-items: center; }
+.bp-sim-board { display: flex; flex-direction: column; gap: 14px; padding: 16px; border: 1px solid #2b4152; border-radius: 12px; background: rgba(11,20,29,.7); min-width: 0; }
+.bp-sim-turn { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+.bp-sim-turn h3 { color: #d9edf9; margin: 0; }
+.bp-sim-turn h3, .bp-sim-team h4 { min-width: 0; overflow-wrap: anywhere; }
+.bp-sim-turn span { color: #92a8ba; font-size: 12px; }
+.bp-sim-teams { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 14px; }
+.bp-sim-team { min-width: 0; padding: 14px; border: 1px solid #345e7b; border-radius: 9px; background: rgba(45,94,133,.12); }
+.bp-sim-team--red { border-color: #814348; background: rgba(122,56,59,.12); }
+.bp-sim-slots { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; min-height: 34px; }
+.bp-sim-slots > div { display: grid; gap: 3px; max-width: 74px; text-align: center; }
+.bp-sim-slots small { overflow-wrap: anywhere; font-size: 11px; }
+.bp-sim-pool-head { justify-content: space-between; }
+.bp-sim-pool-head label { flex: 1 1 180px; max-width: 340px; }
+.bp-sim-champion-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(74px,1fr)); gap: 7px; max-height: 410px; overflow: auto; padding: 3px; }
+.bp-sim-champion-grid button { display: grid; justify-items: center; gap: 5px; min-width: 0; padding: 7px 3px; font-size: 11px; }
+.bp-sim-champion-grid span:not(.lol-champion-icon) { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.bp-sim-champion-grid small { font-size: 10px; }
+.bp-sim-manual form { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; padding-top: 10px; }
+.bp-sim-history summary, .bp-sim-manual summary { cursor: pointer; color: #9fb5c7; font-size: 12px; }
+.bp-sim-room, .bp-sim-friends { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.bp-sim-room-list { display: flex; flex-direction: column; gap: 10px; }
+.bp-sim-room-list article { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px; border: 1px solid #2e4253; border-radius: 9px; }
+.bp-sim-room-list article > div { min-width: 0; overflow-wrap: anywhere; }
+.bp-sim-invitation { padding: 18px; border: 1px solid #497497; border-radius: 9px; }
+.bp-sim-invitation button { margin: 6px 8px 0 0; }
+@media(max-width: 600px) { .page.active.bp-simulator { padding: 12px; } .bp-sim-teams { grid-template-columns: minmax(0,1fr); } .bp-sim-board { padding: 10px; } .bp-sim-setup label { flex-basis: 100%; } }

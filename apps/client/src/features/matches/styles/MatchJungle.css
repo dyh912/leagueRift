@@ -1,0 +1,627 @@
+.jungle-map-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(20,184,166,.12), transparent 42%),
+    rgba(10,8,22,.12);
+  pointer-events: none;
+}
+.jungle-marker {
+  position: absolute;
+  z-index: 4;
+  margin: 0;
+  transform: translate(-50%,-50%);
+  pointer-events: none;
+}
+.jungle-map-point {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #f1cf57;
+  box-shadow: 0 0 0 1px rgba(0,0,0,.5);
+}
+.jungle-map-point.top,
+.jungle-map-point.lane-top { background: #fb7185; }
+.jungle-map-point.mid,
+.jungle-map-point.lane-mid { background: #facc15; }
+.jungle-map-point.bot,
+.jungle-map-point.lane-bot { background: #60a5fa; }
+.jungle-map-point.gank {
+  width: 11px;
+  height: 11px;
+  background: #c479ff;
+  border: 1px solid rgba(255,255,255,.75);
+  box-shadow: 0 0 0 1px #0b0d13, 0 0 8px rgba(196,121,255,.6);
+}
+.jungle-map-legend {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 5px;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: 3px 6px;
+  align-items: center;
+  padding: 3px 5px;
+  border-radius: 4px;
+  background: rgba(9,12,22,.66);
+}
+.jungle-map-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: rgba(255,255,255,.78);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.jungle-legend-symbol {
+  width: 8px;
+  height: 8px;
+  display: inline-block;
+  flex: none;
+  border-radius: 999px;
+  background: #f4cf52;
+}
+.jungle-legend-symbol.top { background: #fb7185; }
+.jungle-legend-symbol.mid { background: #facc15; }
+.jungle-legend-symbol.bot { background: #60a5fa; }
+.jungle-legend-symbol.gank {
+  background: #c084fc;
+  border: 1px solid rgba(255,255,255,.75);
+}
+.jungle-legend-symbol.own-start {
+  background: rgba(148,163,184,.7);
+  border: 1px solid rgba(255,255,255,.7);
+}
+.jungle-legend-symbol.invade-start {
+  background: rgba(245,158,11,.28);
+  border: 2px solid #f59e0b;
+}
+.jungle-legend-symbol.level3-kill,
+.jungle-legend-symbol.level4-kill {
+  border-radius: 2px;
+  background: currentColor;
+  transform: rotate(45deg);
+}
+.jungle-legend-symbol.level3-kill { color: #f59e0b; }
+.jungle-legend-symbol.level4-kill { color: #c084fc; }
+.jungle-pathing-explain {
+  margin: 0;
+  color: rgba(255,255,255,.56);
+  font-size: 11px;
+  line-height: 1.45;
+}
+.jungle-clear-marker {
+  position: absolute;
+  z-index: 2;
+  width: 13px;
+  height: 13px;
+  transform: translate(-50%,-50%);
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 8px;
+  font-style: normal;
+  font-weight: 700;
+  text-shadow: 0 1px 2px rgba(0,0,0,.8);
+}
+.jungle-clear-marker.start.own {
+  background: rgba(204,211,221,.88);
+  border: 1px solid rgba(255,255,255,.92);
+  box-shadow: 0 0 0 2px rgba(204,211,221,.16);
+}
+.jungle-clear-marker.start.invade {
+  background: rgba(255,166,31,.2);
+  border: 2px solid #ffae22;
+  box-shadow: 0 0 0 2px rgba(255,174,34,.13);
+}
+.jungle-clear-marker.kill {
+  width: 17px;
+  height: 17px;
+  border-radius: 3px;
+}
+.jungle-clear-marker.kill::before,
+.jungle-clear-marker.kill::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  top: 7px;
+  height: 3px;
+  border-radius: 99px;
+  background: currentColor;
+  box-shadow: 0 1px 3px rgba(0,0,0,.45);
+}
+.jungle-clear-marker.kill::before { transform: rotate(45deg); }
+.jungle-clear-marker.kill::after { transform: rotate(-45deg); }
+.jungle-clear-marker.kill.level3 { color: #ff9d21; }
+.jungle-clear-marker.kill.level4 { color: #c77bff; }
+.jungle-clear-marker span {
+  position: relative;
+  z-index: 1;
+  margin-top: 18px;
+}
+.jungle-section {
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+}
+.jungle-section:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.jungle-section-title {
+  margin-bottom: 4px;
+  color: rgba(255,255,255,.96);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+}
+.jungle-map-pref-line {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #dfe8f7;
+  font-size: 15px;
+  font-weight: 700;
+}
+.jungle-map-pref-line .lane-top,
+.lane-top {
+  color: #fb7185;
+}
+.jungle-map-pref-line .lane-mid,
+.lane-mid {
+  color: #facc15;
+}
+.jungle-map-pref-line .lane-bot,
+.lane-bot {
+  color: #60a5fa;
+}
+.jungle-separator {
+  color: rgba(255,255,255,.28);
+}
+.jungle-pref-result {
+  color: #5eead4;
+}
+.jungle-sample-text {
+  margin-top: 3px;
+  color: rgba(255,255,255,.58);
+  font-size: 12px;
+}
+.jungle-objective-akari-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  column-gap: 28px;
+  row-gap: 7px;
+  margin-top: 6px;
+}
+.jungle-objective-akari-item {
+  min-width: 0;
+  min-height: 22px;
+  display: grid;
+  grid-template-columns: 18px max-content max-content minmax(0,1fr);
+  align-items: center;
+  column-gap: 5px;
+  white-space: nowrap;
+}
+.jungle-objective-icon {
+  width: 16px;
+  height: 16px;
+  display: inline-block;
+  opacity: .92;
+  border-radius: 999px;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255,255,255,.95) 0 18%, transparent 19%),
+    linear-gradient(135deg, rgba(94,234,212,.9), rgba(37,99,235,.9));
+  box-shadow: 0 0 0 1px rgba(255,255,255,.22);
+}
+.jungle-objective-icon.solo-dragon {
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255,255,255,.95) 0 16%, transparent 17%),
+    linear-gradient(135deg, #38bdf8, #22c55e);
+}
+.jungle-objective-icon.voidgrub {
+  border-radius: 4px;
+  background: linear-gradient(135deg, #c084fc, #7c3aed);
+}
+.jungle-objective-icon.herald {
+  border-radius: 4px 999px 999px 4px;
+  background: linear-gradient(135deg, #facc15, #a855f7);
+}
+.jungle-objective-icon.baron {
+  border-radius: 5px;
+  background: linear-gradient(135deg, #ec4899, #8b5cf6);
+}
+.jungle-objective-label {
+  color: rgba(255,255,255,.82);
+  font-weight: 700;
+}
+.jungle-objective-value {
+  color: rgba(255,255,255,.96);
+  font-weight: 700;
+}
+.jungle-objective-time {
+  justify-self: end;
+  color: rgba(255,255,255,.62);
+  font-weight: 600;
+}
+.jungle-side-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+}
+.jungle-side-line {
+  display: grid;
+  grid-template-columns: 58px minmax(0,1fr);
+  column-gap: 10px;
+  align-items: start;
+}
+.jungle-side-label {
+  font-weight: 700;
+  white-space: nowrap;
+}
+.jungle-side-label.blue {
+  color: #38bdf8;
+}
+.jungle-side-label.red {
+  color: #fb7185;
+}
+.jungle-side-label.overall {
+  color: rgba(255,255,255,.9);
+}
+.jungle-side-texts {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.jungle-clear-own {
+  color: rgba(255,255,255,.9);
+  font-weight: 700;
+}
+.jungle-clear-invade {
+  color: #f59e0b;
+  font-weight: 700;
+}
+.jungle-gank-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+}
+.jungle-gank-line {
+  display: grid;
+  grid-template-columns: 58px minmax(150px,1fr) minmax(150px,1fr);
+  column-gap: 14px;
+  align-items: center;
+}
+.jungle-gank-level3 {
+  color: #f59e0b;
+  font-weight: 700;
+}
+.jungle-gank-level4 {
+  color: #c084fc;
+  font-weight: 700;
+}
+.jungle-profile-empty {
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 9px;
+  background: rgba(255,255,255,.04);
+}
+.jungle-profile-empty strong { color: #eef2f7; font-size: 12px; }
+.jungle-pathing-hover:focus-visible {
+  box-shadow: 0 0 0 2px rgba(87,242,214,.7);
+}
+.jungle-pathing-trigger {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border: 1px solid rgba(87,242,214,.36);
+  border-radius: 7px;
+  background: linear-gradient(180deg, rgba(28,220,190,.16), rgba(19,92,105,.18));
+  color: #d6fff8;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
+}
+.jungle-pathing-trigger strong {
+  flex: none;
+  color: #5ff5dc;
+  font-size: 10px;
+  font-weight: 700;
+}
+.jungle-pathing-trigger span {
+  min-width: 0;
+  overflow: hidden;
+  color: #d9e4f1;
+  font-size: 10px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.jungle-pathing-trigger.full-card {
+  width: 100%;
+  min-height: 42px;
+  display: grid;
+  gap: 4px;
+  padding: 7px 9px;
+  border-color: rgba(16,185,129,.32);
+  border-radius: 7px;
+  background: rgba(16,185,129,.10);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.02);
+}
+.jungle-pathing-trigger.full-card .trigger-main,
+.jungle-pathing-trigger.full-card .trigger-sub {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+.jungle-pathing-trigger.full-card .trigger-main {
+  justify-content: space-between;
+  gap: 8px;
+  color: #6ee7b7;
+}
+.jungle-pathing-trigger.full-card .trigger-main strong {
+  color: inherit;
+  font-size: 12px;
+  font-weight: 700;
+}
+.jungle-pathing-trigger.full-card .trigger-main em {
+  color: rgba(255,255,255,.72);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 700;
+}
+.jungle-pathing-trigger.full-card .trigger-sub {
+  gap: 8px;
+  color: rgba(255,255,255,.72);
+  font-size: 11px;
+}
+.jungle-pathing-trigger.full-card .trigger-sub b {
+  min-width: 0;
+  overflow: hidden;
+  color: #60a5fa;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.jungle-pathing-trigger.full-card .trigger-sub i {
+  flex: none;
+  color: rgba(255,255,255,.68);
+  font-style: normal;
+}
+.jungle-pathing-trigger.text-mode {
+  height: 18px;
+  min-height: 18px;
+  padding: 0 6px;
+  border-color: rgba(5,150,105,.35);
+  border-radius: 4px;
+  background: rgba(16,185,129,.15);
+  color: #6ee7b7;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 18px;
+  white-space: nowrap;
+  box-shadow: none;
+}
+.jungle-pathing-trigger.compact-card {
+  width: min(224px, 100%);
+  min-height: 44px;
+  display: grid;
+  gap: 4px;
+  padding: 7px 9px;
+  border-color: rgba(16,185,129,.38);
+  border-radius: 5px;
+  background: rgba(16,185,129,.10);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.02);
+}
+.compact-title-row,
+.compact-summary {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+.compact-title-row {
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.compact-title-row .title { color: #6ee7b7; }
+.compact-title-row .mode { color: #facc15; font-weight: 700; }
+.compact-title-row .count {
+  color: rgba(255,255,255,.72);
+  font-style: normal;
+}
+.compact-summary {
+  gap: 4px;
+  color: rgba(255,255,255,.78);
+  font-size: 12px;
+}
+.compact-summary .pref {
+  min-width: 0;
+  overflow: hidden;
+  color: #60a5fa;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.compact-summary .bar,
+.compact-summary .lane {
+  flex: none;
+  font-style: normal;
+}
+.compact-summary .bar { color: rgba(255,255,255,.32); }
+.compact-summary .lane.top { color: #fb7185; }
+.compact-summary .lane.mid { color: #facc15; }
+.compact-summary .lane.bot { color: #60a5fa; }
+.jungle-pathing-detail-tooltip {
+  width: min(690px, calc(100vw - 24px));
+  max-height: min(540px, calc(100vh - 24px));
+  padding: 0;
+  overflow: visible;
+  pointer-events: auto;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  box-shadow: none;
+}
+.jungle-popover {
+  width: 100%;
+  max-height: min(540px, calc(100vh - 24px));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px 12px;
+  overflow: auto;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 7px;
+  background: rgba(29,27,52,.94);
+  box-shadow: 0 16px 42px rgba(0,0,0,.42);
+  backdrop-filter: blur(12px);
+}
+.jungle-popover::-webkit-scrollbar {
+  width: 6px;
+}
+.jungle-popover::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(204,171,229,.3);
+}
+.jungle-tabs {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.jungle-tab {
+  min-height: 26px;
+  padding: 0 12px;
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 4px;
+  background: rgba(255,255,255,.08);
+  color: #b9bfca;
+  font-size: 12px;
+  font-weight: 700;
+}
+.jungle-tab:hover,
+.jungle-tab.active {
+  border-color: rgba(119,255,225,.7);
+  background: rgba(119,255,225,.14);
+  color: #72ffe4;
+}
+.jungle-popover-body {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 190px minmax(0,1fr);
+  column-gap: 16px;
+  align-items: start;
+}
+.jungle-map-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.jungle-map-card,
+.jungle-pathing-detail-tooltip .jungle-pathing-map {
+  width: 174px;
+  height: 174px;
+  border-radius: 5px;
+  border-color: rgba(238,194,93,.42);
+  background: #111522;
+}
+.jungle-map-card > img {
+  opacity: .92;
+}
+.jungle-popover .jungle-map-point {
+  width: 7px;
+  height: 7px;
+  margin: 0;
+  box-shadow: 0 0 0 1px #0a0b10, 0 0 7px rgba(255,255,255,.25);
+}
+.jungle-popover .jungle-map-point.gank {
+  width: 9px;
+  height: 9px;
+  margin: 0;
+}
+.jungle-popover .jungle-map-legend {
+  left: 6px;
+  bottom: 6px;
+  gap: 8px;
+  border-radius: 999px;
+  background: rgba(10,12,20,.78);
+}
+.jungle-popover .jungle-map-legend span {
+  font-size: 8px;
+}
+.jungle-right-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.jungle-clear-own,
+.jungle-clear-invade,
+.jungle-gank-level3,
+.jungle-gank-level4 {
+  cursor: crosshair;
+}
+.jungle-clear-own:hover,
+.jungle-clear-invade:hover,
+.jungle-gank-level3:hover,
+.jungle-gank-level4:hover {
+  color: #77ffe1;
+}
+.jungle-clear-marker {
+  transition: opacity .12s ease, filter .12s ease, box-shadow .12s ease;
+}
+.jungle-clear-marker.muted {
+  opacity: .22;
+  filter: grayscale(.35);
+}
+.jungle-clear-marker.active {
+  z-index: 4;
+  box-shadow: 0 0 0 2px rgba(119,255,225,.34), 0 0 12px rgba(119,255,225,.4);
+}
+.jungle-popover-footer {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 9px;
+  border-top: 1px solid rgba(255,255,255,.075);
+}
+.jungle-popover-footer span {
+  color: #8c96a7;
+  font-size: 10px;
+}
+.jungle-popover-footer button {
+  flex: none;
+  min-height: 26px;
+  padding: 0 10px;
+  border: 1px solid rgba(119,255,225,.35);
+  border-radius: 5px;
+  background: rgba(119,255,225,.12);
+  color: #79ffe7;
+  font-size: 11px;
+  font-weight: 700;
+}
+.jungle-popover-footer button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+.jungle-popover .jungle-profile-empty {
+  padding: 14px;
+  border: 1px solid rgba(255,255,255,.065);
+  border-radius: 7px;
+}
+.jungle-popover .jungle-profile-empty span {
+  color: #9aa4b4;
+  font-size: 11px;
+}

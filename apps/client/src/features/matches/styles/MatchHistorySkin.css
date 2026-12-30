@@ -1,0 +1,146 @@
+/* 保持战绩工作区独立于旧版浅色模块标签皮肤。 */
+.match-history-page .match-page-top-tabs.match-module-tabs-restored {
+  gap: 1px;
+  padding: 0;
+  border-color: rgba(255,255,255,.09);
+  border-radius: 14px;
+  background: #0d131a;
+  box-shadow: 0 10px 24px rgba(0,0,0,.22);
+}
+
+.match-history-page .match-page-top-tabs.match-module-tabs-restored > button {
+  min-height: 82px;
+  display: grid;
+  grid-template-columns: 40px minmax(0,1fr);
+  grid-template-rows: auto auto;
+  column-gap: 12px;
+  align-content: center;
+  padding: 14px 18px;
+  border: 0;
+  border-radius: 0;
+  color: #aeb8c7;
+  background: linear-gradient(135deg, #1b222c, #141a22);
+}
+
+.match-history-page .match-page-top-tabs.match-module-tabs-restored > button:hover {
+  background: linear-gradient(135deg, #242d38, #19222c);
+}
+
+.match-history-page .match-page-top-tabs.match-module-tabs-restored > button > span {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  grid-row: 1 / 3;
+  place-items: center;
+  border-radius: 12px;
+  color: #9faaba;
+  background: rgba(255,255,255,.07);
+  font-size: 18px;
+}
+
+.match-history-page .match-page-top-tabs.match-module-tabs-restored > button > strong {
+  color: #dce4ed;
+  font-size: 13px;
+}
+
+.match-history-page .match-page-top-tabs.match-module-tabs-restored > button > small {
+  margin-top: 5px;
+  color: #8592a2;
+  font-size: 9px;
+}
+
+.match-history-page .match-page-top-tabs.match-module-tabs-restored > button.active {
+  color: #fff;
+  background: linear-gradient(135deg, #242832, #171a20);
+  box-shadow: inset 0 -1px rgba(225,201,140,.34), 0 10px 22px rgba(0,0,0,.18);
+}
+
+.match-history-page .match-page-top-tabs.match-module-tabs-restored > button.active > span {
+  color: #e1c98c;
+  background: rgba(225,201,140,.12);
+}
+
+.match-history-page .match-page-top-tabs.match-module-tabs-restored > button.active > strong {
+  color: #fff;
+}
+
+.match-history-page .match-page-top-tabs.match-module-tabs-restored > button.active > small {
+  color: #98a2b3;
+}
+
+/* 所有分路徽章统一采用与客户端头像角标一致的中性视觉处理；
+   按分路轮换色相会让同一阵容列表显得杂乱无序。 */
+.match-history-page .match-position-badge,
+.match-history-page .detail-position-badge {
+  border-color: rgba(255,255,255,.28);
+  background: rgba(6,10,15,.92);
+  filter: grayscale(1) brightness(1.55) contrast(1.12);
+}
+@media (max-width: 760px) {
+  .summary-preview-backdrop {
+    padding: 12px;
+  }
+  .summary-preview-modal {
+    width: calc(100vw - 24px);
+    max-height: calc(100vh - 24px);
+  }
+  .summary-preview-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .summary-preview-actions {
+    flex-wrap: wrap;
+  }
+  .summary-preview-count {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .summary-poster {
+    padding: 14px;
+  }
+  .summary-poster-head {
+    grid-template-columns: 1fr;
+  }
+  .summary-poster-stats {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+  .summary-poster-champions {
+    overflow-x: auto;
+  }
+  .summary-poster-jungle {
+    grid-template-columns: 1fr;
+  }
+  .summary-poster-row {
+    grid-template-columns: 48px 36px minmax(0,1fr);
+  }
+  .summary-poster-row > img {
+    width: 36px;
+    height: 36px;
+  }
+  .summary-poster-kda,
+  .summary-poster-metrics {
+    grid-column: 3;
+  }
+  .summary-poster-metrics {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+}
+
+/* 展开后的对局详情严格控制在卡片边界内。表格保留自身的横向滚动条，
+   此外层滚动仅作为超宽详情内容的卡片级兜底。 */
+.match-history-page .match-history-feed {
+  /* 对齐紧凑参考卡片宽度，避免在超宽窗口中过度拉伸。 */
+  width: min(100%, var(--match-page-feed-width));
+  max-width: var(--match-page-feed-width);
+  justify-self: start;
+}
+
+/* 恢复既定的战绩摘要网格：其三行结构刻意为英雄头像、胜负标签与对局元信息预留网格区域；
+   移除英雄区域会导致头像掉入隐式行。 */
+.ui-match-history-page.match-history-page .match-history-feed .match-cards .match-row .kda,
+.ui-match-history-page.match-history-page .match-history-feed .match-cards .match-row .match-participation,
+.ui-match-history-page.match-history-page .match-history-feed .match-cards .match-row .match-performance,
+.ui-match-history-page.match-history-page .match-history-feed .match-cards .match-row .match-meta {
+  font-variant-numeric: tabular-nums;
+}

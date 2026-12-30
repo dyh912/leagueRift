@@ -1,0 +1,438 @@
+.match-history-page .match-player-assets-card,
+.match-history-page .match-player-mastery-card {
+  display: grid;
+  gap: 8px;
+}
+
+.match-history-page .match-player-assets-card h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 0;
+}
+
+.match-history-page .match-player-mastery-header {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.match-history-page .match-player-mastery-header h3 {
+  margin: 0;
+}
+
+.match-history-page .match-player-mastery-header button {
+  height: 22px;
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 4px;
+  padding: 0 8px;
+  background: rgba(255, 255, 255, .10);
+  color: #cbd3df;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.match-history-page .match-player-mastery-header button:hover {
+  background: rgba(255, 255, 255, .16);
+  color: #f3f4f8;
+}
+
+.match-history-page .match-player-asset-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 18px;
+}
+
+.match-history-page .match-player-asset-grid span,
+.match-history-page .match-player-asset-grid strong {
+  display: block;
+}
+
+.match-history-page .match-player-asset-grid span {
+  color: #8993a4;
+  font-size: 9px;
+}
+
+.match-history-page .match-player-asset-grid strong {
+  margin-top: 3px;
+  color: var(--rift-primary-text, #f3f4f8);
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.match-history-page .match-player-mastery-score {
+  min-width: 0;
+  color: #8993a4;
+  font-size: 10px;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.match-history-page .match-player-mastery-list {
+  display: grid;
+  gap: 7px;
+}
+
+.match-history-page .match-player-mastery-row {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 76px;
+  gap: 8px;
+  align-items: center;
+  min-height: 34px;
+}
+
+.match-history-page .match-player-mastery-row img,
+.match-history-page .match-player-mastery-row i {
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+}
+
+.match-history-page .match-player-mastery-row img {
+  display: block;
+  object-fit: cover;
+}
+
+.match-history-page .match-player-mastery-row span {
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+
+.match-history-page .match-player-mastery-row span > strong,
+.match-history-page .match-player-mastery-row span > small {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.match-history-page .match-player-mastery-row span > strong {
+  color: #e7edf6;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.match-history-page .match-player-mastery-row span > small {
+  color: #8993a4;
+  font-size: 9px;
+}
+
+.match-history-page .match-player-mastery-row b {
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+  justify-items: end;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.match-history-page .match-player-mastery-row b > small {
+  color: #8894a5;
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.match-history-page .match-player-mastery-row b > strong {
+  max-width: 100%;
+  overflow: hidden;
+  color: #f1d27d;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.match-history-page .match-player-mastery-row.skeleton i,
+.match-history-page .match-player-mastery-row.skeleton span > strong,
+.match-history-page .match-player-mastery-row.skeleton span > small,
+.match-history-page .match-player-mastery-row.skeleton b > small,
+.match-history-page .match-player-mastery-row.skeleton b > strong {
+  border-radius: 6px;
+  background: linear-gradient(90deg, rgba(255,255,255,.05), rgba(255,255,255,.13), rgba(255,255,255,.05));
+}
+
+.match-history-page .match-player-mastery-row.skeleton span > strong {
+  width: 86%;
+  height: 11px;
+}
+
+.match-history-page .match-player-mastery-row.skeleton span > small {
+  width: 46px;
+  height: 9px;
+}
+
+.match-history-page .match-player-mastery-row.skeleton b > small {
+  width: 48px;
+  height: 9px;
+}
+
+.match-history-page .match-player-mastery-row.skeleton b > strong {
+  width: 58px;
+  height: 11px;
+}
+
+.match-history-page .match-player-card-empty {
+  margin: 0;
+  color: #99a5b7;
+  font-size: 9px;
+  line-height: 1.7;
+}
+
+.match-history-page .match-player-mastery-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(5, 8, 14, .66);
+}
+
+.match-history-page .match-player-mastery-modal {
+  width: min(720px, calc(100vw - 48px));
+  max-height: min(760px, calc(100vh - 48px));
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .10);
+  border-radius: 8px;
+  background: #121722;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .42);
+}
+
+.match-history-page .match-player-mastery-modal-head {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px 0;
+}
+
+.match-history-page .match-player-mastery-modal-head div {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.match-history-page .match-player-mastery-modal-head strong {
+  color: #f2f5fa;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.match-history-page .match-player-mastery-modal-head span {
+  color: #8d98a8;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.match-history-page .match-player-mastery-modal-head button {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, .09);
+  color: #cfd6e3;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.match-history-page .match-player-mastery-modal-search {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 0 18px;
+}
+
+.match-history-page .match-player-mastery-modal-search span {
+  color: #8d98a8;
+  font-size: 10px;
+}
+
+.match-history-page .match-player-mastery-modal-search input {
+  min-width: 0;
+  height: 32px;
+  border: 1px solid rgba(255, 255, 255, .08);
+  border-radius: 6px;
+  padding: 0 10px;
+  background: rgba(255, 255, 255, .045);
+  color: #f3f4f8;
+  font-size: 12px;
+  outline: none;
+}
+
+.match-history-page .match-player-mastery-modal-search input:focus {
+  border-color: rgba(245, 212, 129, .38);
+}
+
+.match-history-page .match-player-mastery-modal-state {
+  margin: 0 18px 14px;
+  border-radius: 6px;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, .045);
+  color: #9da8b9;
+  font-size: 11px;
+}
+
+.match-history-page .match-player-mastery-modal-state.error {
+  color: #f0c28a;
+}
+
+.match-history-page .match-player-mastery-modal-list {
+  min-height: 0;
+  overflow: auto;
+  padding: 0 18px 18px;
+}
+
+.match-history-page .match-player-mastery-modal-row {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 112px;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  border-bottom: 1px solid rgba(255, 255, 255, .055);
+}
+
+.match-history-page .match-player-mastery-modal-row img {
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.match-history-page .match-player-mastery-modal-main {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.match-history-page .match-player-mastery-modal-main > div {
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.match-history-page .match-player-mastery-modal-main strong {
+  min-width: 0;
+  overflow: hidden;
+  color: #ecf1f8;
+  font-size: 13px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.match-history-page .match-player-mastery-modal-main small,
+.match-history-page .match-player-mastery-modal-main p {
+  color: #8f9bad;
+  font-size: 10px;
+}
+
+.match-history-page .match-player-mastery-modal-main p {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 0;
+}
+
+.match-history-page .match-player-mastery-modal-points {
+  min-width: 0;
+  display: grid;
+  justify-items: end;
+  gap: 3px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.match-history-page .match-player-mastery-modal-points strong {
+  color: #eef3fb;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.match-history-page .match-player-mastery-modal-points span {
+  max-width: 100%;
+  overflow: hidden;
+  color: #f1d27d;
+  font-size: 11px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .match-history-page .match-player-mastery-modal-backdrop {
+    padding: 12px;
+  }
+
+  .match-history-page .match-player-mastery-modal {
+    width: calc(100vw - 24px);
+  }
+
+  .match-history-page .match-player-mastery-modal-row {
+    grid-template-columns: 36px minmax(0, 1fr);
+  }
+
+  .match-history-page .match-player-mastery-modal-row img {
+    width: 36px;
+    height: 36px;
+  }
+
+  .match-history-page .match-player-mastery-modal-points {
+    grid-column: 2;
+    justify-items: start;
+    text-align: left;
+  }
+}
+
+/* UI 2.0 数据层级：数值共用全局 Stat 字体排版，依靠留白与分割线（而非嵌套卡片）建立侧栏层次。 */
+.ui-match-history-page .match-player-assets-card h3 .ui-button,
+.ui-match-history-page .match-player-mastery-header .ui-button {
+  min-height: var(--control-height-sm);
+  height: var(--control-height-sm);
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-caption);
+}
+
+.ui-match-history-page .match-player-asset-grid {
+  gap: var(--space-3) var(--space-4);
+}
+
+.ui-match-history-page .match-player-asset-grid .ui-stat > span {
+  color: var(--text-muted);
+  font-size: var(--text-caption);
+}
+
+.ui-match-history-page .match-player-asset-grid .ui-stat > strong {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--text-section-title);
+  font-weight: 600;
+}
+
+.ui-match-history-page .match-player-mastery-row {
+  min-height: 40px;
+  padding-block: var(--space-1);
+  border-bottom: 1px solid rgba(255,255,255,.06);
+}
+
+.ui-match-history-page .match-player-mastery-row:last-child { border-bottom: 0; }

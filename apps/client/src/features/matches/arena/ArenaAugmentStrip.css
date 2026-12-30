@@ -1,0 +1,78 @@
+.arena-augment-strip {
+  min-width: 0;
+  display: grid;
+  align-content: center;
+  gap: 3px;
+}
+
+.arena-augment-strip-summary {
+  width: 66px;
+  grid-template-columns: repeat(3, 20px);
+  grid-auto-rows: 20px;
+}
+
+.arena-augment-strip-detail {
+  grid-template-columns: repeat(6, 20px);
+  grid-auto-rows: 20px;
+  gap: 2px;
+}
+
+.arena-augment-strip-overview {
+  grid-template-columns: repeat(2, 19px);
+  grid-auto-rows: 19px;
+  gap: 2px;
+}
+
+.arena-augment-strip .game-data-hover,
+.arena-augment-missing {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.arena-augment-icon,
+.arena-augment-fallback {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 4px;
+  background: rgba(255,255,255,.055);
+  object-fit: contain;
+}
+
+.arena-augment-strip-detail .arena-augment-icon,
+.arena-augment-strip-detail .arena-augment-fallback {
+  border-radius: 3px;
+}
+
+.arena-augment-fallback {
+  color: #d8e2ee;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.arena-augment-placeholder {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 1px solid rgba(255,255,255,.11);
+  border-radius: 4px;
+  background: rgba(255,255,255,.04);
+}
+
+.arena-augment-icon.rarity-prismatic {
+  box-shadow: inset 0 0 0 1px #c883ee;
+  background-color: #2d2542;
+}
+
+.arena-augment-icon.rarity-gold {
+  box-shadow: inset 0 0 0 1px #ffb700;
+  background-color: #322505;
+}
+
+.arena-augment-icon.rarity-silver {
+  box-shadow: inset 0 0 0 1px #b4b4b4;
+  background-color: #232322;
+}

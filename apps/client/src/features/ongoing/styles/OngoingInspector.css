@@ -1,0 +1,228 @@
+.current-player-score.score-hot b { color: #f3d36b; }
+.current-player-score.score-good b { color: #68e5b8; }
+.current-player-score.score-cold b { color: #ff8790; }
+.current-main-champions {
+  min-width: 0;
+  overflow: hidden;
+}
+.inspector-open-history {
+  min-height: 24px;
+  border: 1px solid rgba(92,220,220,.2);
+  border-radius: 3px;
+  padding: 0 8px;
+  color: #dcebf5;
+  background: rgba(27,46,54,.72);
+  cursor: pointer;
+  font-size: 10px;
+  font-weight: 700;
+}
+.inspector-open-history:disabled {
+  opacity: .48;
+  cursor: default;
+}
+.current-player-inspector {
+  position: sticky;
+  top: 18px;
+  min-width: 0;
+  display: grid;
+  gap: 10px;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 4px;
+  padding: 13px;
+  background: linear-gradient(180deg, rgba(13,18,22,.94), rgba(7,10,12,.92));
+  box-shadow: 0 16px 46px rgba(0,0,0,.24);
+}
+.current-player-inspector.empty {
+  min-height: 240px;
+  place-content: center;
+  justify-items: center;
+  text-align: center;
+}
+.current-player-inspector.empty strong { color: #e8ecef; }
+.current-player-inspector.empty span { max-width: 220px; color: #87939a; font-size: 12px; line-height: 1.55; }
+.current-player-inspector header {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 54px minmax(0,1fr);
+  gap: 9px;
+  align-items: center;
+}
+.current-player-inspector header img {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 3px rgba(92,226,222,.12);
+}
+.current-player-inspector header div {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.current-player-inspector header span,
+.inspector-champion-pool > span,
+.inspector-recent-list > span {
+  color: #87939a;
+  font-size: 10px;
+  font-weight: 700;
+}
+.current-player-inspector header strong,
+.current-player-inspector header small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.current-player-inspector header strong {
+  color: #f2f5f8;
+  font-size: 16px;
+  font-weight: 700;
+}
+.current-player-inspector header small {
+  color: #9fa8b7;
+  font-size: 11px;
+  font-weight: 700;
+}
+.inspector-score-card {
+  display: grid;
+  gap: 7px;
+  border: 1px solid rgba(92,226,222,.18);
+  border-radius: 4px;
+  padding: 11px;
+  background: rgba(92,226,222,.07);
+}
+.inspector-score-card div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.inspector-score-card span {
+  color: #b5c0c6;
+  font-size: 11px;
+  font-weight: 700;
+}
+.inspector-score-card strong {
+  color: #5ce2de;
+  font-size: 28px;
+  font-weight: 700;
+}
+.current-player-inspector.score-hot .inspector-score-card strong { color: #f3d36b; }
+.current-player-inspector.score-good .inspector-score-card strong { color: #68e5b8; }
+.current-player-inspector.score-cold .inspector-score-card strong { color: #ff8790; }
+.inspector-score-card p {
+  margin: 0;
+  color: #9fa8b7;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.inspector-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 6px;
+  margin: 0;
+}
+.inspector-stat-grid div {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+  border-radius: 3px;
+  padding: 8px;
+  background: rgba(255,255,255,.04);
+}
+.inspector-stat-grid dt {
+  color: #87939a;
+  font-size: 10px;
+  font-weight: 700;
+}
+.inspector-stat-grid dd {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: #e8ecef;
+  font-size: 12px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.inspector-spells {
+  display: flex;
+  gap: 4px;
+}
+.inspector-champion-pool,
+.inspector-recent-list {
+  min-width: 0;
+  display: grid;
+  gap: 7px;
+}
+.inspector-champion-pool > div,
+.inspector-recent-list > div {
+  display: grid;
+  gap: 5px;
+}
+.inspector-champion-pool b {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 28px minmax(0,1fr) auto;
+  gap: 6px;
+  align-items: center;
+  border-radius: 3px;
+  padding: 5px;
+  background: rgba(255,255,255,.04);
+}
+.inspector-champion-pool img {
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  object-fit: cover;
+}
+.inspector-champion-pool em,
+.inspector-champion-pool small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.inspector-champion-pool em {
+  color: #e8ecef;
+  font-size: 12px;
+  font-style: normal;
+}
+.inspector-champion-pool small {
+  color: #87939a;
+  font-size: 10px;
+}
+.inspector-champion-pool i,
+.inspector-recent-list i {
+  color: #87939a;
+  font-size: 11px;
+  font-style: normal;
+}
+.inspector-open-history {
+  min-height: 34px;
+  width: 100%;
+}
+.ongoing-error,
+.ongoing-empty {
+  min-height: 360px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 9px;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 4px;
+  color: #97a3ad;
+  background: rgba(17,19,19,.88);
+  text-align: center;
+}
+.ongoing-empty.compact { min-height: 260px; }
+.ongoing-error strong,
+.ongoing-empty strong {
+  color: #e8ecef;
+  font-size: 18px;
+}
+.ongoing-error span,
+.ongoing-empty span {
+  max-width: 620px;
+  color: #a7b1ba;
+  font-size: 13px;
+  line-height: 1.6;
+}

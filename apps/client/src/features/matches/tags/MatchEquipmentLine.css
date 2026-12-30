@@ -1,0 +1,55 @@
+/* 紧凑列表保留现有的装备栏位置。 */
+.match-equipment-line { display: contents; }
+
+/* Akari 的暗色空装备槽采用 20% 透明度黑色以融入胜负卡片底色；
+   专用类名用于覆盖旧版 nth-child 演示渐变。 */
+.match-row .match-equipment-line .items > i.match-item-empty {
+  background: rgba(0, 0, 0, .2);
+  border: 0;
+  box-shadow: none;
+}
+
+/* 装备行的可用宽度由现有摘要网格提供。 */
+.match-history-feed .match-cards .match-loadout-data:has(> .match-equipment-line) {
+  display: contents;
+}
+.match-history-feed .match-cards .match-loadout-data:has(> .match-equipment-line) > .match-utilities {
+  grid-area: loadout;
+  align-self: start;
+}
+.match-history-feed .match-cards .match-equipment-line {
+  grid-row: 2;
+  grid-column: 2 / -3;
+  display: flex;
+  align-items: center;
+  align-self: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+.match-history-feed .match-cards .match-equipment-line > .items {
+  flex: 0 0 auto;
+}
+.match-history-feed .match-cards .match-equipment-line > .match-tags-inline {
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
+  min-height: 19px;
+}
+
+@media (max-width: 1180px) {
+  .match-history-page .match-history-feed .match-cards .match-equipment-line {
+    grid-column: 2 / -2;
+  }
+}
+@media (max-width: 1080px) {
+  .friend-match-feed .match-cards .match-equipment-line {
+    grid-column: 2 / -2;
+  }
+}
+@media (max-width: 780px) {
+  .match-history-page .match-history-feed .match-cards .match-equipment-line,
+  .friend-match-feed .match-cards .match-equipment-line {
+    grid-column: 2 / -1;
+  }
+}

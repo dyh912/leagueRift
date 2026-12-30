@@ -1,0 +1,56 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "LeagueRift",
+  "version": "0.14.5",
+  "identifier": "com.leaguerift.companion",
+  "build": {
+    "beforeDevCommand": {
+      "script": "npm run dev -w @leaguerift/client",
+      "cwd": "../../..",
+      "wait": false
+    },
+    "devUrl": "http://localhost:4173",
+    "beforeBuildCommand": {
+      "script": "npm run build -w @leaguerift/client && cargo build --release --manifest-path apps/desktop/src-tauri/Cargo.toml --bin leaguerift-process-cleanup",
+      "cwd": "../../.."
+    },
+    "frontendDist": "../../client/dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "LeagueRift",
+        "width": 1360,
+        "height": 860,
+        "minWidth": 1080,
+        "minHeight": 680,
+        "backgroundColor": "#050914",
+        "decorations": false,
+        "transparent": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://raw.communitydragon.org https://ddragon.leagueoflegends.com leaguerift: http://leaguerift.localhost ipc: http://ipc.localhost http://127.0.0.1:8787; img-src 'self' asset: http://asset.localhost leaguerift: http://leaguerift.localhost data: blob: https:; media-src 'self' https: blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "nsis",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "minimumWebview2Version": "110.0.1531.0",
+      "nsis": {
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico",
+        "headerImage": "icons/nsis-header.bmp",
+        "uninstallerHeaderImage": "icons/nsis-header.bmp",
+        "installerHooks": "nsis-hooks.nsh"
+      }
+    }
+  }
+}

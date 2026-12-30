@@ -1,0 +1,169 @@
+@import "./styles/MatchParticipantRow.css";
+@import "./styles/MatchDetail.css";
+@import "./styles/MatchDetailPolish.css";
+
+/* 组件自有的战绩展示样式，不包含页面、侧栏或全局规则。 */
+.match-history-presentation { width: 100%; min-width: 0; }
+.match-history-feed .match-champion-wrap { position: relative; display: block; }
+.match-history-feed .match-position-badge { position: absolute; object-fit: contain; padding: 2px; border: 1px solid rgba(255,255,255,.22); background: rgba(3,5,9,.84); }
+.match-history-feed .match-cards .match-loadout .items { grid-area: auto; }
+.match-history-feed .match-cards .match-detail-panel.inline { min-height: 0; }
+.match-history-page .match-detail-panel.inline .detail-content { padding: 12px; overflow-x: auto; overflow-y: visible; }
+.match-history-feed .match-cards .match-row .kda strong > span,
+.match-history-feed .match-cards .match-row .kda strong > em { display: inline; margin: 0; font-size: inherit; line-height: inherit; }
+.match-history-feed .match-cards .match-row .kda strong > em { font-style: normal; }
+.match-history-feed .detail-items img { background: rgba(255,255,255,.05); }
+.match-history-feed .match-cards .match-meta > * + *::before { content: "·"; display: inline-block; }
+
+/* 战绩间距微调：让中间占位区吸收剩余宽度，使阵容列表与详情按钮稳定贴齐摘要行右边缘。 */
+.match-history-feed .match-cards .match-row {
+  grid-template-columns: 72px 57px repeat(3,var(--history-stat-column-width)) minmax(0,1fr) 232px 32px;
+  grid-template-areas:
+    "champion loadout kda participation performance . roster detail"
+    "result loadout kda participation performance . roster detail"
+    "meta meta meta meta meta . roster detail";
+}
+.match-history-feed .match-cards .match-row:has(.augment-stack) {
+  column-gap: var(--history-stat-column-gap);
+  grid-template-columns: 72px 111px repeat(3,calc(var(--history-stat-column-width) - 16px)) minmax(0,1fr) 232px 32px;
+  grid-template-areas:
+    "champion loadout kda participation performance . roster detail"
+    "result loadout kda participation performance . roster detail"
+    "meta meta meta meta meta . roster detail";
+}
+.match-history-feed .match-cards .match-row:has(.augment-stack:empty) {
+  column-gap: var(--history-stat-column-gap);
+  grid-template-columns: 72px 30px repeat(3,var(--history-stat-column-width)) minmax(0,1fr) 232px 32px;
+}
+.match-history-feed .match-cards .match-row:has(.augment-stack) .match-rosters {
+  width: 232px;
+  grid-template-columns: repeat(2,105px);
+  gap: 6px;
+  padding: 0 8px;
+}
+.match-history-feed .match-cards .match-row:has(.augment-stack) .kda strong,
+.match-history-feed .match-cards .match-row:has(.augment-stack) .match-participation strong,
+.match-history-feed .match-cards .match-row:has(.augment-stack) .match-performance > span:first-child b {
+  font-size: 18px;
+}
+.match-history-feed .match-cards .match-detail-button { display: grid; width: 32px; }
+
+@media (max-width: 1500px) {
+  .match-history-page .match-history-feed .match-cards .match-row {
+    grid-template-columns: 72px 57px repeat(3,var(--history-stat-column-width)) 22px 232px 32px;
+  }
+
+  .match-history-page .match-history-feed .match-cards .match-row:has(.augment-stack) {
+    grid-template-columns: 72px 111px repeat(3,calc(var(--history-stat-column-width) - 16px)) 16px 232px 32px;
+  }
+
+  .match-history-page .match-history-feed .match-cards .match-row:has(.augment-stack:empty) {
+    grid-template-columns: 72px 30px repeat(3,var(--history-stat-column-width)) 22px 232px 32px;
+  }
+}
+
+@media (max-width: 1350px) and (min-width: 1181px) {
+  .match-history-page .match-history-feed .match-cards .match-row:has(.augment-stack) {
+    column-gap: 12px;
+    grid-template-columns: 72px 111px repeat(3,calc(var(--history-stat-column-width) - 16px)) 16px 232px 32px;
+  }
+
+  .match-history-page .match-history-feed .match-cards .match-row:has(.augment-stack) .match-rosters {
+    width: 232px;
+    grid-template-columns: repeat(2,105px);
+    gap: 6px;
+    padding: 0 8px;
+  }
+
+  .match-history-page .match-history-feed .match-cards .match-row:has(.augment-stack) .match-roster-player {
+    gap: 5px;
+    padding-inline: 2px;
+  }
+
+  .match-history-page .match-history-feed .match-cards .match-row:has(.augment-stack) .match-roster-player img {
+    width: 19px;
+    height: 19px;
+    flex-basis: 19px;
+  }
+
+  .match-history-page .match-history-feed .match-cards .match-row:has(.augment-stack) .match-roster-player b {
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 1180px) {
+  .match-history-page .match-history-feed .match-cards .match-row {
+    grid-template-columns: 68px 54px repeat(3,var(--history-stat-column-width)) minmax(0,1fr) 32px;
+    grid-template-areas:
+      "champion loadout kda participation performance . detail"
+      "result loadout kda participation performance . detail"
+      "meta meta meta meta meta . detail";
+  }
+
+  .match-history-page .match-history-feed .match-cards .match-row:has(.augment-stack) {
+    column-gap: var(--history-stat-column-gap);
+    grid-template-columns: 68px 106px repeat(3,calc(var(--history-stat-column-width) - 10px)) minmax(0,1fr) 32px;
+  }
+
+  .match-history-page .match-history-feed .match-cards .match-row:has(.augment-stack:empty) {
+    grid-template-columns: 68px 30px repeat(3,var(--history-stat-column-width)) minmax(0,1fr) 32px;
+  }
+
+  .match-history-page .match-history-feed .match-cards .match-rosters {
+    display: none;
+  }
+
+  .match-history-page .match-history-feed .match-cards .match-detail-button {
+    display: grid;
+    width: 32px;
+  }
+}
+
+@media (max-width: 780px) {
+  .match-history-page .match-history-feed .match-cards .match-row,
+  .match-history-page .match-history-feed .match-cards .match-row:has(.augment-stack),
+  .match-history-page .match-history-feed .match-cards .match-row:has(.augment-stack:empty) {
+    grid-template-columns: 64px minmax(0,1fr) 96px;
+    grid-template-areas:
+      "champion loadout kda"
+      "result loadout kda"
+      "participation performance performance"
+      "meta meta meta";
+  }
+
+  .match-history-page .match-history-feed .match-cards .match-rosters,
+  .match-history-page .match-history-feed .match-cards .match-detail-button {
+    display: none;
+  }
+}
+
+
+.match-history-page .match-history-feed .match-cards,
+.match-history-page .match-history-feed .match-entry,
+.match-history-page .match-detail-inline,
+.match-history-page .match-detail-panel.inline,
+.match-history-page .match-detail-panel.inline .match-detail-scroll {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.match-history-page .match-detail-panel.inline .match-detail-scroll {
+  overflow-x: auto;
+  overflow-y: auto;
+}
+
+.match-history-page .match-detail-panel.inline .match-overview-teams,
+.match-history-page .match-detail-panel.inline .stats-view,
+.match-history-page .match-detail-panel.inline .detail-table-wrap,
+.match-history-page .match-detail-panel.inline .runes-grid,
+.match-history-page .match-detail-panel.inline .events-layout,
+.match-history-page .match-detail-panel.inline .build-grid,
+.match-history-page .match-detail-panel.inline .match-card-timeline,
+.match-history-page .match-detail-panel.inline .chart-layout {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}

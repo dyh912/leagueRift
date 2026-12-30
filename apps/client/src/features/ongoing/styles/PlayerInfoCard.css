@@ -1,0 +1,310 @@
+.current-player-lanes b {
+  display: flex;
+  gap: 3px;
+}
+.current-player-lanes i {
+  width: 17px;
+  height: 17px;
+  display: grid;
+  place-items: center;
+  border-radius: 3px;
+  color: #071014;
+  background: #68e5b8;
+  font-size: 9px;
+  font-style: normal;
+  font-weight: 700;
+}
+.current-player-lanes img {
+  width: 17px;
+  height: 17px;
+  border-radius: 3px;
+  object-fit: cover;
+  background: rgba(104,229,184,.18);
+}
+.current-player-stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 22px;
+}
+.current-player-stats span {
+  color: #46d48e;
+  font-size: 14px;
+  font-weight: 700;
+}
+.current-player-column.tone-red .current-player-stats span { color: #ff6270; }
+.current-player-stats b {
+  color: #e8ecef;
+  font-size: 15px;
+  font-weight: 700;
+}
+.current-player-tags {
+  min-height: 21px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.current-player-tags i {
+  min-height: 18px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 2px;
+  padding: 0 5px;
+  color: #071014;
+  background: #5ce2de;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 700;
+}
+.current-player-tags .self { background: #dad7ff; }
+.current-player-tags .friend { background: #68e5b8; }
+.current-player-tags .premade { background: #d9a83a; }
+.current-main-champions {
+  min-height: 28px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.current-main-champions span {
+  position: relative;
+  width: 25px;
+  height: 25px;
+  display: block;
+}
+.current-main-champions img {
+  width: 25px;
+  height: 25px;
+  display: block;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.current-main-champions b {
+  position: absolute;
+  right: -4px;
+  bottom: -3px;
+  min-width: 14px;
+  height: 14px;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  color: #071014;
+  background: #e8ecef;
+  font-size: 9px;
+  font-weight: 700;
+}
+.current-main-champions em {
+  color: #87939a;
+  font-size: 11px;
+  font-style: normal;
+}
+.current-player-champion-row {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr);
+  gap: 3px 6px;
+  align-items: center;
+}
+.current-player-champion-row div {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  overflow: hidden;
+}
+.current-player-champion-row img {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  border-radius: 4px;
+  object-fit: cover;
+  background: rgba(255,255,255,.06);
+}
+.current-player-lane-strip img {
+  width: 17px;
+  height: 17px;
+  background: rgba(104,229,184,.13);
+}
+.current-player-champion-row b {
+  position: relative;
+  display: block;
+  flex: 0 0 auto;
+}
+.current-player-champion-row b::after {
+  content: "★";
+  position: absolute;
+  right: -3px;
+  bottom: -5px;
+  color: #f3d36b;
+  font-size: 9px;
+  text-shadow: 0 1px 2px #000;
+}
+.current-player-champion-row em {
+  color: #87939a;
+  font-size: 10px;
+  font-style: normal;
+}
+.player-match-history-list {
+  position: relative;
+  min-width: 0;
+  height: 0;
+  min-height: 178px;
+  flex: 1 1 0;
+  overflow: hidden;
+}
+.ongoing-game-page .match-history-virtual-list {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(92, 226, 222, .58) rgba(255, 255, 255, .06);
+}
+.ongoing-game-page .match-history-virtual-list::-webkit-scrollbar {
+  width: 5px;
+}
+.ongoing-game-page .match-history-virtual-list::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, .06);
+}
+.ongoing-game-page .match-history-virtual-list::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(92, 226, 222, .58);
+}
+.ongoing-game-page .player-match-history-item {
+  position: relative;
+  min-width: 0;
+  width: 100%;
+  height: 34px;
+  flex: 0 0 34px;
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  column-gap: 4px;
+  align-items: center;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 2px 6px;
+  color: rgba(255,255,255,.92);
+  background: rgba(255,255,255,.12);
+  cursor: pointer;
+  text-align: left;
+  transition: filter .14s ease, border-color .14s ease;
+}
+.ongoing-game-page .player-match-history-item:hover {
+  filter: brightness(1.18);
+}
+.ongoing-game-page .player-match-history-item.win {
+  background: rgba(37,99,235,.5);
+  border-color: rgba(96,165,250,.6);
+}
+.ongoing-game-page .player-match-history-item.loss {
+  background: rgba(127,29,29,.78);
+  border-color: rgba(248,113,113,.55);
+}
+.ongoing-game-page .player-match-history-item.neutral {
+  background: rgba(255,255,255,.12);
+  border-color: rgba(255,255,255,.38);
+}
+.ongoing-game-page .player-match-history-item:not(.bordered) {
+  border-color: transparent;
+}
+.match-history-index {
+  position: absolute;
+  right: 2px;
+  bottom: 1px;
+  color: rgba(255,255,255,.72);
+  font-size: 10px;
+  line-height: 10px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .12s ease;
+}
+.ongoing-game-page .player-match-history-item:hover .match-history-index {
+  opacity: 1;
+}
+.ongoing-game-page .match-history-champion-icon {
+  margin-right: 0;
+  flex: 0 0 24px;
+  border-radius: 3px;
+  background: #4b5b7d;
+}
+.ongoing-game-page .match-history-info {
+  min-width: 0;
+  width: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin-right: 0;
+}
+.ongoing-game-page .match-history-info strong {
+  overflow: hidden;
+  color: #f2f5f8;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ongoing-game-page .match-history-info small {
+  overflow: hidden;
+  margin-top: 1px;
+  color: rgba(255,255,255,.78);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ongoing-game-page .match-history-info b {
+  margin-left: 4px;
+  font-weight: 700;
+}
+.ongoing-game-page .player-match-history-item.win .match-history-info b {
+  color: #93c5fd;
+}
+.ongoing-game-page .player-match-history-item.loss .match-history-info b {
+  color: #fca5a5;
+}
+.ongoing-game-page .player-match-history-item.neutral .match-history-info b {
+  color: rgba(255,255,255,.76);
+}
+.ongoing-game-page .player-match-history-item > em {
+  min-width: 50px;
+  margin-left: 0;
+  color: #f2f5f8;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 14px;
+  text-align: right;
+  white-space: nowrap;
+}
+.match-history-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-radius: 4px;
+  color: rgba(255,255,255,.68);
+  background: rgba(7,10,12,.48);
+  font-size: 12px;
+  font-weight: 700;
+}
+.ongoing-game-page .match-history-overlay.loading {
+  color: rgba(220, 236, 246, .82);
+  background:
+    linear-gradient(90deg, rgba(15, 23, 27, .28), rgba(92, 226, 222, .1), rgba(15, 23, 27, .28)),
+    rgba(7, 10, 12, .34);
+  background-size: 220% 100%;
+  animation: ongoing-history-loading-shimmer 1.2s ease-in-out infinite;
+}
+.ongoing-game-page .match-history-overlay.loading span::after {
+  content: " · 正在并行读取";
+  color: rgba(150, 180, 192, .82);
+  font-size: 10px;
+  font-weight: 600;
+}

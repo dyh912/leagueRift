@@ -1,0 +1,166 @@
+.mcp-bridge-panel {
+  display: grid;
+  gap: 14px;
+}
+
+.mcp-bridge-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.mcp-bridge-meta {
+  font-size: 12px;
+  color: var(--muted, #94a3b8);
+}
+
+.mcp-bridge-group {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  background: rgba(8, 15, 29, 0.55);
+}
+
+.mcp-bridge-group-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text, #e2e8f0);
+}
+
+.mcp-bridge-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.mcp-bridge-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text, #e2e8f0);
+  cursor: pointer;
+}
+
+.mcp-bridge-inline-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted, #94a3b8);
+}
+
+.mcp-bridge-port {
+  width: 82px;
+  border-radius: 7px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(6, 12, 26, 0.72);
+  color: var(--text, #e2e8f0);
+  padding: 4px 8px;
+  font-size: 12px;
+}
+
+.mcp-bridge-btn {
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(148, 163, 184, 0.12);
+  color: var(--text, #e2e8f0);
+}
+
+.mcp-bridge-btn:hover {
+  border-color: color-mix(in srgb, var(--green, #22c55e) 50%, transparent);
+}
+
+.mcp-bridge-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.mcp-bridge-btn-primary {
+  border-color: color-mix(in srgb, var(--green, #22c55e) 55%, transparent);
+  background: color-mix(in srgb, var(--green, #22c55e) 18%, transparent);
+  color: #dcfce7;
+}
+
+.mcp-bridge-endpoint-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(5, 10, 22, 0.78);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 12px;
+  color: #a7f3d0;
+}
+
+.mcp-bridge-code {
+  margin: 0;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  background: rgba(5, 10, 22, 0.85);
+  color: #cbd5e1;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 11px;
+  line-height: 1.5;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.mcp-bridge-tools-grid {
+  display: grid;
+  gap: 6px;
+}
+
+.mcp-bridge-tool-item {
+  display: grid;
+  gap: 2px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  background: rgba(5, 10, 22, 0.55);
+}
+
+.mcp-bridge-tool-name {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  color: #93c5fd;
+}
+
+.mcp-bridge-tool-desc {
+  font-size: 11px;
+  color: var(--muted, #94a3b8);
+  line-height: 1.45;
+}
+
+.mcp-bridge-error {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(248, 113, 113, 0.45);
+  background: rgba(248, 113, 113, 0.12);
+  color: #fecaca;
+  font-size: 12px;
+}
+
+.mcp-bridge-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

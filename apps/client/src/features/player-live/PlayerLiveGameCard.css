@@ -1,0 +1,237 @@
+.player-live-card {
+  position: relative;
+  border: 1px solid rgba(125, 151, 183, 0.28);
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(16, 31, 52, 0.94), rgba(10, 20, 35, 0.88));
+  box-shadow: 0 12px 28px rgba(3, 9, 18, 0.22);
+  color: var(--text-primary, #eef4ff);
+  padding: 16px;
+}
+
+.player-live-card--checking,
+.player-live-card--not-in-game,
+.player-live-card--forbidden,
+.player-live-card--unsupported,
+.player-live-card--rate-limited,
+.player-live-card--unavailable,
+.player-live-card--error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+}
+
+.player-live-card-status,
+.player-live-card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.player-live-card-status {
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+.player-live-card-status-title {
+  color: var(--text-primary, #eef4ff);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.player-live-card-status small,
+.player-live-summary-status {
+  color: var(--text-secondary, #91a5c2);
+  font-size: 11px;
+}
+
+.player-live-status-dot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #57d39b;
+  box-shadow: 0 0 0 4px rgba(87, 211, 155, 0.12), 0 0 12px rgba(87, 211, 155, 0.62);
+}
+
+.player-live-card-header,
+.player-live-card-footer,
+.player-live-team-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.player-live-card-title {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.player-live-card-meta,
+.player-live-duration,
+.player-live-team-heading span {
+  color: var(--text-secondary, #91a5c2);
+  font-size: 11px;
+}
+
+.player-live-card-meta {
+  margin-top: 5px;
+}
+
+.player-live-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.player-live-refresh-button,
+.player-live-expand-button,
+.player-live-spectate-button {
+  border: 1px solid rgba(136, 163, 198, 0.26);
+  border-radius: 8px;
+  background: rgba(119, 148, 187, 0.1);
+  color: var(--text-primary, #eef4ff);
+  cursor: pointer;
+  font: inherit;
+}
+
+.player-live-refresh-button {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  font-size: 16px;
+}
+
+.player-live-refresh-button:disabled,
+.player-live-spectate-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.player-live-roster {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.player-live-team {
+  min-width: 0;
+}
+
+.player-live-team-heading {
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(125, 151, 183, 0.18);
+}
+
+.player-live-team-heading strong {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+.player-live-team-list {
+  display: grid;
+  gap: 4px;
+  padding-top: 5px;
+}
+
+.player-live-player-row {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 22px;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-width: 0;
+  padding: 4px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.player-live-player-row:hover {
+  background: rgba(125, 162, 210, 0.12);
+}
+
+.player-live-champion-icon,
+.player-live-profile-icon {
+  display: block;
+  object-fit: cover;
+  border-radius: 6px;
+  background: rgba(112, 138, 173, 0.16);
+}
+
+.player-live-champion-icon {
+  width: 24px;
+  height: 24px;
+}
+
+.player-live-profile-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+}
+
+.player-live-player-copy {
+  display: grid;
+  min-width: 0;
+  gap: 1px;
+}
+
+.player-live-player-copy strong,
+.player-live-player-copy span,
+.player-live-player-copy small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.player-live-player-copy strong {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.player-live-player-copy span,
+.player-live-player-copy small {
+  color: var(--text-secondary, #91a5c2);
+  font-size: 10px;
+}
+
+.player-live-team-empty {
+  padding: 10px 4px;
+  color: var(--text-secondary, #91a5c2);
+  font-size: 10px;
+}
+
+.player-live-card-footer {
+  justify-content: flex-end;
+  margin-top: 14px;
+}
+
+.player-live-expand-button,
+.player-live-spectate-button {
+  min-height: 30px;
+  padding: 0 12px;
+  font-size: 11px;
+}
+
+.player-live-spectate-button {
+  border-color: rgba(88, 190, 255, 0.45);
+  background: rgba(54, 146, 211, 0.2);
+}
+
+.player-live-summary-status {
+  margin-top: 8px;
+  text-align: right;
+}
+
+@media (max-width: 720px) {
+  .player-live-roster {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

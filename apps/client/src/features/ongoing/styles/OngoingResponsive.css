@@ -1,0 +1,83 @@
+/* UI 2.0 页面框架：主视口负责整体滚动；面板仅在明确启用
+   虚拟化战绩历史列表时才自行滚动。 */
+.ui-ongoing-page.ongoing-game-page { max-width: none; }
+.ui-ongoing-page .ongoing-page-container { min-width: 0; }
+.ui-ongoing-page .ongoing-section-tabs {
+  width: fit-content;
+  max-width: 100%;
+}
+.ui-ongoing-page .ongoing-section-tabs button {
+  min-height: var(--control-height-lg);
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+}
+
+/* 标准 Akari 风格玩家卡片几何尺寸；此规则块须置于末尾，
+   防止上方旧页面规则拉宽卡片或破坏固定视窗尺寸。 */
+.ongoing-game-page .current-player-columns,
+.ongoing-game-page .current-player-columns:not(:has(> .current-player-column:nth-child(5))) {
+  width: max-content;
+  grid-template-columns: repeat(var(--ongoing-player-columns, 5), 236px);
+  column-gap: 4px;
+  row-gap: 8px;
+  justify-content: start;
+  align-items: start;
+}
+
+.ongoing-game-page .current-player-column {
+  width: 236px;
+  height: 328px;
+  max-height: 328px;
+  flex: 0 0 236px;
+  text-rendering: optimizeLegibility;
+  font-synthesis: none;
+  transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+
+.ongoing-game-page .player-card-tags {
+  min-height: 20px;
+  max-height: 39px;
+  overflow: hidden;
+}
+.current-player-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(48px, 1fr));
+  gap: 5px;
+  margin: 8px 10px 0;
+}
+
+.current-player-metric {
+  min-width: 0;
+  padding: 5px 6px;
+  border: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  text-align: center;
+}
+
+.current-player-metric span,
+.current-player-metric strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.current-player-metric span {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.current-player-metric strong {
+  margin-top: 2px;
+  color: var(--text);
+  font-size: 12px;
+}
+
+.ongoing-game-page .ongoing-simulation-banner {
+  display: flex; align-items: center; gap: 12px; padding: 7px 12px; margin-bottom: 8px;
+  border-radius: 6px; background: color-mix(in srgb, var(--rift-accent) 12%, transparent);
+  color: var(--rift-secondary-text); font-size: 12px;
+}
+.ongoing-game-page .ongoing-simulation-banner strong { color: var(--rift-primary-text); }
+.ongoing-game-page .ongoing-simulation-banner button { margin-left: auto; border: 0; background: transparent; color: var(--rift-accent); cursor: pointer; }

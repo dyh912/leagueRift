@@ -1,0 +1,280 @@
+.encountered-games-panel {
+  border: 1px solid rgba(127, 146, 174, 0.24);
+  border-radius: 12px;
+  background: rgba(15, 20, 29, 0.78);
+  padding: 10px;
+  color: var(--text-primary, #eef4ff);
+}
+
+.encountered-games-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 26px;
+  margin-bottom: 7px;
+}
+
+.encountered-games-header strong {
+  font-size: 14px;
+  letter-spacing: 0.02em;
+}
+
+.encountered-games-pagination {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-muted, #9aa8bb);
+  font-size: 11px;
+}
+
+.encountered-games-pagination button {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid rgba(127, 146, 174, 0.25);
+  border-radius: 6px;
+  background: rgba(38, 48, 64, 0.72);
+  color: inherit;
+  cursor: pointer;
+}
+
+.encountered-games-pagination button:disabled {
+  cursor: default;
+  opacity: 0.35;
+}
+
+.encountered-games-list {
+  display: grid;
+  gap: 5px;
+}
+
+.encounter-game-row {
+  display: grid;
+  gap: 5px;
+  width: 100%;
+  padding: 7px 8px;
+  border: 1px solid rgba(127, 146, 174, 0.19);
+  border-left: 3px solid rgba(139, 153, 173, 0.44);
+  border-radius: 8px;
+  background: rgba(36, 43, 54, 0.72);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease, transform 120ms ease;
+}
+
+.encounter-game-row:hover,
+.encounter-game-row:focus-visible {
+  background: rgba(51, 63, 79, 0.88);
+  border-color: rgba(94, 205, 237, 0.58);
+  outline: none;
+  transform: translateY(-1px);
+}
+
+.encounter-game-row.relation-ally { border-left-color: #55d79a; }
+.encounter-game-row.relation-enemy { border-left-color: #f06b7a; }
+
+.encounter-game-row-top,
+.encounter-game-players,
+.encounter-game-player {
+  display: flex;
+  align-items: center;
+}
+
+.encounter-game-row-top {
+  gap: 6px;
+  min-width: 0;
+  color: var(--text-muted, #a7b3c4);
+  font-size: 10px;
+}
+
+.encounter-game-row-top strong {
+  color: #70dca3;
+  font-size: 11px;
+}
+
+.relation-enemy .encounter-game-row-top strong { color: #f58b96; }
+
+.encounter-game-row-top span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.encounter-game-row-top time { margin-left: auto; white-space: nowrap; }
+
+.encounter-game-players {
+  gap: 6px;
+  color: #e4ebf5;
+  font-size: 11px;
+}
+
+.encounter-game-players > i {
+  color: #64748b;
+  font-style: normal;
+}
+
+.encounter-game-player {
+  min-width: 0;
+  gap: 4px;
+}
+
+.encounter-game-player img {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  object-fit: cover;
+}
+
+.encounter-game-player span { white-space: nowrap; }
+.encounter-game-player em {
+  color: #84d9ad;
+  font-size: 10px;
+  font-style: normal;
+}
+
+.encounter-game-row-unavailable {
+  color: #aab5c4;
+  font-size: 10px;
+  line-height: 1.35;
+}
+
+.relation-enemy .encounter-game-player:last-child em { color: #f18b94; }
+
+.encountered-games-state {
+  padding: 18px 8px;
+  color: var(--text-muted, #9aa8bb);
+  font-size: 12px;
+  text-align: center;
+}
+
+.encountered-games-state.error { color: #f2979e; }
+
+/* 仅作用于好友详情：对齐 League Akari 紧凑型同局记录行样式。
+   实时对局标签页拥有独立表格与隔离样式表。 */
+.friend-history-layout .encountered-games-panel {
+  box-sizing: border-box;
+  padding: 8px 12px 10px;
+  border-color: rgba(127, 146, 174, 0.2);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.friend-history-layout .encountered-games-header {
+  min-height: 24px;
+  margin-bottom: 9px;
+}
+
+.friend-history-layout .encountered-games-header strong {
+  color: #f4f7fb;
+  font-size: 16px;
+  letter-spacing: 0;
+}
+
+.friend-history-layout .encountered-games-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.friend-history-layout .encounter-game-row {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  min-height: 44px;
+  padding: 0 0 7px;
+  border: 0;
+  border-bottom: 1px solid rgba(127, 146, 174, 0.16);
+  border-radius: 0;
+  background: transparent;
+  transform: none;
+}
+
+.friend-history-layout .encounter-game-row + .encounter-game-row {
+  padding-top: 7px;
+}
+
+.friend-history-layout .encounter-game-row:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.friend-history-layout .encounter-game-row:hover,
+.friend-history-layout .encounter-game-row:focus-visible {
+  border-color: rgba(127, 146, 174, 0.16);
+  background: rgba(255, 255, 255, 0.045);
+  transform: none;
+}
+
+.friend-history-layout .encounter-game-row-top {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 5px;
+  min-height: 15px;
+  font-size: 10px;
+}
+
+.friend-history-layout .encounter-game-row-top strong {
+  font-size: 12px;
+  line-height: 1.15;
+}
+
+.friend-history-layout .encounter-game-row-top time {
+  color: #9aa6b5;
+  font-size: 11px;
+}
+
+.friend-history-layout .encounter-game-players {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 5px;
+  min-width: 0;
+  font-size: 11px;
+}
+
+.friend-history-layout .encounter-game-player {
+  min-width: 0;
+  gap: 4px;
+}
+
+.friend-history-layout .encounter-game-player img {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  border-radius: 3px;
+}
+
+.friend-history-layout .encounter-game-player span {
+  order: 2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.friend-history-layout .encounter-game-player em {
+  order: 1;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.friend-history-layout .encounter-game-player em.result-win {
+  color: #55d79a;
+}
+
+.friend-history-layout .encounter-game-player em.result-loss {
+  color: #f06b7a;
+}
+
+.friend-history-layout .encounter-game-player em.result-unknown {
+  color: #a7b3c4;
+}
+
+.friend-history-layout .encounter-game-players > i {
+  align-self: center;
+  color: #6f7d8d;
+}
+
+.friend-history-layout .encounter-game-row-unavailable {
+  padding-top: 1px;
+  font-size: 10px;
+}

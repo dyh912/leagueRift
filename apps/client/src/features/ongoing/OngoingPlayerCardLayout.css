@@ -1,0 +1,18 @@
+/* 保持既定的 236 × 328 卡片尺寸，同时为跳转操作与打野入口预留
+   真实可点击区域；仅允许历史战绩视口区域收缩。 */
+.ongoing-game-page .current-player-column {
+  overflow-y: auto;
+}
+.ongoing-game-page .current-player-column > :not(.player-match-history-list) {
+  flex-shrink: 0;
+}
+.ongoing-game-page .current-player-column .player-champion-usage-row {
+  min-height: 20px;
+}
+.ongoing-game-page .current-player-column .player-card-tags:has(.player-card-tags-full-row) {
+  max-height: none;
+  overflow: visible;
+}
+.ongoing-game-page .current-player-column .player-match-history-list {
+  min-height: 68px;
+}

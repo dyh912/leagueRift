@@ -1,0 +1,11 @@
+.player-card-tag-popover.player-tag-detail-portal {
+  position: fixed;
+  z-index: 1400;
+  box-sizing: border-box;
+  max-width: min(260px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  overflow: auto;
+  pointer-events: auto;
+}
+.player-tag-detail-portal .player-tag-more-entry { display: grid; width: 100%; gap: 4px; }
+.player-tag-detail-portal .player-tag-more-explanation { font-size: 11px; line-height: 1.45; white-space: normal; }

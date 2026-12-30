@@ -1,0 +1,13 @@
+.friend-detail-hero-ranking .hero-ranking-toggle {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.friend-detail-hero-ranking .hero-ranking-toggle:focus-visible {
+  outline: 2px solid var(--accent, #46bd9a);
+  outline-offset: 4px;
+}

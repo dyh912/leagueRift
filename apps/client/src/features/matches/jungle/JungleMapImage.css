@@ -1,0 +1,11 @@
+.jungle-map-image[data-map-status="error"] { visibility: hidden; }
+.jungle-map-image-fallback {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  border-radius: 4px; background: #071019; color: #b7c8d5;
+  font-size: 10px; line-height: 1.3; text-align: center;
+}
+.jungle-popover .jungle-marker-image { display: block; width: 100%; height: 100%; }
+.jungle-popover .jungle-clear-marker-legend { display: flex; flex-wrap: wrap; gap: 8px; font-size: 10px; }
+.jungle-popover .jungle-clear-marker-legend span { display: inline-flex; align-items: center; gap: 3px; }
+.jungle-popover .jungle-clear-marker-legend img { width: 12px; height: 12px; }
+.jungle-popover .jungle-pending-maps { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }

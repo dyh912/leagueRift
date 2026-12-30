@@ -1,0 +1,230 @@
+.ongoing-game-page .player-card-tags {
+  gap: 3px;
+  margin-top: 2px;
+}
+
+.ongoing-game-page .player-card-tags-full-row {
+  margin-bottom: 1px;
+}
+
+.ongoing-game-page .player-card-tag-hover {
+  line-height: 17px;
+}
+
+.ongoing-game-page .player-tag {
+  height: 17px;
+  border-radius: 1px;
+  padding: 1px 4px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 15px;
+  letter-spacing: 0;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12);
+}
+
+.ongoing-game-page .player-tag.self { background: #5f42d0; }
+.ongoing-game-page .player-tag.tagged { background: #3b9349; }
+.ongoing-game-page .player-tag.premade { color: #052326; background: #34d7d6; }
+.ongoing-game-page .player-tag.win-rate-team { background: #7142d3; }
+.ongoing-game-page .player-tag.have-met { color: #06111a; background: #5aaef3; }
+.ongoing-game-page .player-tag.privacy-private { background: #7e2626; }
+.ongoing-game-page .player-tag.winning-streak { background: #276a2a; }
+.ongoing-game-page .player-tag.losing-streak { background: #7e3030; }
+.ongoing-game-page .player-tag.akari-loved { background: #b91f93; }
+.ongoing-game-page .player-tag.sus-flash { background: #4a37c9; }
+.ongoing-game-page .player-tag.too-many-solo-kills { background: #a02ac0; }
+.ongoing-game-page .player-tag.easy-gank { background: #8e521e; }
+.ongoing-game-page .player-tag.hard-gank { background: #266d76; }
+.ongoing-game-page .player-tag.gankable { background: #6a762f; }
+.ongoing-game-page .player-tag.very-easy-gank { background: #aa2424; }
+.ongoing-game-page .player-tag.team-damage-share { background: #9a433e; }
+.ongoing-game-page .player-tag.team-damage-taken-share { background: #268244; }
+.ongoing-game-page .player-tag.team-gold-share { background: #bf452e; }
+.ongoing-game-page .player-tag.damage-gold-efficiency { background: #b85b25; }
+.ongoing-game-page .player-tag.cs-per-minute { background: #76622a; }
+.ongoing-game-page .player-tag.kill-damage-efficiency-high { background: #08765b; }
+.ongoing-game-page .player-tag.kill-damage-efficiency-low { background: #7a4747; }
+.ongoing-game-page .player-tag.enemy-missing-pings { color: #101010; background: #f0e449; }
+.ongoing-game-page .player-tag.vision-score { background: #3265bb; }
+.ongoing-game-page .player-tag.akari-score,
+.ongoing-game-page .player-tag.more-tags { background: #4d5463; }
+
+.ongoing-game-page .player-header-compact.akari-player-header {
+  min-height: 72px;
+  grid-template-columns: 52px minmax(0, 1fr);
+  column-gap: 10px;
+  align-items: start;
+  padding: 3px 2px 2px;
+  background: transparent;
+}
+
+.ongoing-game-page .player-header-compact.akari-player-header .player-header-avatar-wrap {
+  width: 52px;
+  height: 52px;
+  margin-top: 2px;
+}
+
+.ongoing-game-page .player-header-compact.akari-player-header .player-header-avatar {
+  width: 52px;
+  height: 52px;
+  border-color: rgba(255, 255, 255, .31);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .7), 0 8px 18px rgba(0, 0, 0, .22);
+}
+
+.ongoing-game-page .player-header-compact.akari-player-header .player-header-level {
+  right: -1px;
+  bottom: -2px;
+  max-width: 36px;
+  overflow: hidden;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, .58);
+  color: #fff;
+  font-size: 10px;
+  line-height: 14px;
+  font-weight: 700;
+  text-align: center;
+  text-overflow: ellipsis;
+  text-shadow: none;
+}
+
+.ongoing-game-page .player-header-compact.akari-player-header .player-header-main {
+  align-content: start;
+  gap: 4px;
+}
+
+.ongoing-game-page .player-header-compact.akari-player-header .player-header-name-row {
+  height: 20px;
+  align-items: center;
+  gap: 4px;
+}
+
+.ongoing-game-page .player-header-compact.akari-player-header .player-header-name {
+  color: #5ce2de;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 700;
+}
+
+.ongoing-game-page .player-header-compact.akari-player-header .player-header-tag {
+  color: rgba(182, 192, 202, .78);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 700;
+}
+
+.ongoing-game-page .player-header-compact.akari-player-header .player-header-rank-row {
+  margin-top: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ongoing-game-page .player-header-compact.akari-player-header .player-header-rank-mini {
+  flex: 1 1 0;
+  gap: 3px;
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.ongoing-game-page .player-header-compact.akari-player-header .player-header-rank-icon {
+  width: 14px;
+  height: 14px;
+  opacity: .78;
+}
+
+.ongoing-game-page .player-header-compact.akari-player-header .player-header-stat-row {
+  margin-top: 1px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content max-content;
+  align-items: center;
+  column-gap: 4px;
+}
+
+.ongoing-game-page .player-header-compact.akari-player-header .player-header-winrate strong,
+.ongoing-game-page .player-header-compact.akari-player-header .player-header-kda {
+  font-size: 13px;
+  line-height: 16px;
+}
+
+.ongoing-game-page .player-header-compact.akari-player-header .player-header-winrate small {
+  font-size: 9px;
+  line-height: 11px;
+}
+
+.ongoing-game-page .player-header-compact.akari-player-header .player-header-lanes {
+  justify-content: flex-end;
+  gap: 2px;
+}
+
+.ongoing-game-page .player-header-compact.akari-player-header .player-header-lanes img,
+.ongoing-game-page .player-header-compact.akari-player-header .player-header-lanes i {
+  width: 14px;
+  height: 14px;
+}
+
+@container (max-width: 420px) {
+  .ongoing-game-page .player-header-compact.akari-player-header {
+    min-height: 74px;
+    grid-template-columns: 54px minmax(0, 1fr);
+    column-gap: 9px;
+  }
+
+  .ongoing-game-page .player-header-compact.akari-player-header .player-header-avatar-wrap,
+  .ongoing-game-page .player-header-compact.akari-player-header .player-header-avatar {
+    width: 54px;
+    height: 54px;
+  }
+
+  .ongoing-game-page .player-header-compact.akari-player-header .player-header-name {
+    font-size: 15px;
+    line-height: 20px;
+  }
+
+  .ongoing-game-page .player-header-compact.akari-player-header .player-header-rank-row {
+    gap: 6px;
+  }
+
+  .ongoing-game-page .player-header-compact.akari-player-header .player-header-stat-row {
+    grid-template-columns: minmax(0, 1fr) max-content max-content;
+    column-gap: 4px;
+  }
+}
+
+@container (min-width: 421px) and (max-width: 510px) {
+  .ongoing-game-page .player-header-compact.akari-player-header {
+    min-height: 76px;
+    grid-template-columns: 56px minmax(0, 1fr);
+    column-gap: 11px;
+  }
+
+  .ongoing-game-page .player-header-compact.akari-player-header .player-header-avatar-wrap,
+  .ongoing-game-page .player-header-compact.akari-player-header .player-header-avatar {
+    width: 56px;
+    height: 56px;
+  }
+
+  .ongoing-game-page .player-header-compact.akari-player-header .player-header-name {
+    font-size: 16px;
+    line-height: 21px;
+  }
+
+  .ongoing-game-page .player-header-compact.akari-player-header .player-header-tag {
+    font-size: 12px;
+    line-height: 17px;
+  }
+
+  .ongoing-game-page .player-header-compact.akari-player-header .player-header-rank-row {
+    gap: 10px;
+  }
+
+  .ongoing-game-page .player-header-compact.akari-player-header .player-header-rank-mini {
+    font-size: 12px;
+    line-height: 17px;
+  }
+
+  .ongoing-game-page .player-header-compact.akari-player-header .player-header-stat-row {
+    grid-template-columns: minmax(0, 1fr) max-content max-content;
+    column-gap: 6px;
+  }
+}

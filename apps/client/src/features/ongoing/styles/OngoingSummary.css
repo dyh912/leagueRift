@@ -1,0 +1,33 @@
+.ongoing-game-page .current-match-board {
+  width: max-content;
+  max-width: none;
+}
+
+.ongoing-game-page .current-match-layout.no-inspector {
+  overflow-x: auto;
+  overflow-y: visible;
+  padding-bottom: 4px;
+}
+
+.ongoing-game-page .player-header-profile-button {
+  width: 52px;
+  height: 56px;
+  display: grid;
+  place-items: start center;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.ongoing-game-page .player-header-profile-button:hover .player-header-avatar,
+.ongoing-game-page .player-header-profile-button:focus-visible .player-header-avatar {
+  filter: brightness(1.18);
+  box-shadow: 0 0 0 2px rgba(92, 226, 222, .82), 0 8px 18px rgba(0, 0, 0, .3);
+}
+
+.ongoing-game-page .player-header-profile-button:focus-visible {
+  outline: 1px solid rgba(92, 226, 222, .94);
+  outline-offset: 2px;
+  border-radius: 50%;
+}

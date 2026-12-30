@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#050914" />
+    <style>
+      html, body { margin: 0; min-width: 0; min-height: 100%; background: #050914; }
+      body { overflow: hidden; }
+      #root { min-height: 100vh; }
+      #boot-splash { min-height: 100vh; display: grid; place-items: center; color: #c8d8e8; background: #050914; font: 14px/1.5 system-ui, sans-serif; }
+      #boot-splash::before { content: ""; width: 22px; height: 22px; margin-bottom: 12px; border: 2px solid rgba(200, 216, 232, .24); border-top-color: #5eeaff; border-radius: 50%; animation: leaguerift-boot-spin .8s linear infinite; }
+      #boot-splash { grid-template-rows: auto auto; gap: 4px; }
+      @keyframes leaguerift-boot-spin { to { transform: rotate(360deg); } }
+    </style>
+    <link rel="icon" type="image/png" href="/leaguerift-icon.png" />
+    <title>LeagueRift</title>
+  </head>
+  <body>
+    <div id="root"><div id="boot-splash" role="status">正在启动 LeagueRift…</div></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

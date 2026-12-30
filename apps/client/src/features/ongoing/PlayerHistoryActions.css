@@ -1,0 +1,4 @@
+.player-header-compact .player-history-name-link { padding: 0; border: 0; background: transparent; color: inherit; font: inherit; font-weight: 700; text-align: left; cursor: pointer; }
+.player-header-compact .player-history-position-link { flex: none; padding: 1px 3px; border: 1px solid rgba(160, 180, 210, .25); border-radius: 3px; background: transparent; color: #a9b9d3; font-size: 9px; cursor: pointer; }
+.player-header-compact .player-history-tag-link { flex: none; padding: 1px 4px; border: 1px solid rgba(160, 180, 210, .25); border-radius: 3px; background: transparent; color: #a9b9d3; font-size: 9px; cursor: pointer; }
+.player-header-compact .player-history-tag-link.is-tagged { border-color: rgba(245, 158, 11, .55); background: rgba(245, 158, 11, .16); color: #fcd34d; }

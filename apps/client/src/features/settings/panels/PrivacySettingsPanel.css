@@ -1,0 +1,21 @@
+.privacy-permission-status {
+  margin: 0 0 12px;
+  border: 1px solid rgba(92, 226, 222, .18);
+  border-radius: 8px;
+  padding: 9px 12px;
+  color: var(--muted);
+  background: rgba(32, 88, 96, .12);
+  font-size: 11px;
+  line-height: 1.55;
+}
+.privacy-permission-status-error { color: #ffd8dd; border-color: rgba(255, 98, 112, .3); }
+.privacy-permission-status button {
+  margin-left: 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 3px 9px;
+  color: var(--text);
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+}

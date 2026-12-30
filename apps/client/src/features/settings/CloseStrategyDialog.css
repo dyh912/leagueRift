@@ -1,0 +1,57 @@
+.close-strategy-dialog-backdrop {
+  position: fixed;
+  z-index: 220;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 22px;
+  background: rgba(3, 7, 18, .58);
+  backdrop-filter: blur(5px);
+}
+
+.close-strategy-dialog {
+  width: min(420px, calc(100vw - 36px));
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: 0 22px 68px rgba(0, 0, 0, .46);
+}
+
+.close-strategy-dialog h2 {
+  margin: 0;
+  font-size: 19px;
+}
+
+.close-strategy-dialog p {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.close-strategy-dialog-error {
+  display: block;
+  margin-top: 10px;
+  color: rgb(255, 134, 134);
+  font-size: 12px;
+}
+
+.close-strategy-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+
+@media (max-width: 620px) {
+  .close-strategy-dialog {
+    padding: 16px;
+  }
+
+  .close-strategy-dialog-actions button {
+    flex: 1 1 140px;
+  }
+}

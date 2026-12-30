@@ -1,0 +1,59 @@
+@import "./styles/MatchHistoryLayout.css";
+@import "./styles/MatchSearch.css";
+@import "./styles/MatchOverview.css";
+@import "./styles/MatchJungle.css";
+@import "./styles/MatchResponsive.css";
+@import "./styles/MatchLoadout.css";
+@import "./styles/MatchArena.css";
+@import "./styles/MatchCard.css";
+@import "./styles/MatchSummary.css";
+@import "./styles/MatchHistorySkin.css";
+@import "./styles/FriendDetailRail.css";
+
+/* MatchCard 标签与装备行共用排布，提示框样式保持局部作用域。 */
+.match-tags-inline > .gd-rich-trigger { flex: 0 0 auto; }
+.match-tags-measure { display: flex; gap: 4px; position: absolute; visibility: hidden; pointer-events: none; white-space: nowrap; }
+.match-tags-measure-item { display: inline-flex; flex: 0 0 auto; }
+.match-tag--rose { --match-tag-color: #a31546; }
+.match-tag--red { --match-tag-color: #b91c1c; }
+.match-tag--slate { --match-tag-color: #475569; }
+.match-tag--emerald { --match-tag-color: #047857; }
+.match-tag--stone { --match-tag-color: #57534e; }
+.match-tag--sky { --match-tag-color: #0369a1; }
+.match-tag--indigo { --match-tag-color: #4338ca; }
+.match-tag--amber { --match-tag-color: #b45309; }
+.match-tag--lime { --match-tag-color: #4d7c0f; }
+.match-tag--orange { --match-tag-color: #c2410c; }
+.match-tag--violet { --match-tag-color: #6d28d9; }
+.match-tag--cyan { --match-tag-color: #0e7490; }
+.match-tag--purple { --match-tag-color: #7e22ce; }
+.match-tag--fuchsia { --match-tag-color: #a21caf; }
+.match-tag--best { filter: saturate(1.16) brightness(.92); }
+.match-tag--more { --match-tag-color: #475569; }
+.gd-rich-tooltip.match-tag-tooltip {
+  width: max-content;
+  max-width: min(420px, calc(100vw - 24px));
+  padding: 8px 12px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.match-tag-overflow-content { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.match-tag-overflow-item { display: inline-flex; }
+.gd-rich-tooltip.match-tag-tooltip--overflow { overflow: visible; }
+.match-tag-overflow-item { position: relative; cursor: help; }
+.match-tag-overflow-item:hover::after,
+.match-tag-overflow-item:focus-visible::after {
+  content: attr(data-content);
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 8px);
+  z-index: 1;
+  width: max-content;
+  max-width: 290px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  color: #e7edf6;
+  background: #101827;
+  box-shadow: 0 6px 20px #0008;
+  white-space: normal;
+}

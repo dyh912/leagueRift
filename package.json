@@ -1,0 +1,17 @@
+{
+  "name": "leaguerift",
+  "private": true,
+  "version": "0.14.5",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @leaguerift/client",
+    "build": "npm run build -w @leaguerift/client",
+    "check": "npm run check -w @leaguerift/client",
+    "lint": "npm run lint -w @leaguerift/client",
+    "desktop:dev": "npm run tauri:dev -w @leaguerift/desktop",
+    "desktop:build": "npm run tauri:build -w @leaguerift/desktop"
+  }
+}

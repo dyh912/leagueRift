@@ -1,0 +1,26 @@
+.app-toast.toast {
+  position: fixed;
+  top: 50px;
+  left: 50%;
+  transform: translate(-50%, -8px);
+  width: max-content;
+  max-width: min(520px, calc(100vw - 40px));
+  padding: 10px 15px;
+  border-radius: 8px;
+  z-index: 12050;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease, transform 160ms ease;
+  background: rgba(12, 18, 28, .94);
+  border: 1px solid rgba(180, 195, 210, .18);
+  color: #f4f7fb;
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  box-sizing: border-box;
+  backdrop-filter: blur(12px);
+}
+.app-toast.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.app-toast.toast.success { border-color: rgba(100, 190, 145, .32); }
+.app-toast.toast.error { border-color: rgba(220, 125, 105, .32); }
+.app-toast.toast.warning { border-color: rgba(220, 195, 115, .32); }

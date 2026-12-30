@@ -1,0 +1,1292 @@
+.jungle-pathing-hover {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  outline: 0;
+}
+
+.jungle-pathing-hover:has(.jungle-pathing-trigger.full-card.full-width),
+.current-player-column .jungle-pathing-hover:has(.jungle-pathing-trigger.full-card) {
+  width: 100%;
+  display: block;
+}
+
+.jungle-pathing-hover:focus-visible {
+  box-shadow: 0 0 0 2px rgba(52, 211, 153, .7);
+}
+
+.jungle-pathing-hover .jungle-pathing-trigger {
+  box-sizing: border-box;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid rgba(52, 211, 153, .32);
+  border-radius: 6px;
+  background: rgba(9, 14, 20, .72);
+  color: rgba(255,255,255,.82);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.05);
+}
+
+.jungle-pathing-hover .jungle-pathing-trigger.text-mode {
+  height: 18px;
+  min-height: 18px;
+  padding: 0 6px;
+  border-color: rgba(16, 185, 129, .34);
+  border-radius: 4px;
+  background: rgba(16, 185, 129, .14);
+  color: #6ee7b7;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 18px;
+  white-space: nowrap;
+  box-shadow: none;
+}
+
+.jungle-pathing-hover .jungle-pathing-trigger.compact-card,
+.jungle-pathing-hover .jungle-pathing-trigger.full-card {
+  width: min(224px, 100%);
+  min-height: 62px;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 8px;
+  padding: 6px;
+}
+
+.jungle-pathing-hover .jungle-pathing-trigger.full-card {
+  width: 100%;
+}
+
+.jungle-trigger-map {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  overflow: hidden;
+  border: 1px solid rgba(218, 173, 73, .42);
+  border-radius: 5px;
+  background: #071019;
+}
+
+.jungle-pathing-hover .jungle-trigger-map img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  filter: none;
+  opacity: 1;
+}
+
+.jungle-trigger-map .jungle-gank-map { position: relative; flex: none; }
+.jungle-trigger-map .jungle-gank-map-bg,
+.jungle-trigger-map .jungle-gank-map-overlay,
+.jungle-trigger-map .jungle-gank-heatmap { position: absolute; inset: 0; width: 100%; height: 100%; }
+.jungle-trigger-map .jungle-gank-map-overlay,
+.jungle-trigger-map .jungle-gank-heatmap { pointer-events: none; }
+.jungle-trigger-map .jungle-gank-heat-cell {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,.5);
+  box-shadow: 0 0 0 1px rgba(0,0,0,.16);
+  transform: translate(-50%, -50%);
+}
+
+.trigger-copy,
+.compact-copy {
+  min-width: 0;
+  display: grid;
+  align-content: center;
+  gap: 4px;
+}
+
+.compact-title-row,
+.compact-summary,
+.jungle-pathing-trigger.full-card .trigger-main,
+.jungle-pathing-trigger.full-card .trigger-sub {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.compact-title-row,
+.jungle-pathing-trigger.full-card .trigger-main {
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.compact-title-row .title,
+.jungle-pathing-trigger.full-card .trigger-main strong {
+  overflow: hidden;
+  color: #6ee7b7;
+  font-size: 11px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.compact-title-row .mode {
+  flex: none;
+  color: rgba(255,255,255,.64);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.compact-title-row .count,
+.jungle-pathing-trigger.full-card .trigger-main em {
+  flex: none;
+  color: rgba(255,255,255,.54);
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.compact-summary,
+.jungle-pathing-trigger.full-card .trigger-sub {
+  gap: 4px;
+  color: rgba(255,255,255,.68);
+  font-size: 11px;
+}
+
+.compact-summary .pref,
+.jungle-pathing-trigger.full-card .trigger-sub b {
+  min-width: 0;
+  overflow: hidden;
+  color: rgba(255,255,255,.9);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.compact-summary .bar,
+.compact-summary .lane,
+.jungle-pathing-trigger.full-card .trigger-sub i {
+  flex: none;
+  font-style: normal;
+}
+
+.compact-summary .bar { color: rgba(255,255,255,.28); }
+.compact-summary .lane.top { color: #f87171; }
+.compact-summary .lane.mid { color: #facc15; }
+.compact-summary .lane.bot { color: #60a5fa; }
+
+.jungle-pathing-detail-tooltip {
+  max-height: min(720px, calc(100vh - 24px));
+  box-sizing: border-box;
+  padding: 0;
+  overflow: visible;
+  pointer-events: auto;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  box-shadow: none;
+}
+
+.jungle-pathing-detail-tooltip .jungle-popover {
+  width: 100%;
+  box-sizing: border-box;
+  max-height: min(720px, calc(100vh - 24px));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  overflow: auto;
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 7px;
+  background: rgba(19, 21, 27, .96);
+  color: rgba(255,255,255,.88);
+  box-shadow: 0 16px 40px rgba(0,0,0,.44);
+  backdrop-filter: blur(12px);
+}
+
+.jungle-pathing-detail-tooltip .jungle-popover::-webkit-scrollbar {
+  width: 6px;
+}
+
+.jungle-pathing-detail-tooltip .jungle-popover::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(255,255,255,.18);
+}
+
+.jungle-pathing-detail-tooltip .jungle-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.jungle-pathing-detail-tooltip .jungle-tab {
+  min-height: 22px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: rgba(255,255,255,.6);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.jungle-pathing-detail-tooltip .jungle-tab:hover {
+  background: rgba(255,255,255,.05);
+  color: rgba(255,255,255,.78);
+}
+
+.jungle-pathing-detail-tooltip .jungle-tab.active {
+  background: rgba(16, 185, 129, .2);
+  color: #6ee7b7;
+  font-weight: 700;
+}
+
+.jungle-pathing-detail-tooltip .jungle-popover-body {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.jungle-pathing-detail-tooltip .jungle-popover-row {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 196px minmax(0, 1fr);
+  column-gap: 17px;
+  align-items: start;
+}
+
+.jungle-pathing-detail-tooltip .jungle-map-panel {
+  width: 196px;
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+}
+
+.jungle-pathing-detail-tooltip .jungle-map-panel .jungle-pathing-map {
+  position: relative;
+  width: 196px;
+  height: 196px;
+  min-width: 0;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid rgba(218, 173, 73, .42);
+  border-radius: 5px;
+  background: #071019;
+}
+
+.jungle-pathing-detail-tooltip .jungle-map-card::after {
+  content: none;
+}
+
+.jungle-pathing-detail-tooltip .jungle-map-bg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  filter: none;
+  opacity: 1;
+}
+
+.jungle-pathing-detail-tooltip .jungle-marker {
+  position: absolute;
+  z-index: 4;
+  margin: 0;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.jungle-pathing-detail-tooltip .jungle-popover .jungle-map-point,
+.jungle-pathing-detail-tooltip .jungle-popover .jungle-map-point.gank {
+  width: 16px;
+  height: 16px;
+  display: block;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,.55));
+}
+
+.jungle-pathing-detail-tooltip .jungle-clear-marker {
+  position: absolute;
+  z-index: 4;
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #fff;
+  font-size: 7px;
+  font-style: normal;
+  font-weight: 700;
+  text-shadow: 0 1px 2px rgba(0,0,0,.8);
+  transform: translate(-50%, -50%);
+  transition: opacity .12s ease, filter .12s ease, box-shadow .12s ease;
+}
+
+.jungle-pathing-detail-tooltip .jungle-clear-marker.start.own,
+.jungle-pathing-detail-tooltip .jungle-clear-marker.start.invade,
+.jungle-pathing-detail-tooltip .jungle-clear-marker.kill {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.jungle-pathing-detail-tooltip .jungle-clear-marker::before,
+.jungle-pathing-detail-tooltip .jungle-clear-marker::after {
+  content: none;
+}
+
+.jungle-pathing-detail-tooltip .jungle-clear-marker img {
+  width: 16px;
+  height: 16px;
+  display: block;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,.55));
+}
+
+.jungle-pathing-detail-tooltip .jungle-clear-marker span {
+  position: relative;
+  z-index: 1;
+  margin-top: 17px;
+}
+
+.jungle-pathing-detail-tooltip .jungle-clear-marker.muted {
+  opacity: .22;
+  filter: grayscale(.35);
+}
+
+.jungle-pathing-detail-tooltip .jungle-clear-marker.active {
+  z-index: 5;
+  box-shadow: none;
+  filter: drop-shadow(0 0 6px rgba(110, 231, 183, .7));
+}
+
+.jungle-pathing-detail-tooltip .jungle-map-panel > .jungle-map-legend {
+  position: static;
+  left: auto;
+  right: auto;
+  bottom: auto;
+  z-index: auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: rgba(255,255,255,.58);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.jungle-pathing-detail-tooltip .jungle-map-legend.clear {
+  flex-wrap: wrap;
+  gap: 4px 7px;
+}
+
+.jungle-map-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.jungle-route-dot-stack {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.jungle-legend-symbol-img {
+  width: 9px;
+  height: 9px;
+  display: inline-block;
+  flex: none;
+  object-fit: contain;
+}
+
+.jungle-legend-symbol-img.level3-kill,
+.jungle-legend-symbol-img.level4-kill {
+  width: 10px;
+  height: 10px;
+}
+
+.jungle-pathing-detail-tooltip .jungle-right-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.jungle-pathing-detail-tooltip .jungle-section {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.jungle-pathing-detail-tooltip .jungle-section-title {
+  margin-bottom: 4px;
+  color: rgba(255,255,255,.94);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 18px;
+}
+
+.jungle-pathing-detail-tooltip .jungle-map-pref-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: rgba(255,255,255,.86);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.jungle-map-pref-line .lane-top,
+.lane-top { color: #f87171; }
+.jungle-map-pref-line .lane-mid,
+.lane-mid { color: #facc15; }
+.jungle-map-pref-line .lane-bot,
+.lane-bot { color: #60a5fa; }
+
+.jungle-separator {
+  color: rgba(255,255,255,.28);
+}
+
+.jungle-pref-result {
+  color: rgba(255,255,255,.72);
+}
+
+.jungle-pref-result.tone-top,
+.jungle-pref-result.tone-topMid {
+  color: #34d399;
+}
+
+.jungle-pref-result.tone-mid {
+  color: #facc15;
+}
+
+.jungle-pref-result.tone-bot,
+.jungle-pref-result.tone-midBot {
+  color: #60a5fa;
+}
+
+.jungle-pref-result.tone-balanced {
+  color: rgba(255,255,255,.7);
+}
+
+.jungle-pathing-detail-tooltip .jungle-objective-akari-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 12px;
+  row-gap: 4px;
+  font-size: 12px;
+}
+
+.jungle-pathing-detail-tooltip .jungle-objective-akari-item {
+  min-width: 0;
+  min-height: 18px;
+  display: grid;
+  grid-template-columns: 14px max-content max-content minmax(0, 1fr);
+  align-items: center;
+  column-gap: 5px;
+  white-space: nowrap;
+}
+
+.jungle-pathing-detail-tooltip .jungle-objective-icon {
+  width: 14px;
+  height: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: rgba(255,255,255,.72);
+  opacity: 1;
+  overflow: visible;
+}
+
+.jungle-pathing-detail-tooltip .jungle-objective-icon.dragon {
+  color: #60a5fa;
+}
+
+.jungle-pathing-detail-tooltip .jungle-objective-icon.solo-dragon {
+  color: #5eead4;
+}
+
+.jungle-pathing-detail-tooltip .jungle-objective-icon.voidgrub {
+  color: #c084fc;
+}
+
+.jungle-pathing-detail-tooltip .jungle-objective-icon.herald {
+  color: #f9a8d4;
+}
+
+.jungle-pathing-detail-tooltip .jungle-objective-icon.baron {
+  color: #d8b4fe;
+}
+
+.jungle-pathing-detail-tooltip .jungle-objective-svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+  fill: currentColor;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,.65));
+}
+
+.jungle-objective-label {
+  min-width: 0;
+  overflow: hidden;
+  color: rgba(255,255,255,.68);
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+
+.jungle-objective-value {
+  color: rgba(255,255,255,.94);
+  font-weight: 700;
+}
+
+.jungle-objective-time {
+  justify-self: end;
+  overflow: hidden;
+  color: rgba(255,255,255,.48);
+  font-size: 11px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+
+.jungle-pathing-detail-tooltip .jungle-pathing-explain {
+  max-width: 360px;
+  margin: 0;
+  color: rgba(255,255,255,.4);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.jungle-pathing-detail-tooltip .jungle-side-lines,
+.jungle-pathing-detail-tooltip .jungle-gank-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 0;
+}
+
+.jungle-pathing-detail-tooltip .jungle-side-line {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  column-gap: 7px;
+  align-items: start;
+  font-size: 12px;
+  line-height: 17px;
+}
+
+.jungle-pathing-detail-tooltip .jungle-gank-line {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 9px;
+  align-items: start;
+  font-size: 12px;
+  line-height: 17px;
+}
+
+.jungle-pathing-detail-tooltip .jungle-side-label {
+  display: inline;
+  width: auto;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font-weight: 700;
+  line-height: inherit;
+  white-space: nowrap;
+}
+
+.jungle-pathing-detail-tooltip .jungle-side-label.blue { color: #40c1ff; }
+.jungle-pathing-detail-tooltip .jungle-side-label.red { color: #ff3333; }
+.jungle-pathing-detail-tooltip .jungle-side-label.overall { color: rgba(255,255,255,.72); }
+
+.jungle-clear-own,
+.jungle-clear-invade,
+.jungle-gank-level3,
+.jungle-gank-level4 {
+  min-width: 0;
+  cursor: crosshair;
+  overflow-wrap: anywhere;
+}
+
+.jungle-clear-own {
+  color: rgba(255,255,255,.82);
+  font-weight: 600;
+}
+
+.jungle-clear-invade {
+  color: #f59e0b;
+  font-weight: 700;
+}
+
+.jungle-gank-level3 {
+  color: #fb923c;
+  font-weight: 700;
+}
+
+.jungle-gank-level4 {
+  color: #c084fc;
+  font-weight: 700;
+}
+
+.jungle-clear-own:hover,
+.jungle-clear-invade:hover,
+.jungle-gank-level3:hover,
+.jungle-gank-level4:hover {
+  filter: brightness(1.2);
+}
+
+.jungle-pathing-detail-tooltip .jungle-profile-empty {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: 7px;
+  background: rgba(255,255,255,.04);
+}
+
+.jungle-pathing-detail-tooltip .jungle-profile-empty strong {
+  color: #eef2f7;
+  font-size: 12px;
+}
+
+.jungle-pathing-detail-tooltip .jungle-profile-empty span {
+  color: #9aa4b4;
+  font-size: 11px;
+}
+
+.jungle-pathing-detail-tooltip .jungle-popover-footer {
+  min-width: 0;
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 2px;
+  border-top: 0;
+}
+
+.jungle-pathing-detail-tooltip .jungle-popover-footer button {
+  flex: none;
+  min-height: 24px;
+  padding: 0 9px;
+  border: 1px solid rgba(16, 185, 129, .3);
+  border-radius: 4px;
+  background: rgba(16, 185, 129, .12);
+  color: #6ee7b7;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.jungle-pathing-detail-tooltip .jungle-popover-footer button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+/* 实时对局沿用 League Akari 的紧凑打野偏好面板；其余入口共享同一套尺寸基线。 */
+.jungle-pathing-hover.ongoing-akari .jungle-pathing-trigger.full-card {
+  min-height: 68px;
+  grid-template-columns: 54px minmax(0, 1fr);
+  gap: 9px;
+  padding: 7px;
+  border-color: rgba(49, 211, 204, .46);
+  background: linear-gradient(118deg, rgba(11, 37, 41, .9), rgba(10, 20, 31, .9));
+  box-shadow: inset 0 1px 0 rgba(160, 255, 244, .12), 0 5px 14px rgba(0, 0, 0, .18);
+}
+
+.jungle-pathing-hover.ongoing-akari .jungle-trigger-map {
+  width: 54px;
+  height: 54px;
+  border-color: rgba(218, 173, 73, .68);
+}
+
+.jungle-pathing-hover.ongoing-akari .jungle-pathing-trigger.full-card .trigger-main strong {
+  color: #6ff5df;
+  font-size: 12px;
+}
+
+.jungle-pathing-detail-tooltip.ongoing-akari {
+  max-height: min(720px, calc(100vh - 24px));
+  overflow: visible;
+  box-sizing: border-box;
+}
+
+.jungle-pathing-detail-tooltip.ongoing-akari .jungle-popover {
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+  max-height: min(720px, calc(100vh - 24px));
+  overflow-x: hidden;
+  overflow-y: auto;
+  gap: 13px;
+  padding: 13px 16px 15px;
+  border-color: rgba(112, 95, 171, .54);
+  border-radius: 7px;
+  background:
+    linear-gradient(150deg, rgba(38, 29, 54, .975), rgba(17, 24, 40, .98) 56%, rgba(13, 22, 36, .985));
+  box-shadow: 0 22px 60px rgba(0, 0, 0, .56), inset 0 1px 0 rgba(197, 178, 255, .08);
+}
+
+.jungle-pathing-detail-tooltip.ongoing-akari .jungle-tabs {
+  gap: 5px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid rgba(189, 178, 227, .16);
+}
+
+.jungle-pathing-detail-tooltip.ongoing-akari .jungle-tab {
+  min-height: 25px;
+  padding: 0 9px;
+  color: rgba(234, 230, 248, .68);
+  font-size: 12px;
+}
+
+.jungle-pathing-detail-tooltip.ongoing-akari .jungle-tab.active {
+  background: rgba(80, 224, 209, .2);
+  color: #74f5e0;
+  box-shadow: inset 0 0 0 1px rgba(88, 237, 219, .16);
+}
+
+.jungle-pathing-detail-tooltip.ongoing-akari .jungle-popover-body {
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 176px minmax(0, 1fr);
+  column-gap: 14px;
+  align-items: start;
+}
+
+.jungle-pathing-detail-tooltip.ongoing-akari .jungle-map-column {
+  width: 176px;
+  min-width: 176px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.jungle-pathing-detail-tooltip.ongoing-akari .jungle-map-column .jungle-map-panel,
+.jungle-pathing-detail-tooltip.ongoing-akari .jungle-map-column .jungle-map-panel .jungle-pathing-map {
+  width: 176px;
+  height: 176px;
+  min-width: 176px;
+  box-sizing: border-box;
+}
+
+.jungle-pathing-detail-tooltip.ongoing-akari .jungle-info-column {
+  min-width: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.jungle-pathing-detail-tooltip.ongoing-akari .jungle-map-pref-line {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.jungle-pathing-detail-tooltip.ongoing-akari .jungle-popover-row {
+  grid-template-columns: 176px minmax(0, 1fr);
+  column-gap: 14px;
+  padding: 0;
+  border: 1px solid rgba(180, 164, 232, .12);
+  border-radius: 6px;
+  background: rgba(5, 12, 23, .26);
+}
+
+.jungle-pathing-detail-tooltip.ongoing-akari .jungle-map-panel,
+.jungle-pathing-detail-tooltip.ongoing-akari .jungle-map-panel .jungle-pathing-map {
+  width: 176px;
+  height: 176px;
+  min-width: 176px;
+}
+
+.jungle-pathing-detail-tooltip.ongoing-akari .jungle-map-panel .jungle-pathing-map {
+  border-color: rgba(226, 181, 82, .72);
+  border-radius: 4px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .24);
+}
+
+.jungle-pathing-detail-tooltip.ongoing-akari .jungle-popover .jungle-map-point,
+.jungle-pathing-detail-tooltip.ongoing-akari .jungle-popover .jungle-map-point.gank,
+.jungle-pathing-detail-tooltip.ongoing-akari .jungle-clear-marker,
+.jungle-pathing-detail-tooltip.ongoing-akari .jungle-clear-marker img {
+  width: 18px;
+  height: 18px;
+}
+
+.jungle-pathing-detail-tooltip.ongoing-akari .jungle-clear-marker span {
+  margin-top: 19px;
+}
+
+.jungle-pathing-detail-tooltip.ongoing-akari .jungle-right-info {
+  gap: 10px;
+}
+
+.jungle-pathing-detail-tooltip.ongoing-akari .jungle-section-title {
+  margin-bottom: 5px;
+  color: #f2effb;
+  font-size: 14px;
+}
+
+.jungle-pathing-detail-tooltip.ongoing-akari .jungle-map-pref-line {
+  gap: 9px;
+  font-size: 14px;
+}
+
+.jungle-pathing-detail-tooltip.ongoing-akari .jungle-objective-akari-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px 12px;
+  font-size: 12px;
+}
+
+.jungle-pathing-detail-tooltip.ongoing-akari .jungle-objective-akari-item {
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  align-items: start;
+  white-space: normal;
+  min-width: 0;
+}
+
+.jungle-pathing-detail-tooltip.ongoing-akari .jungle-objective-time {
+  grid-column: 2 / -1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.jungle-pathing-detail-tooltip.ongoing-akari .jungle-side-lines,
+.jungle-pathing-detail-tooltip.ongoing-akari .jungle-gank-lines {
+  gap: 6px;
+}
+
+.jungle-pathing-detail-tooltip.ongoing-akari .jungle-side-line,
+.jungle-pathing-detail-tooltip.ongoing-akari .jungle-gank-line {
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.jungle-pathing-detail-tooltip.ongoing-akari .jungle-pathing-explain {
+  max-width: none;
+  margin-top: 2px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(189, 178, 227, .16);
+  color: rgba(223, 218, 241, .56);
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+.jungle-pathing-detail-tooltip.ongoing-akari .jungle-popover-footer {
+  padding-top: 2px;
+}
+
+@media (max-width: 560px) {
+  .jungle-pathing-detail-tooltip .jungle-popover-row {
+    grid-template-columns: 1fr;
+    row-gap: 8px;
+  }
+
+  .jungle-pathing-detail-tooltip .jungle-map-panel {
+    width: 160px;
+  }
+
+  .jungle-pathing-detail-tooltip .jungle-gank-line {
+    grid-template-columns: 42px minmax(0, 1fr);
+  }
+
+  .jungle-pathing-detail-tooltip .jungle-gank-line .jungle-gank-level4 {
+    grid-column: 2;
+  }
+
+  .jungle-pathing-detail-tooltip.ongoing-akari .jungle-popover-row {
+    grid-template-columns: 1fr;
+  }
+
+  .jungle-pathing-detail-tooltip.ongoing-akari .jungle-popover-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .jungle-pathing-detail-tooltip.ongoing-akari .jungle-map-column {
+    width: 176px;
+  }
+
+  .jungle-pathing-detail-tooltip.ongoing-akari .jungle-map-panel,
+  .jungle-pathing-detail-tooltip.ongoing-akari .jungle-map-panel .jungle-pathing-map {
+    width: 160px;
+    height: 160px;
+  }
+
+  .jungle-pathing-detail-tooltip .jungle-map-panel .jungle-pathing-map {
+    width: 160px;
+    height: 160px;
+  }
+
+  .jungle-pathing-detail-tooltip.ongoing-akari .jungle-objective-akari-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .jungle-pathing-detail-tooltip.ongoing-akari .jungle-popover-body {
+    grid-template-columns: clamp(132px, 24vw, 176px) minmax(0, 1fr);
+  }
+
+  .jungle-pathing-detail-tooltip.ongoing-akari .jungle-map-column,
+  .jungle-pathing-detail-tooltip.ongoing-akari .jungle-map-column .jungle-map-panel,
+  .jungle-pathing-detail-tooltip.ongoing-akari .jungle-map-column .jungle-map-panel .jungle-pathing-map {
+    width: clamp(132px, 24vw, 176px);
+    min-width: clamp(132px, 24vw, 176px);
+    height: clamp(132px, 24vw, 176px);
+  }
+
+  .jungle-pathing-detail-tooltip.ongoing-akari .jungle-objective-akari-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .jungle-pathing-detail-tooltip.ongoing-akari {
+    width: calc(100vw - 16px);
+    max-width: calc(100vw - 16px);
+  }
+
+  .jungle-pathing-detail-tooltip.ongoing-akari .jungle-popover {
+    padding: 10px 11px 12px;
+    gap: 10px;
+  }
+
+  .jungle-pathing-detail-tooltip.ongoing-akari .jungle-popover-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .jungle-pathing-detail-tooltip.ongoing-akari .jungle-map-column,
+  .jungle-pathing-detail-tooltip.ongoing-akari .jungle-map-column .jungle-map-panel,
+  .jungle-pathing-detail-tooltip.ongoing-akari .jungle-map-column .jungle-map-panel .jungle-pathing-map {
+    width: min(176px, 100%);
+    min-width: 0;
+    height: auto;
+    aspect-ratio: 1;
+  }
+
+  .jungle-pathing-detail-tooltip.ongoing-akari .jungle-objective-akari-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* UI 2.0 默认浮层：地图与分析区域采用显式分列布局。
+   标记元素仅在实际地图覆盖层内部使用绝对定位。 */
+.jungle-pathing-detail-tooltip:not(.ongoing-akari) {
+  box-sizing: border-box;
+}
+
+.jungle-pathing-detail-tooltip:not(.ongoing-akari) .jungle-popover {
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+}
+
+.jungle-pathing-detail-tooltip:not(.ongoing-akari) .jungle-popover-body {
+  grid-template-columns: minmax(196px, 300px) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-4);
+}
+
+.jungle-pathing-detail-tooltip:not(.ongoing-akari) .jungle-map-column {
+  min-width: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.jungle-pathing-detail-tooltip:not(.ongoing-akari) .jungle-map-panel,
+.jungle-pathing-detail-tooltip:not(.ongoing-akari) .jungle-map-panel .jungle-pathing-map {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.jungle-pathing-detail-tooltip:not(.ongoing-akari) .jungle-info-column {
+  min-width: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.jungle-pathing-detail-tooltip:not(.ongoing-akari) .jungle-section {
+  min-width: 0;
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid rgba(255,255,255,.075);
+}
+
+.jungle-pathing-detail-tooltip:not(.ongoing-akari) .jungle-section-title {
+  margin-bottom: var(--space-2);
+  font-size: var(--text-card-title);
+  font-weight: 600;
+}
+
+.jungle-pathing-detail-tooltip:not(.ongoing-akari) .jungle-objective-akari-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2) var(--space-3);
+}
+
+.jungle-pathing-detail-tooltip:not(.ongoing-akari) .jungle-profile-empty {
+  min-height: 220px;
+}
+
+@media (max-width: 720px) {
+  .jungle-pathing-detail-tooltip:not(.ongoing-akari) .jungle-popover-body { grid-template-columns: minmax(0, 1fr); }
+  .jungle-pathing-detail-tooltip:not(.ongoing-akari) .jungle-map-column { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .jungle-pathing-detail-tooltip:not(.ongoing-akari) .jungle-map-panel { min-width: 0; }
+}
+
+@media (max-width: 480px) {
+  .jungle-pathing-detail-tooltip:not(.ongoing-akari) .jungle-map-column { grid-template-columns: minmax(0, 1fr); max-width: 260px; }
+  .jungle-pathing-detail-tooltip:not(.ongoing-akari) .jungle-objective-akari-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* 即使通用战绩样式在本功能样式表之后加载，也确保传送门浮层面板始终位于视口内。
+   所有嵌套的 grid/flex 子项均允许收缩，这对窄客户端窗口下的错误态与野区资源标签尤为关键。 */
+.game-data-tooltip.jungle-pathing-detail-tooltip {
+  min-width: 0;
+  max-height: calc(100vh - 24px);
+  box-sizing: border-box;
+}
+
+.game-data-tooltip.jungle-pathing-detail-tooltip .jungle-popover {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  max-height: calc(100vh - 24px);
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
+
+.game-data-tooltip.jungle-pathing-detail-tooltip .jungle-tabs,
+.game-data-tooltip.jungle-pathing-detail-tooltip .jungle-popover-body,
+.game-data-tooltip.jungle-pathing-detail-tooltip .jungle-map-column,
+.game-data-tooltip.jungle-pathing-detail-tooltip .jungle-info-column,
+.game-data-tooltip.jungle-pathing-detail-tooltip .jungle-section,
+.game-data-tooltip.jungle-pathing-detail-tooltip .jungle-objective-akari-grid,
+.game-data-tooltip.jungle-pathing-detail-tooltip .jungle-objective-akari-item,
+.game-data-tooltip.jungle-pathing-detail-tooltip .jungle-profile-empty {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.game-data-tooltip.jungle-pathing-detail-tooltip .jungle-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  min-height: 30px;
+}
+
+.game-data-tooltip.jungle-pathing-detail-tooltip .jungle-popover-body > *,
+.game-data-tooltip.jungle-pathing-detail-tooltip .jungle-profile-empty p,
+.game-data-tooltip.jungle-pathing-detail-tooltip .jungle-pathing-explain {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.game-data-tooltip.jungle-pathing-detail-tooltip.ongoing-akari .jungle-map-pref-line {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* League Akari 在保持打野分析清晰可读的同时不让它膨胀成第二个页面。
+   保留两张地图可见，以紧凑的 140px 地图列为面板尺寸基准，并在英雄/总览标签切换内容时维持测量后的浮层尺寸。 */
+.game-data-tooltip.jungle-pathing-detail-tooltip,
+.game-data-tooltip.jungle-pathing-detail-tooltip.ongoing-akari {
+  max-height: min(560px, calc(100vh - 24px));
+}
+
+.game-data-tooltip.jungle-pathing-detail-tooltip .jungle-popover,
+.game-data-tooltip.jungle-pathing-detail-tooltip.ongoing-akari .jungle-popover {
+  max-height: min(560px, calc(100vh - 24px));
+  gap: 10px;
+  padding: 11px 13px 12px;
+}
+
+.game-data-tooltip.jungle-pathing-detail-tooltip .jungle-popover-body,
+.game-data-tooltip.jungle-pathing-detail-tooltip.ongoing-akari .jungle-popover-body {
+  grid-template-columns: 140px minmax(0, 1fr);
+  gap: 12px;
+}
+
+.game-data-tooltip.jungle-pathing-detail-tooltip .jungle-map-column,
+.game-data-tooltip.jungle-pathing-detail-tooltip.ongoing-akari .jungle-map-column {
+  width: 140px;
+  min-width: 140px;
+  gap: 10px;
+}
+
+.game-data-tooltip.jungle-pathing-detail-tooltip .jungle-map-panel,
+.game-data-tooltip.jungle-pathing-detail-tooltip .jungle-map-panel .jungle-pathing-map,
+.game-data-tooltip.jungle-pathing-detail-tooltip.ongoing-akari .jungle-map-panel,
+.game-data-tooltip.jungle-pathing-detail-tooltip.ongoing-akari .jungle-map-panel .jungle-pathing-map {
+  width: 140px;
+  height: 140px;
+  min-width: 140px;
+  box-sizing: border-box;
+}
+
+.game-data-tooltip.jungle-pathing-detail-tooltip .jungle-info-column,
+.game-data-tooltip.jungle-pathing-detail-tooltip.ongoing-akari .jungle-info-column {
+  gap: 8px;
+}
+
+.game-data-tooltip.jungle-pathing-detail-tooltip .jungle-section-title,
+.game-data-tooltip.jungle-pathing-detail-tooltip.ongoing-akari .jungle-section-title {
+  margin-bottom: 4px;
+  font-size: 12px;
+}
+
+.game-data-tooltip.jungle-pathing-detail-tooltip .jungle-map-pref-line,
+.game-data-tooltip.jungle-pathing-detail-tooltip.ongoing-akari .jungle-map-pref-line {
+  gap: 6px;
+  font-size: 12px;
+}
+
+.game-data-tooltip.jungle-pathing-detail-tooltip.ongoing-akari .jungle-tab {
+  min-height: 22px;
+  padding-inline: 8px;
+  font-size: 11px;
+}
+
+.game-data-tooltip.jungle-pathing-detail-tooltip .jungle-objective-akari-grid,
+.game-data-tooltip.jungle-pathing-detail-tooltip.ongoing-akari .jungle-objective-akari-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px 9px;
+  font-size: 11px;
+}
+
+.game-data-tooltip.jungle-pathing-detail-tooltip .jungle-side-line,
+.game-data-tooltip.jungle-pathing-detail-tooltip .jungle-gank-line,
+.game-data-tooltip.jungle-pathing-detail-tooltip.ongoing-akari .jungle-side-line,
+.game-data-tooltip.jungle-pathing-detail-tooltip.ongoing-akari .jungle-gank-line {
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.jungle-pathing-hover.ongoing-akari .jungle-pathing-trigger.full-card {
+  min-height: 58px;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 8px;
+  padding: 5px;
+}
+
+.jungle-pathing-hover.ongoing-akari .jungle-trigger-map {
+  width: 48px;
+  height: 48px;
+}
+
+.jungle-pathing-hover.ongoing-akari .jungle-pathing-trigger.full-card .trigger-main strong {
+  font-size: 11px;
+}
+
+@media (max-width: 640px) {
+  .game-data-tooltip.jungle-pathing-detail-tooltip .jungle-popover-body,
+  .game-data-tooltip.jungle-pathing-detail-tooltip.ongoing-akari .jungle-popover-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .game-data-tooltip.jungle-pathing-detail-tooltip .jungle-map-column,
+  .game-data-tooltip.jungle-pathing-detail-tooltip.ongoing-akari .jungle-map-column {
+    width: 100%;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .game-data-tooltip.jungle-pathing-detail-tooltip .jungle-map-panel,
+  .game-data-tooltip.jungle-pathing-detail-tooltip .jungle-map-panel .jungle-pathing-map,
+  .game-data-tooltip.jungle-pathing-detail-tooltip.ongoing-akari .jungle-map-panel,
+  .game-data-tooltip.jungle-pathing-detail-tooltip.ongoing-akari .jungle-map-panel .jungle-pathing-map {
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    aspect-ratio: 1;
+  }
+}
+
+@media (max-width: 420px) {
+  .game-data-tooltip.jungle-pathing-detail-tooltip .jungle-map-column,
+  .game-data-tooltip.jungle-pathing-detail-tooltip.ongoing-akari .jungle-map-column {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 220px;
+  }
+}
+
+/* 该可交互浮层覆盖通用的不可交互提示框规则。 */
+.game-data-tooltip.jungle-pathing-detail-tooltip {
+  width: min(690px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
+  height: min(560px, calc(100vh - 24px));
+  padding: 12px 14px;
+  border: 1px solid rgba(204, 171, 229, .22);
+  border-radius: 10px;
+  background: rgba(22, 23, 27, .97);
+  box-shadow: 0 16px 42px rgba(0, 0, 0, .62);
+  pointer-events: auto !important;
+}
+.game-data-tooltip.jungle-pathing-detail-tooltip[aria-hidden="true"] {
+  pointer-events: none !important;
+}
+.game-data-tooltip.jungle-pathing-detail-tooltip > .jungle-popover,
+.game-data-tooltip.jungle-pathing-detail-tooltip.ongoing-akari > .jungle-popover {
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  pointer-events: auto;
+}
+.game-data-tooltip.jungle-pathing-detail-tooltip .jungle-tabs.ui-tabs {
+  flex: 0 0 auto;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 8px;
+  background: #0b1421;
+}
+.game-data-tooltip.jungle-pathing-detail-tooltip .jungle-tabs::-webkit-scrollbar { display: none; }
+.game-data-tooltip.jungle-pathing-detail-tooltip .jungle-tabs button {
+  flex: 0 0 auto;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.game-data-tooltip.jungle-pathing-detail-tooltip .jungle-tabs.ui-tabs > button {
+  min-height: 30px;
+  padding: 4px 9px;
+  border: 1px solid #344357;
+  border-radius: 5px;
+  background: #182332;
+  color: #dce8f5;
+  font-size: 12px;
+  line-height: 20px;
+}
+.game-data-tooltip.jungle-pathing-detail-tooltip .jungle-tabs.ui-tabs > button:hover {
+  background: #26384b;
+  color: #ffffff;
+  border-color: #71899e;
+}
+.game-data-tooltip.jungle-pathing-detail-tooltip .jungle-tabs.ui-tabs > button.active {
+  background: #1a493f;
+  color: #ddfff4;
+  border-color: #5fae99;
+}
+.game-data-tooltip.jungle-pathing-detail-tooltip .jungle-tabs.ui-tabs > button:focus-visible {
+  outline: 2px solid #8bdfc9;
+  outline-offset: -2px;
+}

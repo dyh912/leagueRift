@@ -1,0 +1,12 @@
+{
+  "name": "@leaguerift/desktop",
+  "private": true,
+  "version": "0.14.5",
+  "scripts": {
+    "tauri:dev": "tauri dev",
+    "tauri:build": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.8.0"
+  }
+}
