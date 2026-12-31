@@ -1,5 +1,7 @@
 import { useMemo } from "react";
 import type { MatchDetail, RecentMatch } from "@leaguerift/game-bridge";
+import { ChampionAssetImage } from "../game-data/LolAssetImage";
+import { junglePreferenceClass } from "./JunglePreferenceViewModel";
 import type { JungleChampionTabsMode, JunglePreferenceData, JunglePreferenceTab, JunglePreferenceTabKey, JunglePreferenceViewModel } from "./JunglePreferenceViewModel";
 import { analyzeJunglePathingProfile, buildJunglePreferenceViewModel } from "./jungleAnalysisService";
 import { JunglePathingPopoverAnchor } from "./jungle/JunglePathingPopoverAnchor";
@@ -25,6 +27,7 @@ function JungleTrigger({
   activeLabel,
   presentation,
   loadingText,
+  championId,
 }: {
   mode: JungleTriggerMode;
   triggerText?: string;
@@ -35,6 +38,7 @@ function JungleTrigger({
   activeLabel: string;
   presentation: JunglePathingPresentation;
   loadingText: string;
+  championId?: number;
 }) {
   if (mode === "text") {
     return <span className="jungle-pathing-trigger text-mode" role="button">
@@ -67,7 +71,48 @@ function JungleTrigger({
     </span>;
   }
 
-  return <span className={`jungle-pathing-trigger full-card ${fullWidth ? "full-width" : ""} ${presentation === "ongoing-akari" ? "ongoing-akari" : ""}`} role="button">
+  if (presentation === "ongoing-akari") {
+    return <span
+      className={`jungle-pathing-trigger full-card ${fullWidth ? "full-width" : ""} ongoing-akari`}
+      role="button"
+      title="打野偏好"
+      aria-label="打野偏好"
+    >
+      <span className="jungle-trigger-map" aria-hidden="true">
+        <GankMap positionPoints={data?.maps.minuteSamples} killPoints={data?.maps.gankSamples}
+          size={52} heatmap heatmapGridSize={7} heatmapCellLimit={14}/>
+      </span>
+      <span className="trigger-copy akari-trigger-copy">
+        {data
+          ? <>
+            <span className="akari-trigger-headline">
+              {championId ? <ChampionAssetImage id={championId} width={16} height={16} className="akari-trigger-champion" alt=""/> : null}
+              <strong className="akari-trigger-games">{data.sampleCount} 场</strong>
+              <i className="akari-trigger-dot">·</i>
+              <b className={`akari-trigger-pref ${junglePreferenceClass(data.mapPreference.kind)}`}>{preferenceText(data)}</b>
+            </span>
+            <span className="akari-trigger-lanes">
+              <span className="lane-top">上 {data.mapPreference.topWeight}</span>
+              <i className="bar">|</i>
+              <span className="lane-mid">中 {data.mapPreference.midWeight}</span>
+              <i className="bar">|</i>
+              <span className="lane-bot">下 {data.mapPreference.botWeight}</span>
+            </span>
+          </>
+          : <>
+            <span className="trigger-main">
+              <strong>打野偏好</strong>
+              <em>{loading ? "分析中" : "暂无"}</em>
+            </span>
+            <span className="trigger-sub">
+              <b>{loading ? loadingText : error ? "打野偏好暂不可用" : "暂无样本"}</b>
+            </span>
+          </>}
+      </span>
+    </span>;
+  }
+
+  return <span className={`jungle-pathing-trigger full-card ${fullWidth ? "full-width" : ""}`} role="button">
     <span className="jungle-trigger-map" aria-hidden="true">
       <GankMap positionPoints={data?.maps.minuteSamples} killPoints={data?.maps.gankSamples}
         size={48} heatmap heatmapGridSize={7} heatmapCellLimit={14}/>
@@ -182,6 +227,7 @@ export function JunglePathingTrigger({
       fullWidth={fullWidth}
       activeLabel={activeTabLabel(viewModel, activeKey)}
       presentation={presentation}
+      championId={championId}
     />
   </JunglePathingPopoverAnchor>;
 }

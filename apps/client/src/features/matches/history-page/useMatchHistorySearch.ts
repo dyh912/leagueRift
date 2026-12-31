@@ -1,264 +1,106 @@
-import { useEffect, useMemo, useState, type Dispatch, type SetStateAction } from "react";
-import type {
-  FriendRankingEntry,
-  LeagueSnapshot,
-  MatchRosterPlayer,
-  RecentMatch,
-} from "@leaguerift/game-bridge";
-import {
-  clearStoredRecentSummoners,
-  friendStatusLabel,
-  normalizeSearchQuery,
-  profileFromQuickSummoner,
-  profileFromRosterPlayer,
-  profileMatchesSearch,
-  searchRegions,
-  type MatchSection,
-  type QuickSummoner,
-} from "../matchHistorySupport";
-import type { PlayerHistoryOpenContext, PlayerHistoryOpener } from "../playerHistoryOpenContext";
+import { useState } from "react";
+import type { FriendRankingEntry, MatchRosterPlayer } from "@leaguerift/game-bridge";
+import { profileFromQuickSummoner, type MatchHistoryPageProps, type MatchSection, type QuickSummoner } from "../matchHistorySupport";
+import type { PlayerHistoryOpenContext } from "../playerHistoryOpenContext";
+import { changeRecentSearchPlayer, readRecentSearchPlayers, recordSearchVisit } from "../player-search/recentSearchPlayers";
+import { knownSearchPlatform, quickSummonerFromProfile, searchPlayerKey } from "../player-search/searchModel";
+import { usePlayerSearchRequest } from "../player-search/usePlayerSearchRequest";
 
-// 战绩页快捷召唤师标签、跨区搜索与玩家跳转状态 Hook。
+type SearchOptions = Pick<MatchHistoryPageProps, "league" | "selectedFriend" | "onSelectFriend" | "onCloseFriend" | "onOpenPlayer"> & {
+  section: MatchSection;
+  setSection: (section: MatchSection) => void;
+  setFriendChampionFilter: (champion?: number) => void;
+};
+
 export function useMatchHistorySearch({
   league,
-  matches,
-  friendEntries,
+  selectedFriend,
+  section,
   setSection,
   setFriendChampionFilter,
   onSelectFriend,
   onCloseFriend,
   onOpenPlayer,
-  onSearchPlayer,
-}: {
-  league?: LeagueSnapshot;
-  matches: RecentMatch[];
-  friendEntries: FriendRankingEntry[];
-  setSection: Dispatch<SetStateAction<MatchSection>>;
-  setFriendChampionFilter: Dispatch<SetStateAction<number | undefined>>;
-  onSelectFriend: (friend: FriendRankingEntry) => void;
-  onCloseFriend: () => void;
-  onOpenPlayer: PlayerHistoryOpener;
-  onSearchPlayer: (query: string, region?: string) => Promise<FriendRankingEntry>;
-}) {
-  const [recentSummoners, setRecentSummoners] = useState<QuickSummoner[]>([]);
-  const [searchRegion, setSearchRegion] = useState(searchRegions[0]);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [searching, setSearching] = useState(false);
-  const [searchError, setSearchError] = useState("");
-  const [searchResults, setSearchResults] = useState<FriendRankingEntry[]>([]);
+}: SearchOptions) {
+  const account = league?.account;
+  const currentPlatform = knownSearchPlatform(account?.sgpServerId) ?? knownSearchPlatform(account?.region);
+  const scope = account?.puuid ? searchPlayerKey({ id: account.puuid, platformId: currentPlatform ?? account.region }) : "";
+  const request = usePlayerSearchRequest(scope, section === "search" && !selectedFriend);
+  const [visits, setVisits] = useState(() => ({ scope, entries: readRecentSearchPlayers(scope) }));
+  const [tabs, setTabs] = useState<{ scope: string; entries: QuickSummoner[] }>({ scope, entries: [] });
+  const recent = visits.scope === scope ? visits.entries : readRecentSearchPlayers(scope);
+  const playerTabs = tabs.scope === scope ? tabs.entries : [];
+  const currentSummoner: QuickSummoner | undefined = account?.puuid ? {
+    id: account.puuid, gameName: account.gameName, tagLine: account.tagLine, profileIconId: account.profileIconId,
+    region: account.region, platformId: currentPlatform, label: "当前账号", kind: "current",
+  } : undefined;
+  const quickSummoners = currentSummoner ? [currentSummoner, ...playerTabs] : playerTabs;
 
-  useEffect(() => clearStoredRecentSummoners(), []);
-
-  const rememberSummoner = (summoner: QuickSummoner) => {
-    if (!summoner.id || summoner.kind === "current") return;
-    setRecentSummoners((current) => {
-      const existingIndex = current.findIndex((item) => item.id === summoner.id);
-      if (existingIndex >= 0) {
-        return current.map((item, index) => index === existingIndex ? { ...item, ...summoner } : item);
-      }
-      return [...current, summoner].slice(0, 8);
+  function rememberSummoner(summoner: QuickSummoner) {
+    if (!summoner.id || summoner.kind === "current" || summoner.id === currentSummoner?.id) return;
+    const key = searchPlayerKey(summoner);
+    setTabs((current) => {
+      const entries = current.scope === scope ? current.entries : [];
+      const existing = entries.findIndex((item) => searchPlayerKey(item) === key);
+      return {
+        scope,
+        entries: existing >= 0
+          ? entries.map((item, index) => index === existing ? summoner : item)
+          : [summoner, ...entries].slice(0, 20),
+      };
     });
-  };
+    setVisits({ scope, entries: recordSearchVisit(scope, summoner) });
+  }
 
-  const removeRecentSummoner = (id: string) => {
-    setRecentSummoners((current) => current.filter((summoner) => summoner.id !== id));
-  };
+  function closeQuickSummoner(summoner: QuickSummoner) {
+    const key = searchPlayerKey(summoner);
+    setTabs({ scope, entries: playerTabs.filter((item) => searchPlayerKey(item) !== key) });
+    if (selectedFriend && searchPlayerKey(selectedFriend) === key) onCloseFriend();
+  }
 
-  const currentSummoner = useMemo<QuickSummoner | undefined>(() => {
-    const account = league?.account;
-    if (!account?.puuid || !account.gameName) return undefined;
-    return {
-      id: account.puuid,
-      gameName: account.gameName,
-      tagLine: account.tagLine,
-      profileIconId: account.profileIconId,
-      region: account.region,
-      platformId: account.sgpServerId,
-      label: "当前账号",
-      kind: "current",
-    };
-  }, [league?.account]);
-
-  const quickSummoners = useMemo(() => {
-    const recent = recentSummoners.map((summoner) => {
-      const liveFriend = friendEntries.find((friend) => friend.id === summoner.id);
-      return liveFriend
-        ? {
-          ...summoner,
-          gameName: liveFriend.gameName,
-          tagLine: liveFriend.tagLine,
-          profileIconId: liveFriend.profileIconId,
-          region: liveFriend.region,
-          platformId: liveFriend.platformId,
-          label: friendStatusLabel(liveFriend),
-          availability: liveFriend.availability,
-          gameStatus: liveFriend.gameStatus,
-          kind: "friend" as const,
-          friend: liveFriend,
-        }
-        : summoner;
-    });
-    if (!currentSummoner) return recent;
-    return [currentSummoner, ...recent.filter((summoner) => summoner.id !== currentSummoner.id)];
-  }, [currentSummoner, friendEntries, recentSummoners]);
-
-  const localSearchResults = (rawQuery: string) => {
-    const normalizedQuery = normalizeSearchQuery(rawQuery);
-    const profiles = new Map<string, FriendRankingEntry>();
-    const add = (profile?: FriendRankingEntry) => {
-      if (!profile?.id || profiles.has(profile.id)) return;
-      if (!profileMatchesSearch(normalizedQuery, profile)) return;
-      profiles.set(profile.id, profile);
-    };
-    if (league?.account) {
-      add({
-        id: league.account.puuid,
-        gameName: league.account.gameName,
-        tagLine: league.account.tagLine,
-        profileIconId: league.account.profileIconId,
-        region: league.account.region,
-        platformId: league.account.sgpServerId,
-        availability: "chat",
-        gameStatus: "当前账号",
-        isCurrentUser: true,
-        privacy: "UNKNOWN",
-        privacySource: null,
-        ranked: league.ranked,
-      });
-    }
-    friendEntries.forEach(add);
-    quickSummoners.forEach((summoner) => add(summoner.friend ?? profileFromQuickSummoner(summoner)));
-    for (const match of matches) {
-      for (const player of [...(match.allyRoster ?? []), ...(match.enemyRoster ?? [])]) {
-        add(profileFromRosterPlayer(
-          player,
-          player.puuid === league?.account.puuid,
-        ));
-      }
-    }
-    return [...profiles.values()].slice(0, 8);
-  };
-
-  const openPlayer = (player: MatchRosterPlayer, context?: PlayerHistoryOpenContext) => {
-    // 名册条目标识的是玩家，而非按英雄筛选的查询；
-    // 若把对局英雄带入该状态，会导致点击“近期队友”时误打开单英雄筛选战绩，
-    // 而不是该玩家的完整历史战绩。
+  function openPlayer(player: MatchRosterPlayer, context?: PlayerHistoryOpenContext) {
     setFriendChampionFilter(undefined);
     rememberSummoner({
-      id: player.puuid,
-      gameName: player.gameName,
-      tagLine: player.tagLine,
-      profileIconId: player.profileIconId,
-      label: "对局玩家",
-      kind: "player",
-      player,
-      platformId: player.platformId,
-      region: player.region,
+      id: player.puuid, gameName: player.gameName, tagLine: player.tagLine, profileIconId: player.profileIconId,
+      label: "对局玩家", kind: "player", player, platformId: player.platformId, region: player.region,
     });
-    // 应用级玩家打开器负责管理轻量选中态，并可从当前对局摘要预填数据；
-    // 此处不要重复触发选中，否则会与父级打开器产生竞态，
-    // 导致同一份战绩请求被重复发起两次。
     setSection("search");
     void onOpenPlayer(player, context);
-  };
+  }
 
-  const openQuickSummoner = (summoner: QuickSummoner) => {
+  function openSearchResult(profile: FriendRankingEntry, background = false) {
+    rememberSummoner(quickSummonerFromProfile(profile));
+    if (background) return;
+    setFriendChampionFilter(undefined);
+    setSection("search");
+    onSelectFriend(profile);
+  }
+
+  function openQuickSummoner(summoner: QuickSummoner) {
     if (summoner.kind === "current") {
       setFriendChampionFilter(undefined);
       onCloseFriend();
       setSection("overview");
-      return;
-    }
-    if (summoner.player) {
+    } else if (summoner.player) {
       openPlayer(summoner.player);
-      return;
+    } else {
+      openSearchResult(summoner.friend ?? profileFromQuickSummoner(summoner));
     }
-    rememberSummoner(summoner);
-    setSection("search");
-    setFriendChampionFilter(undefined);
-    onSelectFriend(summoner.friend ?? profileFromQuickSummoner(summoner));
-  };
-
-  const openSearchResult = (profile: FriendRankingEntry) => {
-    setFriendChampionFilter(undefined);
-    rememberSummoner({
-      id: profile.id,
-      gameName: profile.gameName,
-      tagLine: profile.tagLine,
-      profileIconId: profile.profileIconId,
-      region: profile.region,
-      platformId: profile.platformId,
-      label: friendStatusLabel(profile),
-      availability: profile.availability,
-      gameStatus: profile.gameStatus,
-      kind: "friend",
-      friend: profile,
-    });
-    setSection("search");
-    onSelectFriend(profile);
-  };
-
-  const submitSearch = async () => {
-    const query = normalizeSearchQuery(searchQuery);
-    if (!query || searching) return;
-    const localResults = localSearchResults(query);
-    if (localResults.length) {
-      setSearchError("");
-      setSearchResults(localResults);
-      return;
-    }
-    setSearching(true);
-    setSearchError("");
-    try {
-      const profile = await onSearchPlayer(query, searchRegion);
-      setSearchResults([profile]);
-    } catch (searchFailure) {
-      const fallbackResults = localSearchResults(query);
-      if (fallbackResults.length) {
-        setSearchResults(fallbackResults);
-        setSearchError("");
-      } else {
-        setSearchResults([]);
-        setSearchError(searchFailure instanceof Error ? searchFailure.message : String(searchFailure));
-      }
-    } finally {
-      setSearching(false);
-    }
-  };
-
-  useEffect(() => {
-    let wasHidden = document.hidden;
-    const resetFriendPaneOnReturn = () => {
-      if (!wasHidden || document.hidden) {
-        wasHidden = document.hidden;
-        return;
-      }
-      clearStoredRecentSummoners();
-      setRecentSummoners([]);
-      onCloseFriend();
-      setSection("overview");
-      wasHidden = false;
-    };
-    document.addEventListener("visibilitychange", resetFriendPaneOnReturn);
-    return () => document.removeEventListener("visibilitychange", resetFriendPaneOnReturn);
-  }, [onCloseFriend, setSection]);
+  }
 
   return {
-    searchRegion,
-    setSearchRegion,
-    searchQuery,
-    setSearchQuery,
-    searching,
-    searchError,
-    setSearchError,
-    searchResults,
-    setSearchResults,
+    search: request,
+    currentPlatform,
+    searchScope: scope,
+    recentSearchPlayers: recent,
     quickSummoners,
     rememberSummoner,
-    removeRecentSummoner,
+    closeQuickSummoner,
     openPlayer,
     openQuickSummoner,
     openSearchResult,
-    submitSearch,
+    changeRecentSearchPlayer: (key: string, action: "pin" | "remove") => {
+      setVisits({ scope, entries: changeRecentSearchPlayer(scope, key, action) });
+    },
   };
 }

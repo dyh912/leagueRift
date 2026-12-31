@@ -1,15 +1,9 @@
-import { ChampionAssetImage } from "../game-data/LolAssetImage";
+import { RecentPlayers } from "./history-page/RecentPlayers";
 import type { ReactNode } from "react";
 import type { LeagueSnapshot, MatchDetail, MatchRosterPlayer, RecentMatch } from "@leaguerift/game-bridge";
-import { championIcon } from "../../game-data";
 import { JunglePathingTrigger } from "./JunglePathingCard";
 import { PlayerAssetsSummary, PlayerChampionMasteryCard, playerAssetSummaryFromAccountAssets } from "./PlayerCollectionCards";
 import { MatchOverviewSummary } from "./MatchOverviewSummary";
-
-export type MatchEncounterPlayer = Pick<MatchRosterPlayer, "puuid" | "gameName" | "championId"> & {
-  games: number;
-  wins: number;
-};
 
 export type MatchOverviewJunglePreference = {
   matches: RecentMatch[];
@@ -34,7 +28,7 @@ export function MatchOverviewSidebar({
   matches,
   assets,
   championMastery,
-  encounters,
+  recentMatches,
   championNames,
   championAliases,
   accountPuuid,
@@ -48,16 +42,13 @@ export function MatchOverviewSidebar({
   assets?: LeagueSnapshot["assets"];
   championMastery?: LeagueSnapshot["championMastery"];
   accountPuuid?: string;
-  encounters: {
-    teammates: MatchEncounterPlayer[];
-    opponents: MatchEncounterPlayer[];
-  };
+  recentMatches: RecentMatch[];
   championNames?: ReadonlyMap<number, string>;
   championAliases?: ReadonlyMap<number, string>;
   selectedChampionId?: number;
   junglePreference?: MatchOverviewJunglePreference;
   onSelectChampion: (championId: number) => void;
-  onOpenPlayer: (player: MatchEncounterPlayer) => void;
+  onOpenPlayer: (player: MatchRosterPlayer) => void;
 }) {
   return <aside className="match-history-sidebar">
     {controls}
@@ -100,19 +91,7 @@ export function MatchOverviewSidebar({
       championAliases={championAliases}
     />
 
+    <RecentPlayers matches={recentMatches} owner={accountPuuid} onOpenPlayer={onOpenPlayer}/>
     <PlayerAssetsSummary summary={playerAssetSummaryFromAccountAssets(assets, accountPuuid)}/>
-
-    {([
-      ["最近队友", encounters.teammates],
-      ["最近对手", encounters.opponents],
-    ] as const).map(([title, players]) => <section className="match-side-card encounter-card" key={title}>
-      <h3>{title}</h3>
-      {players.map((player) => <button type="button" onClick={() => onOpenPlayer(player)} key={player.puuid}>
-        <ChampionAssetImage id={player.championId} loading="lazy" decoding="async" alt=""/>
-        <span><strong>{player.gameName}</strong><small>{player.games} 场相遇</small></span>
-        <b>{player.wins} 胜 {player.games - player.wins} 负</b>
-      </button>)}
-      {!players.length && <p>继续加载战绩后显示</p>}
-    </section>)}
   </aside>;
 }

@@ -8,6 +8,7 @@
 
 export type OngoingQueueScope = "all" | "current";
 export type OngoingCacheTtlMinutes = 10 | 30 | 60;
+import { JUNGLE_MAX_DETAIL_COUNT } from "../matches/jungleSampling";
 import type { OpggRegion, OpggTier } from "./opgg/opggAssistant.types";
 
 export const FAST_MATCH_COUNT = 20;
@@ -19,6 +20,7 @@ export interface OngoingAnalysisSettings {
   detailCount: number;
   queueScope: OngoingQueueScope;
   lobbyPrefetch: boolean;
+  premadeMatchThreshold: number;
   cacheTtlMinutes: OngoingCacheTtlMinutes;
   opgg: OngoingOpggSettings;
 }
@@ -35,21 +37,23 @@ export interface OngoingOpggSettings {
 }
 
 export const ongoingMatchCountOptions = [20, 30, 50, 100, 150, 200] as const;
-export const ongoingDetailCountOptions = [3, 5, 8, 10, 12] as const;
+export const ongoingDetailCountOptions = [3, 5, 8, 10, 12, 16, 20, 24] as const;
 export const ongoingCacheTtlOptions = [10, 30, 60] as const;
 
 export const ongoingMatchCountMin = 20;
 export const ongoingMatchCountMax = 200;
 export const ongoingDetailCountMin = 1;
-export const ongoingDetailCountMax = 40;
+export const ongoingDetailCountMax = JUNGLE_MAX_DETAIL_COUNT;
+export const defaultPremadeMatchThreshold = 5;
 
 export const defaultOngoingAnalysisSettings: OngoingAnalysisSettings = {
   enabled: true,
   autoOpenPage: true,
   matchCount: 50,
-  detailCount: 40,
+  detailCount: ongoingDetailCountMax,
   queueScope: "current",
   lobbyPrefetch: true,
+  premadeMatchThreshold: defaultPremadeMatchThreshold,
   cacheTtlMinutes: 30,
   opgg: {
     enabled: true,
@@ -98,6 +102,9 @@ export function normalizeOngoingAnalysisSettings(raw: unknown): OngoingAnalysisS
     ),
     queueScope: normalizeOngoingQueueScope(input.queueScope),
     lobbyPrefetch: input.lobbyPrefetch !== false,
+    premadeMatchThreshold: typeof input.premadeMatchThreshold === "number" && Number.isFinite(input.premadeMatchThreshold)
+      ? Math.max(2, Math.min(20, Math.trunc(input.premadeMatchThreshold)))
+      : defaultPremadeMatchThreshold,
     cacheTtlMinutes: normalizeOngoingCacheTtl(input.cacheTtlMinutes),
     opgg: {
       enabled: opgg.enabled !== false,
@@ -126,9 +133,15 @@ export const opggRegionOptions: Array<{ id: OpggRegion; label: string }> = [
 
 export const opggTierOptions: Array<{ id: OpggTier; label: string }> = [
   { id: "all", label: "全部" },
-  { id: "emerald_plus", label: "Emerald+" },
-  { id: "platinum_plus", label: "Platinum+" },
-  { id: "diamond_plus", label: "Diamond+" },
+  { id: "ibsg", label: "黑铁至黄金" },
+  { id: "gold_plus", label: "黄金及以上" },
+  { id: "platinum_plus", label: "铂金及以上" },
+  { id: "emerald_plus", label: "翡翠及以上" },
+  { id: "diamond_plus", label: "钻石及以上" },
+  { id: "master", label: "超凡大师" },
+  { id: "master_plus", label: "大师及以上" },
+  { id: "grandmaster", label: "傲世宗师" },
+  { id: "challenger", label: "最强王者" },
 ];
 
 function normalizeOpggRegion(value: unknown): OpggRegion {

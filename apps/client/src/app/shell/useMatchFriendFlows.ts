@@ -10,7 +10,6 @@ import type {
 import {
   getFriendMatchHistory,
   getFriendRankings,
-  searchPlayerProfile,
 } from "../../bridge";
 import { loadCareerProfile } from "../../features/matches/careerPrivacyState";
 import { matchHistoryMaxLoadCount } from "../../features/matches/matchHistoryLoadPolicy";
@@ -158,10 +157,12 @@ export function useFriendMatchFlows({
     // get_player_profile 还会拉取段位、资产与英雄成就，绝不能
     // 阻塞玩家近期战绩列表的展示。
     void selectFriend(fallback, { initialMatches, historyContext: context });
+    const requestId = friendHistoryRequestId.current;
     void loadCareerProfile(fallback)
       .then(({ profile }) => {
         setSelectedFriend((current) => {
-          if (!current || current.id !== player.puuid) return current;
+          if (!current || friendHistoryRequestId.current !== requestId
+            || friendHistoryCacheKey(current) !== friendHistoryCacheKey(fallback)) return current;
           return {
             ...current,
             ...profile,
@@ -173,10 +174,6 @@ export function useFriendMatchFlows({
       .catch(() => {
         // 当 LCU 资料补全失败时，轻量资料仍可正常使用。
       });
-  }
-
-  async function searchAndSelectPlayer(query: string, region?: string) {
-    return searchPlayerProfile(query, region);
   }
 
   async function loadMoreFriendMatches() {
@@ -212,7 +209,6 @@ export function useFriendMatchFlows({
     refreshFriendRankings,
     selectFriend,
     selectMatchPlayer,
-    searchAndSelectPlayer,
     loadMoreFriendMatches,
   };
 }

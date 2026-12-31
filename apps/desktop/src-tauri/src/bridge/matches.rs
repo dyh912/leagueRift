@@ -438,10 +438,14 @@ pub async fn get_current_game_snapshot(
 }
 
 #[tauri::command]
-pub async fn get_current_game_identity_snapshot() -> Result<CurrentGameSnapshot, BridgeError> {
+pub async fn get_current_game_identity_snapshot(include_sgp_roster: Option<bool>) -> Result<CurrentGameSnapshot, BridgeError> {
     let connection = find_lcu_connection().ok_or(BridgeError::LeagueClientUnavailable)?;
     let client = lcu_client()?;
-    fetch_current_game_identity_snapshot(&client, &connection).await
+    let mut snapshot = fetch_current_game_identity_snapshot(&client, &connection).await?;
+    if include_sgp_roster.unwrap_or(false) {
+        ongoing_live_roster::supplement(&client, &connection, &mut snapshot).await;
+    }
+    Ok(snapshot)
 }
 
 #[tauri::command]
@@ -450,6 +454,8 @@ pub async fn get_current_game_player_summary(
     match_count: Option<usize>,
     detail_count: Option<usize>,
     platform_id: Option<String>,
+    queue_tag: Option<String>,
+    force_refresh: Option<bool>,
 ) -> Result<CurrentGamePlayerStats, BridgeError> {
     if !is_resolved_public_puuid(&puuid) {
         return Err(BridgeError::LeagueClientRequest(
@@ -458,18 +464,28 @@ pub async fn get_current_game_player_summary(
     }
     let connection = find_lcu_connection().ok_or(BridgeError::LeagueClientUnavailable)?;
     let client = lcu_client()?;
-    let platform_id = platform_id.map(|value| normalize_supported_platform_id(&value)).transpose()?;
+    let normalized_platform = platform_id
+        .map(|value| normalize_supported_platform_id(&value))
+        .transpose()?;
+    let current_platform = current_connection_platform(&connection);
+    // 目标大区与本机连接一致时传 None，保留 SGP 失败后的本机 LCU 兜底能力。
+    let effective_platform = normalized_platform
+        .as_deref()
+        .filter(|value| Some(*value) != current_platform.as_deref());
     let match_count = match_count
         .unwrap_or(CURRENT_GAME_MIN_MATCH_COUNT)
         .clamp(CURRENT_GAME_MIN_MATCH_COUNT, CURRENT_GAME_MAX_MATCH_COUNT);
     let _detail_count = detail_count;
-    let matches = fetch_match_summaries_range(
+    let matches = fetch_matches_range_for_platform_with_tag(
         &client,
         &connection,
         &puuid,
         0,
         match_count.saturating_sub(1),
-        platform_id.as_deref(),
+        effective_platform,
+        Some(0),
+        queue_tag.as_deref(),
+        Some(force_refresh.unwrap_or(false)),
     )
     .await?;
     current_game_player_stats(&matches).ok_or_else(|| {
@@ -482,10 +498,16 @@ pub async fn get_current_game_player_summaries(
     players: Vec<PlayerSummaryRequest>,
     fast_match_count: Option<usize>,
     platform_id: Option<String>,
+    queue_tag: Option<String>,
 ) -> Result<Vec<PlayerSummaryResult>, BridgeError> {
     let connection = find_lcu_connection().ok_or(BridgeError::LeagueClientUnavailable)?;
     let client = lcu_client()?;
-    let platform_id = platform_id.map(|value| normalize_supported_platform_id(&value)).transpose()?;
+    let normalized_platform = platform_id
+        .map(|value| normalize_supported_platform_id(&value))
+        .transpose()?;
+    let current_platform = current_connection_platform(&connection);
+    let effective_platform = normalized_platform
+        .filter(|value| Some(value.as_str()) != current_platform.as_deref());
     let match_count = fast_match_count
         .unwrap_or(CURRENT_GAME_MIN_MATCH_COUNT)
         .clamp(
@@ -496,7 +518,8 @@ pub async fn get_current_game_player_summaries(
     let results = stream::iter(players.into_iter().map(|request| {
         let client = client.clone();
         let connection = connection.clone();
-        let platform_id = platform_id.clone();
+        let effective_platform = effective_platform.clone();
+        let queue_tag = queue_tag.clone();
         async move {
             let puuid = request.puuid;
             if !is_resolved_public_puuid(&puuid) {
@@ -507,29 +530,35 @@ pub async fn get_current_game_player_summaries(
                     error: Some("invalid current game player identifier".to_owned()),
                 };
             }
-            match fetch_match_summaries_range(
+            match fetch_matches_range_for_platform_with_tag(
                 &client,
                 &connection,
                 &puuid,
                 0,
                 match_count.saturating_sub(1),
-                platform_id.as_deref(),
+                effective_platform.as_deref(),
+                Some(0),
+                queue_tag.as_deref(),
+                Some(false),
             )
             .await
-            .ok()
-            .and_then(|matches| current_game_player_stats(&matches))
+            .map(|matches| current_game_player_stats(&matches))
             {
-                Some(summary) => PlayerSummaryResult {
+                Ok(Some(summary)) => PlayerSummaryResult {
                     puuid,
                     success: true,
                     summary: Some(summary),
                     error: None,
                 },
-                None => PlayerSummaryResult {
+                result => PlayerSummaryResult {
                     puuid,
                     success: false,
                     summary: None,
-                    error: Some("current game player summary is empty or unavailable".to_owned()),
+                    error: Some(if result.is_err() {
+                        "current game player summary is unavailable".to_owned()
+                    } else {
+                        "current game player summary is empty".to_owned()
+                    }),
                 },
             }
         }
@@ -775,7 +804,6 @@ pub async fn get_friend_rankings() -> Result<FriendRankings, BridgeError> {
     profiles.retain(|profile| profile.id != summoner.puuid);
     profiles.push(FriendProfile {
         id: summoner.puuid,
-        summoner_id: summoner.summoner_id,
         game_name: current_name,
         tag_line: summoner.tag_line,
         profile_icon_id: summoner.profile_icon_id.map(i64::from),

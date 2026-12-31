@@ -112,6 +112,10 @@ async fn run_lcu_event_session(
             continue;
         };
         let data = event.get("data").cloned().unwrap_or(Value::Null);
+        if uri == "/lol-chat/v1/friends" || uri.starts_with("/lol-chat/v1/friends/") {
+            let _ = app.emit("lcu://friends-changed", ());
+            continue;
+        }
         if matches!(
             uri,
             "/lol-gameflow/v1/gameflow-phase"

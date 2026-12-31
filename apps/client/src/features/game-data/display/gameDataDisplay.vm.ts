@@ -69,7 +69,7 @@ export function perkDetailVM(id: number, supplied?: GameDataMetadata, snapshot =
     const entry = slot as { perks?: unknown };
     return Array.isArray(entry?.perks) && entry.perks.includes(id);
   }));
-  return { ...base(id, perk, collection, `${isStyle ? "符文系" : "符文"} ${id}`, getPerkIconCandidates(id), snapshot), styleName: style ? localizedGameDataValue(style, snapshot.entryMetadata?.perkStyles?.[style.id]?.locale ?? snapshot.collectionLocales?.perkStyles ?? snapshot.locale).name : undefined };
+  return { ...base(id, perk, collection, `${isStyle ? "符文系" : "符文"} ${id}`, getPerkIconCandidates(id), snapshot), isStyle, styleName: style ? localizedGameDataValue(style, snapshot.entryMetadata?.perkStyles?.[style.id]?.locale ?? snapshot.collectionLocales?.perkStyles ?? snapshot.locale).name : undefined };
 }
 export function augmentDetailVM(id: number, supplied?: GameDataMetadata, snapshot = getGameDataSnapshot()): AugmentDetailVM {
   const augment = resolveEntry("augments", id, supplied, snapshot);

@@ -265,17 +265,6 @@ fn player_challenges_from_payload(payload: &Value) -> Option<&[Value]> {
         .find_map(player_challenges_from_payload)
 }
 
-fn decode_sgp_json_payload_owned(payload: Value) -> Value {
-    let Some(json) = payload.get("json").cloned() else {
-        return payload;
-    };
-    match json {
-        Value::String(raw) => serde_json::from_str(&raw).unwrap_or(payload),
-        Value::Object(_) | Value::Array(_) => json,
-        _ => payload,
-    }
-}
-
 fn sgp_player_asset_url(base_url: &str, puuid: &str) -> String {
     format!(
         "{base_url}/challenges-client/v2/all-player-data/?puuid={}",

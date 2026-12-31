@@ -7,6 +7,7 @@ import type { JunglePathingProfile } from "./jungleAnalysisService";
 
 export type JungleRequest = { puuid?: string; championId?: number; platformId?: string; region?: string; scope?: JungleAnalysisScope; retry?: boolean };
 export interface JungleAnalysisDiagnostics {
+  detailLimit?: number;
   summariesLoaded: number;
   jungleSummaryCount: number;
   detailsRequested: number;
@@ -142,6 +143,6 @@ export function latestJungleSummaries(matches: RecentMatch[], limit = JUNGLE_HIS
 }
 
 export function isJungleSummary(match: RecentMatch): boolean {
-  return Number(match.mapId) === 11 && !isExcludedJungleMode(match.gameMode, match.gameType)
+  return !match.winResult && Number(match.mapId) === 11 && !isExcludedJungleMode(match.gameMode, match.gameType)
     && ((match.teamPosition ?? "").toUpperCase() === "JUNGLE" || (match.spellIds ?? []).includes(11));
 }

@@ -31,5 +31,6 @@ export function useOngoingAnalysisDraft(live: CurrentGameSnapshot | undefined, p
   }, [draft?.createdAt, settings, blocked]);
   useEffect(() => () => service.current.reset(), []);
   const activeDraft = blocked ? undefined : draft;
-  return { draft: activeDraft, snapshot: effectiveOngoingSnapshot(live, activeDraft), start, exit };
+  const reloadPlayer = useCallback((puuid: string) => service.current.reloadPlayer(puuid), []);
+  return { canStart: !blocked, reloadPlayer, draft: activeDraft, snapshot: effectiveOngoingSnapshot(live, activeDraft), start, exit };
 }

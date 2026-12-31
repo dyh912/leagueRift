@@ -1,6 +1,8 @@
-import { ChampionAssetImage } from "../game-data/LolAssetImage";
+import { ChampionAssetImage, ProfileAssetImage } from "../game-data/LolAssetImage";
 import { useEffect, useState } from "react";
-import { positionIcon, profileIcon, positionName } from "../../game-data";
+import { formatKingRankCode, type AchievementTierId } from "@leaguerift/domain/achievements";
+import { positionIcon, positionName } from "../../game-data";
+import { RiftFoilGem } from "../achievements/components/RiftFoilGem";
 import { RiotIdCopyIcon } from "../shared/RiotIdCopyIcon";
 import type {
   ChampionUsageSummary,
@@ -8,6 +10,16 @@ import type {
   SummonerIdentityCardViewModel,
 } from "./summonerIdentity.types";
 import "./SummonerIdentityCard.css";
+
+/** 挂载在召唤师头像正下方的无边框铝箔成就宝石信息 */
+export interface SummonerAchievementGemProps {
+  tier: AchievementTierId;
+  tierName: string;
+  totalPoints: number;
+  kingRank?: number | null;
+  visible: boolean;
+  onOpenAchievements?: () => void;
+}
 
 function SummonerCopyButton({ riotId }: { riotId: string }) {
   const [copied, setCopied] = useState(false);
@@ -65,8 +77,10 @@ function IdentitySkeleton({ className = "" }: { className?: string }) {
 
 export function SummonerIdentityCard({
   viewModel,
+  achievementGem,
 }: {
   viewModel: SummonerIdentityCardViewModel | null;
+  achievementGem?: SummonerAchievementGemProps;
 }) {
   if (!viewModel) {
     return <article className="rift-profile-card summoner-identity-card">
@@ -83,9 +97,26 @@ export function SummonerIdentityCard({
   const formLabel = form ? `${form.icon} ${form.label}` : loading ? "" : "近期样本不足";
 
   return <article className="rift-profile-card summoner-identity-card">
-    <div className="rift-profile-avatar">
-      <img src={profileIcon(identity.profileIconId)} alt="英雄联盟头像"/>
-      {identity.summonerLevel > 0 && <i>{identity.summonerLevel}</i>}
+    <div className={`rift-profile-avatar${achievementGem?.visible ? " has-achievement-gem" : ""}`}>
+      <div className="lr-summoner-avatar-ring">
+        <ProfileAssetImage id={identity.profileIconId} alt="英雄联盟头像" loading="eager"/>
+        {identity.summonerLevel > 0 && <i>{identity.summonerLevel}</i>}
+      </div>
+      {achievementGem?.visible && (() => {
+        const kingCode = formatKingRankCode(achievementGem.kingRank);
+        const label = `${achievementGem.tierName}${kingCode ? ` ${kingCode}` : ""}`;
+        return (
+          <button
+            type="button"
+            className="lr-summoner-gem-ornament"
+            onClick={achievementGem.onOpenAchievements}
+            title={`${label} · ${achievementGem.totalPoints.toLocaleString()} 成就点数 · 点击进入成就系统`}
+            aria-label={`当前成就阶位${label}，点击进入成就系统`}
+          >
+            <RiftFoilGem tier={achievementGem.tier} size={34} interactive />
+          </button>
+        );
+      })()}
     </div>
     <div className="rift-profile-copy summoner-identity-copy">
       <h2>

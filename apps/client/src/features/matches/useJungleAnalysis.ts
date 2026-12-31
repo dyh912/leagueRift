@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { CurrentGameSnapshot, FriendRankingEntry, LeagueSnapshot, MatchDetail, RecentMatch } from "@leaguerift/game-bridge";
 import { getFriendMatchHistory } from "../../bridge";
 import { ongoingRecentMatchesForPuuid } from "../../app/appRuntime";
+import { clampOngoingDetailCount } from "../ongoing/ongoingSettings";
 import { loadJungleAnalysis } from "./loadJungleAnalysis";
 import { analyzeJunglePathingProfile } from "./jungleAnalysisService";
 import { jungleStateTtl } from "./jungleAnalysisRuntime";
@@ -65,7 +66,7 @@ export function useJungleAnalysis(options: Options) {
       ?? (friend ? ctx.selectedFriend?.platformId ?? ctx.selectedFriend?.region : undefined)
       ?? ctx.league?.account.sgpServerId;
     const preferences = getAppSettings();
-    const detailLimit = scope === "live" ? Math.min(preferences.ongoing.detailCount, JUNGLE_MAX_DETAIL_COUNT) : JUNGLE_MAX_DETAIL_COUNT;
+    const detailLimit = scope === "live" ? clampOngoingDetailCount(preferences.ongoing.detailCount) : JUNGLE_MAX_DETAIL_COUNT;
     const cacheKey = jungleAnalysisCacheKey(key, platformId) + (detailLimit < JUNGLE_MAX_DETAIL_COUNT ? ":limit=" + detailLimit : "");
     const sourceMatches = latestJungleSummaries(own ? ctx.history : friend ? ctx.friendMatches : ongoingRecentMatchesForPuuid(ctx.ongoingSnapshot, key),
       scope === "live" ? JUNGLE_LIVE_MAX_SUMMARY_SCAN : JUNGLE_PROFILE_MAX_SUMMARY_SCAN);
@@ -105,7 +106,7 @@ export function useJungleAnalysis(options: Options) {
     const startedAt = performance.now();
     const isCurrent = () => mounted.current && context.current.enabled && jungleAnalysisRequestIds.current.get(key) === requestId
       && (scope !== "live" || currentLiveContext() === liveContext);
-    let state: JungleAnalysisState = { matches: sourceMatches, details: [], loading: true, loaded: false, status: "loading", diagnostics: { ...emptyJungleDiagnostics(), summariesLoaded: sourceMatches.length, jungleSummaryCount: sourceMatches.filter(isJungleSummary).length }, analysisKey: cacheKey, scope, liveContext };
+    let state: JungleAnalysisState = { matches: sourceMatches, details: [], loading: true, loaded: false, status: "loading", diagnostics: { ...emptyJungleDiagnostics(), detailLimit, summariesLoaded: sourceMatches.length, jungleSummaryCount: sourceMatches.filter(isJungleSummary).length }, analysisKey: cacheKey, scope, liveContext };
     publish(state);
     const finish = (next: JungleAnalysisState) => {
       if (active.current.get(workKey) === requestId) active.current.delete(workKey);

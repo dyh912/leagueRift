@@ -14,6 +14,7 @@ import {
   type CoachProviderPreset,
 } from "./aiCoachApi";
 import { isSpeechSynthesisAvailable, speakCoachText, stopCoachSpeech } from "./aiCoachVoice";
+import { UiSelect } from "../../ui/UiSelect";
 import "./AiCoachToolPanel.css";
 
 export function AiCoachToolPanel({ onNotice }: { onNotice?: (message: string) => void }) {
@@ -173,33 +174,23 @@ export function AiCoachToolPanel({ onNotice }: { onNotice?: (message: string) =>
         <div className="ai-coach-grid-2">
           <label className="ai-coach-field">
             模型服务预设
-            <select
-              aria-label="模型服务预设"
+            <UiSelect
+              ariaLabel="模型服务预设"
               className="ai-coach-select"
               value={providerPreset}
-              onChange={(event) => handlePresetChange(event.target.value as CoachProviderPreset)}
-            >
-              {PROVIDER_PRESETS.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.label}
-                </option>
-              ))}
-            </select>
+              options={PROVIDER_PRESETS.map((item) => ({ value: item.id, label: item.label }))}
+              onChange={(value) => handlePresetChange(value as CoachProviderPreset)}
+            />
           </label>
           <label className="ai-coach-field">
             教练风格
-            <select
-              aria-label="教练风格"
+            <UiSelect
+              ariaLabel="教练风格"
               className="ai-coach-select"
               value={persona}
-              onChange={(event) => setPersona(event.target.value as CoachPersona)}
-            >
-              {COACH_PERSONAS.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.label}（{item.desc}）
-                </option>
-              ))}
-            </select>
+              options={COACH_PERSONAS.map((item) => ({ value: item.id, label: `${item.label}（${item.desc}）` }))}
+              onChange={(value) => setPersona(value as CoachPersona)}
+            />
           </label>
         </div>
 

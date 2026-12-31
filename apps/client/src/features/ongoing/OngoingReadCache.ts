@@ -12,6 +12,16 @@ export class OngoingReadCache<T> {
     this.pending.clear();
   }
 
+  remember(key: string, value: T, ttlMs: number): void {
+    this.save(key, { value, expiresAt: Date.now() + ttlMs });
+  }
+
+  private save(key: string, entry: { value: T; expiresAt: number } | { error: unknown; expiresAt: number }): void {
+    this.entries.delete(key);
+    this.entries.set(key, entry);
+    while (this.entries.size > this.capacity) this.entries.delete(this.entries.keys().next().value!);
+  }
+
   read(key: string, ttlMs: number, load: () => Promise<T>): Promise<T> {
     const cached = this.entries.get(key);
     if (cached && cached.expiresAt > Date.now()) {
@@ -23,9 +33,7 @@ export class OngoingReadCache<T> {
     const generation = this.generation;
     const save = (entry: { value: T; expiresAt: number } | { error: unknown; expiresAt: number }) => {
       if (generation !== this.generation) return;
-      this.entries.delete(key);
-      this.entries.set(key, entry);
-      while (this.entries.size > this.capacity) this.entries.delete(this.entries.keys().next().value!);
+      this.save(key, entry);
     };
     const request = Promise.resolve().then(() => {
       if (generation !== this.generation) throw new DOMException("Read scope was reset", "AbortError");

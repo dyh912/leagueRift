@@ -1,0 +1,12 @@
+{
+  "result": {
+    "error_code": 0
+  },
+  "players": [
+    {
+      "openid": "synthetic-fixture-id",
+      "area": 1,
+      "icon_id": 1
+    }
+  ]
+}

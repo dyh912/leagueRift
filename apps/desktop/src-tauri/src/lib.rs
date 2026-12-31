@@ -24,7 +24,7 @@ use bridge::{
     get_encountered_player, get_friend_match_history, get_friend_rankings,
     get_game_data_registry, get_hero_ranking, get_hero_ranking_diagnostics, get_league_snapshot,
     get_match_core_detail, get_match_detail, get_match_history_page, get_match_timeline,
-    get_opgg_champion_assistant, get_opgg_metadata, get_player_asset_summary,
+    get_opgg_champion_assistant, get_opgg_metadata, get_opgg_rankings, get_player_asset_summary,
     get_player_champion_mastery, get_player_profile, get_player_ranked,
     get_player_summoner_identity, get_queue_metadata, get_rank_history_snapshot,
     get_remote_live_game, get_request_diagnostics, get_wegame_session_status,
@@ -43,7 +43,6 @@ use window_controls::{handle_window_event, initialize, respond_close_request, se
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let app = tauri::Builder::default()
-        .plugin(tauri_plugin_updater::Builder::new().build())
         .register_asynchronous_uri_scheme_protocol("leaguerift", |_context, request, responder| {
             let path = request
                 .uri()
@@ -71,6 +70,7 @@ pub fn run() {
             let mcp_boot_enabled = mcp_state.snapshot().config.enabled;
             app.manage(mcp_state);
             app.manage(bridge::WeGameSessionState::start());
+            app.manage(bridge::player_search::PlayerSearchState::default());
             initialize(app)?;
             if mcp_boot_enabled {
                 let boot_handle = app.handle().clone();
@@ -138,8 +138,13 @@ pub fn run() {
             get_player_asset_summary,
             get_player_champion_mastery,
             search_player_profile,
+            bridge::player_search::search_player_profiles,
+            bridge::player_search::cancel_player_search,
+            bridge::player_search::friends::get_player_search_friends,
+            bridge::player_search::friends::launch_search_friend_spectate,
             get_opgg_champion_assistant,
             get_opgg_metadata,
+            get_opgg_rankings,
             apply_opgg_item_set,
             apply_opgg_runes,
             apply_opgg_summoner_spells,

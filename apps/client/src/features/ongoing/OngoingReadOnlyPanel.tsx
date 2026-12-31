@@ -6,6 +6,7 @@ import { useOngoingJunglePrefetch } from "./useOngoingJunglePrefetch";
 import "./OngoingPlayerCardLayout.css";
 import { memo, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { CurrentGameSnapshot, MatchRosterPlayer } from "@leaguerift/game-bridge";
+import { isJungleSummary } from "../matches/jungleAnalysisRuntime";
 import { JunglePathingTrigger } from "../matches/JunglePathingCard";
 import { PlayerCardTagsArea } from "./PlayerCardTagsArea";
 import { PlayerChampionUsageRow } from "./PlayerChampionUsageRow";
@@ -81,6 +82,7 @@ function useElementInlineSize<TElement extends HTMLElement>() {
 const CurrentPlayerColumn = memo(function CurrentPlayerColumn({
   player,
   selected,
+  championNames,
   jungleContext,
   jungleAnalysisByPuuid,
   onRequestJungleAnalysis,
@@ -88,12 +90,14 @@ const CurrentPlayerColumn = memo(function CurrentPlayerColumn({
   onSelectPlayer,
   onOpenPlayer,
   onOpenMatch,
+  onReloadPlayer,
   onOpenEncounterMatch,
   savedRecord,
   onEditTag,
 }: {
   player: CurrentGamePlayerCardVM;
   selected: boolean;
+  championNames?: ReadonlyMap<number, string>;
   jungleContext: string;
   jungleAnalysisByPuuid?: JungleAnalysisByPuuid;
   onRequestJungleAnalysis?: (request?: string | import("../matches/jungleAnalysisRuntime").JungleRequest) => void;
@@ -101,12 +105,14 @@ const CurrentPlayerColumn = memo(function CurrentPlayerColumn({
   onSelectPlayer: (puuid: string) => void;
   onOpenPlayer: PlayerHistoryOpener;
   onOpenMatch: (gameId: string, item: OngoingMatchHistoryItemVM, jungle?: OngoingMatchSummaryJungleContext, player?: MatchRosterPlayer) => void;
+  onReloadPlayer?: (puuid: string) => void;
   onOpenEncounterMatch?: (gameId: string) => void;
   savedRecord?: SavedPlayerRecord;
   onEditTag?: (player: CurrentGamePlayerCardVM, existing?: SavedPlayerRecord) => void;
 }) {
   const advanced = useAdvancedPlayerTags(player, displaySettings.playerCardTags, displaySettings.showTags);
-  useOngoingJunglePrefetch(player, jungleContext, onRequestJungleAnalysis);
+  const jungleDisplay = displaySettings.jungleDisplay ?? "junglers";
+  useOngoingJunglePrefetch(player, jungleContext, jungleDisplay === "none" ? undefined : onRequestJungleAnalysis);
   const playerInfo: MatchRosterPlayer = { puuid: player.puuid, platformId: player.platformId, region: player.region, gameName: player.gameName, tagLine: player.tagLine, profileIconId: player.profileIconId, championId: player.championId };
   const positionContext = normalizePlayerHistoryOpenContext({ position: player.position });
   const jungleState: JungleAnalysisState | undefined = jungleAnalysisByPuuid?.[normalizePuuidKey(player.puuid)];
@@ -114,15 +120,18 @@ const CurrentPlayerColumn = memo(function CurrentPlayerColumn({
     if (jungleState?.matches.length) return jungleState.matches;
     return player.jungleSourceMatches;
   }, [jungleState?.matches, player.jungleSourceMatches]);
-  const junglePreference = player.isJungle
+  const hasJungleHistory = jungleDisplay === "all" && player.jungleSourceMatches.some(isJungleSummary);
+  const showJunglePreference = jungleDisplay !== "none" && (player.isJungle || hasJungleHistory);
+  const junglePreference = showJunglePreference
     ? <JunglePathingTrigger championTabsMode="current" contextKey={`game:${jungleContext}:${normalizePuuidKey(player.puuid)}`}
       matches={playerJungleMatches}
       details={jungleState?.details}
       puuid={player.puuid}
       championId={player.championId}
+      championNames={championNames}
       playerName={player.displayName}
       teamId={player.teamId}
-      loading={jungleState?.loading ?? Boolean(onRequestJungleAnalysis)}
+      loading={jungleState?.loading ?? (player.isJungle && Boolean(onRequestJungleAnalysis))}
       error={jungleState?.error}
       loaded={jungleState?.loaded}
       diagnostics={jungleState?.diagnostics}
@@ -134,7 +143,7 @@ const CurrentPlayerColumn = memo(function CurrentPlayerColumn({
       onRetry={() => onRequestJungleAnalysis?.({ puuid: player.puuid, championId: player.championId, platformId: player.platformId, scope: "live", retry: true })}
     />
     : undefined;
-  const summaryJungle = player.isJungle
+  const summaryJungle = showJunglePreference
     ? {
       matches: playerJungleMatches,
       details: jungleState?.details ?? [],
@@ -193,7 +202,7 @@ const CurrentPlayerColumn = memo(function CurrentPlayerColumn({
       tags={mergedTags}
       fullRow={junglePreference}
       fullRowFirst={Boolean(junglePreference)}
-      maxVisible={3}
+      maxVisible={8}
       onOpenMatch={onOpenEncounterMatch}
     />
 
@@ -202,6 +211,7 @@ const CurrentPlayerColumn = memo(function CurrentPlayerColumn({
     <PlayerMatchHistoryList
       matchHistory={player.matchHistory}
       onPreview={(item) => onOpenMatch(item.gameId, item, summaryJungle, playerInfo)}
+      onReload={onReloadPlayer && (() => onReloadPlayer(player.puuid))}
     />
 
   </article>;
@@ -210,6 +220,7 @@ const CurrentPlayerColumn = memo(function CurrentPlayerColumn({
 function CurrentTeamSection({
   team,
   selectedPuuid,
+  championNames,
   jungleContext,
   jungleAnalysisByPuuid,
   onRequestJungleAnalysis,
@@ -217,12 +228,14 @@ function CurrentTeamSection({
   onSelectPlayer,
   onOpenPlayer,
   onOpenMatch,
+  onReloadPlayer,
   onOpenEncounterMatch,
   savedPlayersByPuuid,
   onEditTag,
 }: {
   team: CurrentGameTeamVM;
   selectedPuuid: string;
+  championNames?: ReadonlyMap<number, string>;
   jungleContext: string;
   jungleAnalysisByPuuid?: JungleAnalysisByPuuid;
   onRequestJungleAnalysis?: (request?: string | import("../matches/jungleAnalysisRuntime").JungleRequest) => void;
@@ -230,6 +243,7 @@ function CurrentTeamSection({
   onSelectPlayer: (puuid: string) => void;
   onOpenPlayer: PlayerHistoryOpener;
   onOpenMatch: (gameId: string, item: OngoingMatchHistoryItemVM, jungle?: OngoingMatchSummaryJungleContext, player?: MatchRosterPlayer) => void;
+  onReloadPlayer?: (puuid: string) => void;
   onOpenEncounterMatch?: (gameId: string) => void;
   savedPlayersByPuuid: Record<string, SavedPlayerRecord>;
   onEditTag?: (player: CurrentGamePlayerCardVM, existing?: SavedPlayerRecord) => void;
@@ -252,7 +266,7 @@ function CurrentTeamSection({
         {team.summary.premadeLabels.length > 0 && <>
           <span className="current-team-separator"/>
           <span className="current-team-premades">
-            {team.summary.premadeLabels.map((label) => <span key={label}>{label}</span>)}
+            {team.summary.premadeLabels.map((label, index) => <span key={`${label}-${index}`}>{label}</span>)}
           </span>
         </>}
       </div>
@@ -261,6 +275,7 @@ function CurrentTeamSection({
       {team.players.map((player) => <CurrentPlayerColumn
         player={player}
         selected={selectedPuuid === player.puuid}
+        championNames={championNames}
         jungleContext={jungleContext}
         jungleAnalysisByPuuid={jungleAnalysisByPuuid}
         onRequestJungleAnalysis={onRequestJungleAnalysis}
@@ -268,6 +283,7 @@ function CurrentTeamSection({
         onSelectPlayer={onSelectPlayer}
         onOpenPlayer={onOpenPlayer}
         onOpenMatch={onOpenMatch}
+        onReloadPlayer={onReloadPlayer}
         onOpenEncounterMatch={onOpenEncounterMatch}
         savedRecord={savedPlayersByPuuid[player.puuid]}
         onEditTag={onEditTag}
@@ -290,6 +306,7 @@ export function OngoingReadOnlyPanel({
   onSelectPlayer,
   onOpenPlayer,
   onOpenMatch,
+  onReloadPlayer,
   onOpenEncounterMatch,
 }: {
   snapshot?: CurrentGameSnapshot;
@@ -304,6 +321,7 @@ export function OngoingReadOnlyPanel({
   onSelectPlayer: (puuid: string) => void;
   onOpenPlayer: PlayerHistoryOpener;
   onOpenMatch: (gameId: string, item: OngoingMatchHistoryItemVM, jungle?: OngoingMatchSummaryJungleContext, player?: MatchRosterPlayer) => void;
+  onReloadPlayer?: (puuid: string) => void;
   onOpenEncounterMatch?: (gameId: string) => void;
 }) {
   const playerCardBuildCache = useRef<PlayerCardBuildCache>(new Map());
@@ -317,8 +335,6 @@ export function OngoingReadOnlyPanel({
       const sourceTeam = snapshot.teams.find((team) => team.id === teamId);
       if (!sourceTeam) return undefined;
       const teamPlayers = selectCurrentGameTeamPlayers(normalizedStore, teamId);
-      const teamDamageTotal = teamPlayers.reduce((sum, player) => sum + (player.stats?.averageDamage ?? 0), 0);
-      const teamGoldTotal = teamPlayers.reduce((sum, player) => sum + (player.stats?.averageGold ?? 0), 0);
       const players = teamPlayers.map((player, playerIndex) => buildCurrentGamePlayerCardVM({
         cache: playerCardBuildCache.current,
         player,
@@ -330,10 +346,7 @@ export function OngoingReadOnlyPanel({
         playerCardTagSettings: displaySettings.playerCardTags,
         championUsageMode: displaySettings.showChampionPool ? displaySettings.championUsageMode : "none",
         showMatchHistoryItemBorder: displaySettings.showMatchHistoryItemBorder,
-        matchHistoryVisibleCount: 50,
         matchHistoryLoading: loading,
-        teamDamageTotal,
-        teamGoldTotal,
       }));
       return buildCurrentGameTeamVM({
         team: { ...sourceTeam, players: teamPlayers },
@@ -341,9 +354,10 @@ export function OngoingReadOnlyPanel({
         snapshot,
         players,
         orderBy,
+        showSpecialTags: displaySettings.showTags && displaySettings.playerCardTags.showWinRateTeamTag,
       });
     }).filter((team): team is CurrentGameTeamVM => Boolean(team));
-  }, [normalizedStore, snapshot, championNames, orderBy, displaySettings.playerCardTags, displaySettings.showChampionPool, displaySettings.championUsageMode, displaySettings.showMatchHistoryItemBorder, loading]);
+  }, [normalizedStore, snapshot, championNames, orderBy, displaySettings.playerCardTags, displaySettings.showTags, displaySettings.showChampionPool, displaySettings.championUsageMode, displaySettings.showMatchHistoryItemBorder, loading]);
   const playersCount = teams.reduce((count, team) => count + team.players.length, 0);
   const maxPlayersPerTeam = teams.reduce((count, team) => Math.max(count, team.players.length), 0);
   const [matchLayoutRef, matchLayoutWidth] = useElementInlineSize<HTMLDivElement>();
@@ -390,6 +404,7 @@ export function OngoingReadOnlyPanel({
             {teams.map((team) => <CurrentTeamSection
               team={team}
               selectedPuuid={selectedPuuid}
+              championNames={championNames}
               jungleContext={snapshot?.gameId ?? `draft:${snapshot?.phase ?? "unknown"}`}
               jungleAnalysisByPuuid={jungleAnalysisByPuuid}
               onRequestJungleAnalysis={onRequestJungleAnalysis}
@@ -397,6 +412,7 @@ export function OngoingReadOnlyPanel({
               onSelectPlayer={onSelectPlayer}
               onOpenPlayer={onOpenPlayer}
               onOpenMatch={onOpenMatch}
+              onReloadPlayer={onReloadPlayer}
               onOpenEncounterMatch={onOpenEncounterMatch}
               savedPlayersByPuuid={savedPlayersByPuuid}
               onEditTag={handleEditTag}

@@ -12,6 +12,8 @@ function renderNode(node: RichDescriptionNode, key: number): ReactNode {
     case "listItem": return <div className="gd-rich-list-item" key={key}>{children}</div>;
     case "stats": return <div className="gd-rich-stats" key={key}><strong>基础属性</strong><br/>{children}</div>;
     case "strong": return <strong key={key}>{children}</strong>;
+    case "italic": return <em className="gd-rich-italic" key={key}>{children}</em>;
+    case "font-color": return <span className="gd-rich-font-color" style={node.color ? { color: node.color } : undefined} key={key}>{children}</span>;
     default: return <span className={`gd-rich-${node.semantic}`} key={key}>{children}</span>;
   }
 }

@@ -50,7 +50,7 @@ export async function prefetchPlayerProfiles(
 ): Promise<void> {
   const players = snapshotPlayers(ctx.getSnapshot()).filter((player) => isResolvedPuuid(player.puuid));
   const unique = [...new Map(players.map((player) => [player.puuid, player])).values()];
-  await runPool(unique, 2, async (player) => {
+  await runPool(unique, 5, async (player) => {
     const key = `${player.platformId ?? ctx.getSnapshot()?.platformId ?? "local"}:${player.puuid}`;
     const cached = ctx.profileCache.get(key);
     if (cached && cached.expiresAt > Date.now()) return;
@@ -81,7 +81,7 @@ export async function prefetchPlayerProfiles(
       ctx.profileRetryAfter.set(key, Date.now() + 30_000);
       publishProfilePatch({ ranked: [], profileStatus: "error" });
     });
-    if (mode === "live" && !ctx.masteryInFlight.has(key)) {
+    if (!ctx.masteryInFlight.has(key)) {
       const masteryRequest = getPlayerChampionMastery(player.puuid).then((entries) => {
         if (!active()) return;
         const championMastery = entries;
@@ -111,7 +111,7 @@ export async function prefetchPlayerIdentities(
   const players = [...new Map(snapshotPlayers(ctx.getSnapshot())
     .filter((player) => isResolvedPuuid(player.puuid))
     .map((player) => [player.puuid, player])).values()];
-  await runPool(players, 2, async (player) => {
+  await runPool(players, 5, async (player) => {
     if (refreshId !== ctx.getRefreshId() || snapshotKey !== ctx.getSnapshotKey()) return;
     const platformId = player.platformId ?? ctx.getSnapshot()?.platformId;
     const key = `${platformId ?? "local"}:${player.puuid}`;

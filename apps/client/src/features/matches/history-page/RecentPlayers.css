@@ -1,0 +1,28 @@
+.history-recent-players {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--theme-panel-border, rgba(145,172,220,.14));
+  border-radius: 10px;
+  background: rgba(255,255,255,.045);
+}
+.history-recent-players h3 { margin: 0 3px 9px; font-size: 16px; color: #f4f7fb; }
+.history-recent-players button {
+  display: grid;
+  grid-template-columns: 18px minmax(0,1fr) auto;
+  align-items: center;
+  width: 100%;
+  gap: 6px;
+  padding: 3px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #eef4ff;
+  text-align: left;
+  font-size: 12px;
+  cursor: pointer;
+}
+.history-recent-players button:is(:hover,:focus-visible) { background: rgb(var(--theme-accent-rgb, 97 232 255) / .1); }
+.history-recent-players img { width: 18px; height: 18px; border-radius: 4px; }
+.history-recent-players span { display: flex; align-items: baseline; gap: 3px; white-space: nowrap; }
+.history-recent-players strong { overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+.history-recent-players small, .history-recent-players em { color: #a9b6ca; font-size: 11px; font-style: normal; font-variant-numeric: tabular-nums; }

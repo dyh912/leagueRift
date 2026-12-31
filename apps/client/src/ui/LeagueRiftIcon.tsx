@@ -5,6 +5,7 @@ export type LeagueRiftIconName =
   | "tournaments"
   | "voice"
   | "tools"
+  | "shop"
   | "settings"
   | "basic"
   | "feature-center"
@@ -79,6 +80,11 @@ function iconPaths(name: LeagueRiftIconName) {
     case "tools":
       return <>
         <path d="M14.7 5.2a4.4 4.4 0 0 0-5.6 5.6l-4.2 4.2a2 2 0 1 0 2.8 2.8l4.2-4.2a4.4 4.4 0 0 0 5.6-5.6l-2.6 2.6-2.8-.7-.7-2.8z" />
+      </>;
+    case "shop":
+      return <>
+        <path d="M5.5 9.25h13l-1.1 9.5a1.5 1.5 0 0 1-1.5 1.25H8.1a1.5 1.5 0 0 1-1.5-1.25z" />
+        <path d="M9 9.25V7.5a3 3 0 0 1 6 0v1.75" />
       </>;
     case "settings":
       return <>

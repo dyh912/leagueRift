@@ -1,4 +1,4 @@
-import type { SyntheticEvent } from "react";
+import { useEffect, useRef, useState, type SyntheticEvent } from "react";
 import type { PlayerHeaderCompactVM, RankDisplayVM } from "./playerHeaderCompactVm";
 import { ChampionAssetImage } from "../game-data/LolAssetImage";
 import "./PlayerHistoryActions.css";
@@ -70,12 +70,31 @@ export function PlayerHeaderCompact({
   hasSavedTag?: boolean;
   onEditTag?: () => void;
 }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLSpanElement>(null);
   const winRateText = vm.currentQueueStats?.winRateText ?? "-";
   const sampleText = vm.currentQueueStats?.total ? `(${vm.currentQueueStats.total})` : "";
   const kdaText = vm.kda?.text ?? "-";
   const showRiotName = hasDisplayableRiotName(vm);
   const headerName = showRiotName ? vm.gameName : vm.championName;
   const title = showRiotName ? `${vm.displayName} · ${vm.championName}` : `${vm.championName} · 当前对局玩家`;
+  const hasMenuActions = Boolean(onOpenPositionHistory || onEditTag || onOpenChampionHistory);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onPointerDown = (event: MouseEvent) => {
+      if (!menuRef.current?.contains(event.target as Node)) setMenuOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [menuOpen]);
 
   return <div
     className="player-header-compact akari-player-header"
@@ -115,8 +134,40 @@ export function PlayerHeaderCompact({
       <span className="player-header-name-row">
         <button type="button" className="player-header-name player-history-name-link" title={`查看 ${vm.displayName} 的完整战绩`} onClick={(event) => { event.stopPropagation(); onOpenProfile?.(); }}>{headerName}</button>
         {showRiotName && vm.tagLine && <span className="player-header-tag">#{vm.tagLine}</span>}
-        {onOpenPositionHistory && <button type="button" className="player-history-position-link" title={`查看${positionLabel ?? "该位置"}战绩`} aria-label={`查看${positionLabel ?? "该位置"}战绩`} onClick={(event) => { event.stopPropagation(); onOpenPositionHistory(); }}>位置</button>}
-        {onEditTag && <button type="button" className={`player-history-tag-link ${hasSavedTag ? "is-tagged" : ""}`} title={hasSavedTag ? "编辑已保存的玩家标记" : "标记该玩家"} aria-label={hasSavedTag ? "编辑已保存的玩家标记" : "标记该玩家"} onClick={(event) => { event.stopPropagation(); onEditTag(); }}>{hasSavedTag ? "已标" : "标"}</button>}
+        {hasMenuActions && <span className="player-history-menu-wrap" ref={menuRef} onClick={(event) => event.stopPropagation()}>
+          <button
+            type="button"
+            className={`player-history-menu-trigger ${hasSavedTag ? "has-saved-tag" : ""}`}
+            title="更多操作（分路战绩 / 玩家标记）"
+            aria-label="更多操作"
+            aria-haspopup="menu"
+            aria-expanded={menuOpen}
+            onClick={(event) => {
+              event.stopPropagation();
+              setMenuOpen((prev) => !prev);
+            }}
+          >⋮</button>
+          {menuOpen && <div className="player-history-menu-popover" role="menu">
+            {onOpenChampionHistory && <button
+              type="button"
+              role="menuitem"
+              className="player-history-menu-item"
+              onClick={() => { setMenuOpen(false); onOpenChampionHistory(); }}
+            >查看 {vm.championName} 战绩</button>}
+            {onOpenPositionHistory && <button
+              type="button"
+              role="menuitem"
+              className="player-history-menu-item player-history-position-link"
+              onClick={() => { setMenuOpen(false); onOpenPositionHistory(); }}
+            >查看{positionLabel ?? "该位置"}战绩</button>}
+            {onEditTag && <button
+              type="button"
+              role="menuitem"
+              className={`player-history-menu-item player-history-tag-link ${hasSavedTag ? "is-tagged" : ""}`}
+              onClick={() => { setMenuOpen(false); onEditTag(); }}
+            >{hasSavedTag ? "编辑玩家标记" : "标记该玩家"}</button>}
+          </div>}
+        </span>}
       </span>
 
       <span className="player-header-rank-row">

@@ -17,7 +17,8 @@ import {
   type SnapshotListener,
 } from "./snapshotHelpers";
 
-const SUMMARY_CONCURRENCY = 4;
+const SUMMARY_CONCURRENCY = 5;
+const DEEP_SUMMARY_CONCURRENCY = 4;
 
 /** 摘要预取器访问主服务状态与缓存的上下文契约 */
 export interface SummaryPrefetchContext {
@@ -26,11 +27,14 @@ export interface SummaryPrefetchContext {
   getSnapshotKey(): string;
   getSummaryPlatform(): string | undefined;
   getSummaryCachePlatform(): string | undefined;
+  getSummaryQueueTag(): string | undefined;
   getSummaryTtlMs(): number;
+  getVisibleMatchCount(puuid: string): number;
   getAbortSignal(): AbortSignal;
   summaryReads: OngoingReadCache<CurrentGamePlayerStats>;
   deepSummaryReads: OngoingReadCache<void>;
-  fastSummaryReads: OngoingReadCache<PlayerSummaryResult[]>;
+  fastSummaryReads: OngoingReadCache<PlayerSummaryResult>;
+  isRetrying(puuid: string): boolean;
   updatePlayerSummary(puuid: string, result: PlayerSummaryPatch, onSnapshot: SnapshotListener): void;
   logStage(snapshot: CurrentGameSnapshot, startedAt: number, stage: string): void;
 }
@@ -66,73 +70,47 @@ export async function prefetchSummaries(
     return;
   }
 
-  for (const puuid of puuids) ctx.updatePlayerSummary(puuid, { status: "loading" }, onSnapshot);
+  puuids = puuids.filter((puuid) => !ctx.isRetrying(puuid));
 
-  const batchStartedAt = performance.now();
   let firstSummaryLogged = false;
-  const publishResult = (puuid: string, result: PlayerSummaryResult | undefined) => {
-    if (signal.aborted || refreshId !== ctx.getRefreshId() || snapshotKey !== ctx.getSnapshotKey()) return;
-    if (result?.success && result.summary) {
+  const publishResult = (puuid: string, result: PlayerSummaryResult) => {
+    if (ctx.isRetrying(puuid) || signal.aborted || refreshId !== ctx.getRefreshId() || snapshotKey !== ctx.getSnapshotKey()) return;
+    if (result.success && result.summary) {
       const stats = result.summary;
-      ctx.updatePlayerSummary(puuid, { stats: filterStatsByQueue(stats, queueId, queueScope) }, onSnapshot);
-      saveSummaryCache(puuid, matchCount, stats, ctx.getSummaryCachePlatform());
+      ctx.updatePlayerSummary(puuid, { stats: filterStatsByQueue(stats, queueId, queueScope), requestedCount: matchCount }, onSnapshot);
+      saveSummaryCache(puuid, matchCount, stats, ctx.getSummaryCachePlatform(), ctx.getSummaryQueueTag());
       if (!firstSummaryLogged) {
         firstSummaryLogged = true;
         console.info("[perf][ongoing]", `ongoing.fast-summary.first.ms=${Math.round(performance.now() - startedAt)}`);
       }
     } else {
-      const message = result?.error ?? "Current-game summary is empty";
+      const message = result.error ?? "战绩读取失败";
       ctx.updatePlayerSummary(puuid, { error: message, empty: isEmptySummaryError(message) }, onSnapshot);
     }
   };
-  if (typeof getCurrentGamePlayerSummaries === "function") {
-    const batches = Array.from(
-      { length: Math.ceil(puuids.length / 3) },
-      (_, index) => puuids.slice(index * 3, index * 3 + 3),
-    );
-    await runPool(batches, 1, async (batch) => {
-      if (signal.aborted) return;
-      try {
-        const platform = ctx.getSummaryPlatform();
-        const key = `${snapshotKey}:${platform ?? "local"}:${batch.join(",")}:${matchCount}`;
-        const results = await ctx.fastSummaryReads.read(key, 30_000, () => {
-          if (signal.aborted) throw new DOMException("Stale game read", "AbortError");
-          return getCurrentGamePlayerSummaries(batch, matchCount, platform, signal);
-        });
-        const byPuuid = new Map(results.map((result) => [result.puuid, result]));
-        for (const puuid of batch) {
-          publishResult(puuid, byPuuid.get(puuid));
-          if (import.meta.env.DEV) {
-            console.info("[perf][ongoing]", `ongoing.player-summary.ms=${Math.round(performance.now() - batchStartedAt)} batch=3`);
-          }
+  // 桌面批量命令在整组完成后才返回。每个玩家独立占一个并发位，共享同一场的在途读取。
+  await runPool(puuids, SUMMARY_CONCURRENCY, async (puuid) => {
+    if (ctx.isRetrying(puuid) || signal.aborted || refreshId !== ctx.getRefreshId() || snapshotKey !== ctx.getSnapshotKey()) return;
+    try {
+      const platform = ctx.getSummaryPlatform();
+      const queueTag = ctx.getSummaryQueueTag();
+      const key = `${refreshId}:${snapshotKey}:${platform ?? "local"}:${queueTag ?? "all"}:${puuid}:${matchCount}`;
+      const result = await ctx.fastSummaryReads.read(key, 30_000, async () => {
+        if (ctx.isRetrying(puuid) || signal.aborted) throw new DOMException("Stale game read", "AbortError");
+        ctx.updatePlayerSummary(puuid, { status: "loading" }, onSnapshot);
+        if (typeof getCurrentGamePlayerSummaries !== "function") {
+          return { puuid, success: true, summary: await loadSummary(ctx, puuid, matchCount) };
         }
-      } catch (error) {
-        for (const puuid of batch) {
-          publishResult(puuid, {
-            puuid,
-            success: false,
-            error: error instanceof Error ? error.message : String(error),
-          });
-        }
-      }
-    });
-  } else {
-    // 在桌面桥接逐步切换批处理命令期间，保持浏览器与测试
-    // 桥接的兼容性。
-    await runPool(puuids, SUMMARY_CONCURRENCY, async (puuid) => {
-      if (signal.aborted || refreshId !== ctx.getRefreshId() || snapshotKey !== ctx.getSnapshotKey()) return;
-      try {
-        const stats = await loadSummary(ctx, puuid, matchCount);
-        publishResult(puuid, { puuid, success: true, summary: stats });
-      } catch (error) {
-        publishResult(puuid, {
-          puuid,
-          success: false,
-          error: error instanceof Error ? error.message : String(error),
-        });
-      }
-    });
-  }
+        const rows = await getCurrentGamePlayerSummaries([puuid], matchCount, platform, signal, queueTag);
+        const row = rows.find((entry) => entry.puuid === puuid);
+        if (!row) throw new Error("战绩响应缺少该玩家");
+        return row;
+      });
+      publishResult(puuid, result);
+    } catch (error) {
+      publishResult(puuid, { puuid, success: false, error: error instanceof Error ? error.message : String(error) });
+    }
+  });
 
   if (signal.aborted || refreshId !== ctx.getRefreshId() || snapshotKey !== ctx.getSnapshotKey()) return;
   const current = ctx.getSnapshot();
@@ -191,21 +169,31 @@ async function prefetchDeepSummaries(
   },
 ): Promise<void> {
   const startedAt = performance.now();
-  await runPool(puuids, 2, async (puuid) => {
-    if (refreshId !== ctx.getRefreshId() || snapshotKey !== ctx.getSnapshotKey()) return;
+  await runPool(puuids, DEEP_SUMMARY_CONCURRENCY, async (puuid) => {
+    const isCurrent = () => !ctx.isRetrying(puuid) && !ctx.getAbortSignal().aborted
+      && refreshId === ctx.getRefreshId() && snapshotKey === ctx.getSnapshotKey();
+    if (!isCurrent()) return;
     try {
       const key = `${refreshId}:${snapshotKey}:${puuid}:${matchCount}`;
       await ctx.deepSummaryReads.read(key, ctx.getSummaryTtlMs(), async () => {
-        if (refreshId !== ctx.getRefreshId() || snapshotKey !== ctx.getSnapshotKey()) return;
+        if (!isCurrent()) return;
+        ctx.updatePlayerSummary(puuid, { deepLoading: true }, onSnapshot);
         const stats = await loadSummary(ctx, puuid, matchCount);
-        if (refreshId !== ctx.getRefreshId() || snapshotKey !== ctx.getSnapshotKey()) return;
-        ctx.updatePlayerSummary(puuid, {
-          stats: filterStatsByQueue(stats, queueId, queueScope),
-        }, onSnapshot);
-        saveSummaryCache(puuid, matchCount, stats, ctx.getSummaryCachePlatform());
+        if (!isCurrent()) return;
+        const filtered = filterStatsByQueue(stats, queueId, queueScope);
+        // 无标签回退可能混入其他队列，不允许较短的样本覆盖首屏和缓存。
+        if ((filtered?.recent.length ?? 0) < ctx.getVisibleMatchCount(puuid)) {
+          ctx.updatePlayerSummary(puuid, { deepLoading: false, deepError: "补充战绩未返回完整样本" }, onSnapshot);
+          return;
+        }
+        ctx.updatePlayerSummary(puuid, { stats: filtered, requestedCount: matchCount }, onSnapshot);
+        saveSummaryCache(puuid, matchCount, stats, ctx.getSummaryCachePlatform(), ctx.getSummaryQueueTag());
       });
-    } catch {
-      // 快速摘要已可展示；深度采样按尽力原则执行。
+    } catch (error) {
+      if (isCurrent()) {
+        const message = error instanceof Error ? error.message : String(error);
+        ctx.updatePlayerSummary(puuid, { deepLoading: false, deepError: message }, onSnapshot);
+      }
     }
   });
   if (import.meta.env.DEV) {
@@ -219,10 +207,14 @@ function loadSummary(
   matchCount: number,
 ): Promise<CurrentGamePlayerStats> {
   const platform = ctx.getSummaryPlatform();
-  const key = `${ctx.getSnapshotKey()}:${platform ?? "local"}:${puuid}:${matchCount}`;
+  const queueTag = ctx.getSummaryQueueTag();
+  const key = `${ctx.getSnapshotKey()}:${platform ?? "local"}:${queueTag ?? "all"}:${puuid}:${matchCount}`;
   const signal = ctx.getAbortSignal();
   return ctx.summaryReads.read(key, ctx.getSummaryTtlMs(), () => {
     if (signal.aborted) throw new DOMException("Stale game read", "AbortError");
+    if (queueTag) {
+      return getCurrentGamePlayerSummary(puuid, matchCount, 0, platform, queueTag);
+    }
     return platform
       ? getCurrentGamePlayerSummary(puuid, matchCount, 0, platform)
       : getCurrentGamePlayerSummary(puuid, matchCount, 0);

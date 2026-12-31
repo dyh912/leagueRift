@@ -12,9 +12,10 @@ export type OpggApplyKind = "runes" | "spells" | "items";
 export type OpggApplyStatus = "idle" | "applying" | "applied" | "failed";
 const labels = { runes: "推荐符文写入 League Client", spells: "召唤师技能写入 League Client", items: "装备方案导入" };
 
-export function useOpggApply({ data, context, settings, simulation, phase, ready, championNames }: {
+export function useOpggApply({ data, context, settings, simulation, phase, ready, championNames, readOnlyReason }: {
   data?: OpggChampionAssistantVM; context?: OpggRequestContext; settings: OngoingOpggSettings;
   simulation: boolean; phase?: string; ready: boolean; championNames?: ReadonlyMap<number, string>;
+  readOnlyReason?: string;
 }) {
   const gameData = useGameData();
   const applyKey = data && context ? opggApplyKey(context, data.meta.version) : "";
@@ -22,7 +23,7 @@ export function useOpggApply({ data, context, settings, simulation, phase, ready
   const attempted = useRef<Record<OpggApplyKind, Set<string>>>({ runes: new Set(), spells: new Set(), items: new Set() });
   const inflight = useRef(new Set<OpggApplyKind>());
   const [states, setStates] = useState<Partial<Record<OpggApplyKind, { key: string; status: OpggApplyStatus; message?: string }>>>({});
-  const writable = ready && !simulation && !data?.meta.developmentFixture && settings.enabled && phase === "champ-select";
+  const writable = ready && !simulation && !readOnlyReason && !data?.meta.developmentFixture && settings.enabled && phase === "champ-select";
   const writableRef = useRef({ writable, applyKey });
   writableRef.current = { writable, applyKey };
   const previousPhase = useRef(phase);
@@ -76,6 +77,6 @@ export function useOpggApply({ data, context, settings, simulation, phase, ready
 
   const status = (kind: OpggApplyKind): OpggApplyStatus => states[kind]?.key === applyKey ? states[kind]?.status ?? "idle" : "idle";
   const errors = Object.values(states).filter((state) => state?.key === applyKey && state.status === "failed").map((state) => state?.message);
-  const disabledReason = simulation ? "历史战绩模拟模式不会修改当前客户端。" : data?.meta.developmentFixture ? "开发 Fixture 不会修改当前客户端。" : !ready ? "推荐数据正在刷新，请等待当前英雄数据。" : phase !== "champ-select" ? "仅在英雄选择阶段修改客户端。" : undefined;
+  const disabledReason = simulation ? "历史战绩模拟模式不会修改当前客户端。" : readOnlyReason ?? (data?.meta.developmentFixture ? "开发 Fixture 不会修改当前客户端。" : !ready ? "推荐数据正在刷新，请等待当前英雄数据。" : phase !== "champ-select" ? "仅在英雄选择阶段修改客户端。" : undefined);
   return { applyRunes, applySpells, applyItems, status, errors, disabledReason };
 }

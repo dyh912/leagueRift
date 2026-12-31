@@ -18,7 +18,6 @@ import {
   type MatchHistoryLoadOptions,
 } from "../matchHistoryLoadPolicy";
 import {
-  collectEncounters,
   filterActiveCount,
   filterSummary,
   matchBelongsToMode,
@@ -43,12 +42,10 @@ export function useMatchHistoryController({
   onCloseDetail,
   jungleAnalysisByPuuid,
   onRequestJungleDetails,
-  friendRankings,
   selectedFriend,
   onSelectFriend,
   onCloseFriend,
   onOpenPlayer,
-  onSearchPlayer,
   league,
 }: MatchHistoryPageProps) {
   const [section, setSection] = useState<MatchSection>(() => selectedFriend ? "friends" : "overview");
@@ -140,24 +137,16 @@ export function useMatchHistoryController({
       .slice(0, 80);
   }, [championNames, matches]);
 
-  const encounters = useMemo(() => ({
-    teammates: collectEncounters(summaryMatches, "allyRoster", league?.account.puuid),
-    opponents: collectEncounters(summaryMatches, "enemyRoster", league?.account.puuid),
-  }), [league?.account.puuid, summaryMatches]);
-
-  const friendEntries = friendRankings?.entries ?? [];
-
   const searchController = useMatchHistorySearch({
     league,
-    matches,
-    friendEntries,
+    selectedFriend,
+    section,
     setSection,
     setFriendChampionFilter,
     onSelectFriend,
     onCloseFriend,
     onOpenPlayer,
-    onSearchPlayer,
-  });
+    });
 
   const updateFilters = (patch: Partial<MatchHistoryFilterState>) => {
     if ("timeRange" in patch || "customStart" in patch || "customEnd" in patch) {
@@ -320,8 +309,6 @@ export function useMatchHistoryController({
     spellData,
     augmentData,
     championFilterOptions,
-    encounters,
-    friendEntries,
     filteredPageCount,
     canMoveNext,
     updateFilters,

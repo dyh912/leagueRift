@@ -4,7 +4,6 @@ const WEGAME_SUMMONER_INFO_URL: &str =
     "https://www.wegame.com.cn/api/v1/wegame.pallas.game.LolBattle/GetSummonerInfo";
 const WEGAME_RECENT_STAT_URL: &str =
     "https://www.wegame.com.cn/api/v1/wegame.pallas.game.LolBattle/GetPlayerRecentStat";
-const WEGAME_NATIONAL_AREA_ID: i64 = 31;
 use hero_ranking::{HeroRankingFailure, map_wegame_business_error, map_wegame_request_error};
 
 #[derive(Clone)]
@@ -81,7 +80,7 @@ struct WeGameResult {
 async fn search_wegame_profile(
     state: &WeGameSessionState,
     query: &str,
-    requested_area: Option<i64>,
+    platform: Option<&str>,
 ) -> Result<Option<WeGameProfile>, HeroRankingFailure> {
     let Some(session) = state.snapshot() else {
         return Err(HeroRankingFailure::SessionRequired);
@@ -117,11 +116,10 @@ async fn search_wegame_profile(
         let Some(openid) = player.openid.as_deref().filter(|value| !value.is_empty()) else {
             continue;
         };
-        let area_id = player
-            .area
-            .or(requested_area)
-            .unwrap_or(WEGAME_NATIONAL_AREA_ID);
-        if requested_area.is_some_and(|area| area != area_id) {
+        let Some(area_id) = player.area else {
+            continue;
+        };
+        if platform.is_some_and(|platform| wegame_platform_id(area_id) != Some(platform)) {
             continue;
         }
         let info_body = WeGamePlayerRequest {
@@ -248,6 +246,11 @@ fn wegame_platform_id(area_id: i64) -> Option<&'static str> {
         1 => Some("HN1"),
         14 => Some("HN10"),
         31 => Some("BGP2"),
+        3 | 7 | 10 | 19 | 22 | 23 | 30 => Some("NJ100"),
+        4 | 8 | 11 | 15 | 24 | 25 => Some("GZ100"),
+        5 | 13 | 17 | 18 | 27 => Some("CQ100"),
+        2 | 9 | 20 => Some("TJ100"),
+        6 | 12 | 16 | 26 => Some("TJ101"),
         _ => None,
     }
 }
@@ -343,7 +346,8 @@ mod wegame_ranking_tests {
         assert_eq!(wegame_area_name(31), "峡谷之巅");
         assert_eq!(wegame_platform_id(1), Some("HN1"));
         assert_eq!(wegame_platform_id(14), Some("HN10"));
-        assert_eq!(wegame_platform_id(3), None);
+        assert_eq!(wegame_platform_id(3), Some("NJ100"));
+        assert_eq!(wegame_platform_id(999), None);
     }
 }
 
@@ -358,3 +362,4 @@ fn validate_candidate_result(result: &Option<WeGameResult>) -> Result<(), HeroRa
         Err(map_wegame_business_error(code))
     }
 }
+

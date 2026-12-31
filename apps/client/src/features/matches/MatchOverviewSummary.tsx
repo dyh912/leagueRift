@@ -1,7 +1,7 @@
 import { ChampionAssetImage } from "../game-data/LolAssetImage";
 import type { RecentMatch } from "@leaguerift/game-bridge";
-import type { CSSProperties } from "react";
 import { championName, kdaRatio, positionIcon, positionName } from "../../game-data";
+import { MatchOverviewWinRate } from "./MatchOverviewWinRate";
 import "./MatchOverviewSummary.css";
 
 type MatchOverviewSummaryProps = {
@@ -60,23 +60,13 @@ export function MatchOverviewSummary({
     {!recentMatches.length
       ? <div className="match-reference-overview-empty">暂无近期战绩</div>
       : <>
-        <div className="match-reference-overview-lead">
-          <div
-            className="match-reference-overview-ring"
-            style={{ "--overview-win-rate": `${winRate}%` } as CSSProperties}
-            aria-label={`胜率 ${winRate}%`}
-          >
-            <div>
-              <strong>{winRate}%</strong>
-              <span>胜率</span>
-            </div>
-          </div>
+        <MatchOverviewWinRate wins={wins} losses={losses}>
           <dl className="match-reference-overview-metrics">
             <div><dt>胜负</dt><dd>{wins}胜 / {losses}负</dd></div>
             <div><dt>场均 KDA</dt><dd>{averageKda}</dd></div>
             <div><dt>评价 <span className="match-reference-overview-help" title="评价按近期胜率与场均 KDA 计算，仅用于页面内的近期表现参考">?</span></dt><dd><b>{rating.grade}</b> · {rating.score}分</dd></div>
           </dl>
-        </div>
+        </MatchOverviewWinRate>
 
         <div className="match-reference-overview-section match-reference-overview-champions">
           <span className="match-reference-overview-label">常用英雄</span>
@@ -85,6 +75,7 @@ export function MatchOverviewSummary({
               key={champion.championId}
               type="button"
               className={selectedChampionId === champion.championId ? "active" : undefined}
+              aria-pressed={selectedChampionId === champion.championId}
               onClick={() => onSelectChampion(champion.championId)}
               title={`${championName(champion.championId, championNames)} · ${champion.games} 场 · ${Math.round(champion.wins / champion.games * 100)}% 胜率`}
               aria-label={`${championName(champion.championId, championNames)}，${champion.games} 场`}
@@ -119,10 +110,9 @@ export function MatchOverviewSummary({
 }
 
 function SidePill({ label, summary, tone }: { label: string; summary: SideSummary; tone: "blue" | "red" }) {
-  if (!summary.games) return <span className={`match-reference-overview-side-pill ${tone} empty`}>{label} 暂无样本</span>;
-  return <span className={`match-reference-overview-side-pill ${tone}`}>
-    {label} {summary.games}次 · {Math.round(summary.wins / summary.games * 100)}%胜率
-    <i aria-hidden="true" />
+  return <span className={`match-reference-overview-side-pill ${tone}${summary.games ? "" : " empty"}`}>
+    <span>{label}{summary.games ? ` ${summary.games} 场` : ""}</span>
+    <b>{summary.games ? `${Math.round(summary.wins / summary.games * 100)}% 胜率` : "暂无样本"}</b>
   </span>;
 }
 

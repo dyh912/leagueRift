@@ -1,0 +1,20 @@
+.opgg-ranking-board__toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.opgg-ranking-board__toolbar h2 { margin: 0; color: #eff4f6; font-size: 16px; }
+.opgg-ranking-board__table-wrap { min-width: 0; overflow-x: auto; }
+.opgg-ranking-board table { width: 100%; min-width: 530px; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.opgg-ranking-board thead { background: rgba(151,191,224,.08); color: #bccad7; }
+.opgg-ranking-board th, .opgg-ranking-board td { padding: 5px 8px; text-align: right; white-space: nowrap; }
+.opgg-ranking-board th:first-child { text-align: left; }
+.opgg-ranking-board thead button, .opgg-ranking-board__champion { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.opgg-ranking-board thead button { min-height: 27px; padding: 0; }
+.opgg-ranking-board thead [aria-sort] { color: #77ded4; }
+.opgg-ranking-board tbody tr { border-bottom: 1px solid rgba(255,255,255,.065); }
+.opgg-ranking-board tbody tr:hover, .opgg-ranking-board tbody tr:focus-within { background: rgba(105,216,200,.07); }
+.opgg-ranking-board__champion { display: inline-flex; align-items: center; gap: 8px; padding: 2px 0; color: #edf5f8; }
+.opgg-ranking-board__champion:hover { text-decoration: underline; }
+.opgg-ranking-board__champion > :first-child { width: 27px; height: 27px; border-radius: 4px; object-fit: cover; }
+.opgg-ranking-board [data-tier="0"] { color: #ffc27a; font-weight: 700; }
+.opgg-ranking-board [data-tier="1"] { color: #7acbfa; }
+.opgg-ranking-board [data-tier="2"] { color: #77ded4; }
+.opgg-ranking-board__pages { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; color: #a7b3bd; font-size: 12px; }
+.opgg-ranking-board__pages > span:first-child { margin-inline-end: auto; }

@@ -117,13 +117,9 @@ pub async fn backfill_encounters(
 ) -> Result<EncounterBackfillResult, String> {
     let connection = find_lcu_connection().ok_or_else(|| "英雄联盟客户端未连接".to_owned())?;
     let client = lcu_client().map_err(|error| error.to_string())?;
-    let summoner: LcuSummoner = lcu_get(
-        &client,
-        &connection,
-        "/lol-summoner/v1/current-summoner",
-    )
-    .await
-    .map_err(|error| error.to_string())?;
+    let summoner: LcuSummoner = lcu_get(&client, &connection, "/lol-summoner/v1/current-summoner")
+        .await
+        .map_err(|error| error.to_string())?;
     let platform_id = current_connection_platform(&connection)
         .or_else(|| connection.rso_platform_id.clone())
         .unwrap_or_else(|| "unknown".to_owned());
@@ -131,7 +127,10 @@ pub async fn backfill_encounters(
         .region
         .clone()
         .unwrap_or_else(|| platform_id.clone());
-    let key = format!("encounter_backfill_version:{}:{}:{}", summoner.puuid, region, platform_id);
+    let key = format!(
+        "encounter_backfill_roster_v2:{}:{}:{}",
+        summoner.puuid, region, platform_id
+    );
     if state.backfill_completed(&key)? {
         return Ok(EncounterBackfillResult {
             status: "already-complete".to_owned(),
@@ -139,17 +138,10 @@ pub async fn backfill_encounters(
         });
     }
 
-    let matches = fetch_matches_range_for_platform(
-        &client,
-        &connection,
-        &summoner.puuid,
-        0,
-        199,
-        None,
-        None,
-    )
-    .await
-    .unwrap_or_default();
+    let matches =
+        fetch_matches_range_for_platform(&client, &connection, &summoner.puuid, 0, 199, None, None)
+            .await
+            .map_err(|error| error.to_string())?;
     let inputs = stream::iter(matches.into_iter().filter_map(|match_item| {
         let game_id = match_item.game_id;
         let game_id_number = game_id.parse::<i64>().ok()?;
@@ -159,6 +151,34 @@ pub async fn backfill_encounters(
         let region = region.clone();
         let platform_id = platform_id.clone();
         Some(async move {
+            // 优先使用已归一化的摘要阵容，避免为每一场历史战绩重复请求详情。
+            let roster = match_item
+                .ally_roster
+                .iter()
+                .chain(&match_item.enemy_roster);
+            let participants: Vec<_> = roster
+                .filter(|player| !player.puuid.is_empty())
+                .map(|player| EncounterParticipantInput {
+                    puuid: player.puuid.clone(),
+                    team_id: player.team_identifier.clone().unwrap_or_default(),
+                })
+                .collect();
+            if match_item.started_at > 0
+                && participants.len() > 1
+                && participants.len()
+                    == match_item.ally_roster.len() + match_item.enemy_roster.len()
+                && participants.iter().any(|player| player.puuid == self_puuid)
+            {
+                return Some(EncounterGameInput {
+                    game_id,
+                    self_puuid,
+                    region,
+                    platform_id,
+                    queue_type: match_item.queue_name.or(Some(match_item.game_mode)),
+                    encountered_at: match_item.started_at,
+                    participants,
+                });
+            }
             let path = format!("/lol-match-history/v1/games/{game_id_number}");
             let game = lcu_get::<Value>(&client, &connection, &path).await.ok()?;
             let participants = encounter_participants_from_game(&game);
@@ -181,7 +201,9 @@ pub async fn backfill_encounters(
     .collect::<Vec<_>>()
     .await;
     let inserted_count = state.record_match_encounters(&inputs)?;
-    state.mark_backfill_completed(&key)?;
+    if !inputs.is_empty() {
+        state.mark_backfill_completed(&key)?;
+    }
     Ok(EncounterBackfillResult {
         status: "completed".to_owned(),
         inserted_count,
@@ -206,8 +228,8 @@ fn encounter_participants_from_game(game: &Value) -> Vec<EncounterParticipantInp
                 .collect::<HashMap<_, _>>()
         })
         .unwrap_or_default();
-    let is_cherry = string_field(game, "gameMode")
-        .is_some_and(|mode| mode.eq_ignore_ascii_case("CHERRY"));
+    let is_cherry =
+        string_field(game, "gameMode").is_some_and(|mode| mode.eq_ignore_ascii_case("CHERRY"));
     game.get("participants")
         .and_then(Value::as_array)
         .map(|items| {

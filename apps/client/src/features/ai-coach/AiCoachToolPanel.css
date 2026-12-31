@@ -32,8 +32,7 @@
   color: var(--muted, #94a3b8);
 }
 
-.ai-coach-input,
-.ai-coach-select {
+.ai-coach-input {
   width: 100%;
   box-sizing: border-box;
   border-radius: 8px;
@@ -44,10 +43,17 @@
   font-size: 12px;
 }
 
-.ai-coach-input:focus,
-.ai-coach-select:focus {
+.ai-coach-input:focus {
   outline: none;
   border-color: var(--green, #22c55e);
+}
+
+.ai-coach-select {
+  width: 100%;
+}
+
+.ai-coach-select .ui-select-popover__trigger {
+  min-height: 38px;
 }
 
 .ai-coach-row {

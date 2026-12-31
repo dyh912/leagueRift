@@ -453,16 +453,31 @@ async fn fetch_cdragon_asset(version: Option<&str>, path: &str) -> Result<Cached
     read_image_response(response).await
 }
 
+fn sniff_image_content_type(body: &[u8]) -> Option<&'static str> {
+    // 兼容部分 LCU 或网关未返回精确 image/* Content-Type 的头像与图标响应。
+    if body.len() >= 3 && body[0] == 0xFF && body[1] == 0xD8 && body[2] == 0xFF {
+        return Some("image/jpeg");
+    }
+    if body.len() >= 8 && body.starts_with(b"\x89PNG\r\n\x1A\n") {
+        return Some("image/png");
+    }
+    if body.len() >= 12 && body.starts_with(b"RIFF") && &body[8..12] == b"WEBP" {
+        return Some("image/webp");
+    }
+    if body.len() >= 6 && (body.starts_with(b"GIF87a") || body.starts_with(b"GIF89a")) {
+        return Some("image/gif");
+    }
+    None
+}
+
 async fn read_image_response(mut response: reqwest::Response) -> Result<CachedLcuAsset, u16> {
-    let content_type = response
+    let header_content_type = response
         .headers()
         .get(reqwest::header::CONTENT_TYPE)
         .and_then(|value| value.to_str().ok())
-        .unwrap_or("application/octet-stream")
+        .map(str::trim)
+        .unwrap_or_default()
         .to_owned();
-    if !content_type.starts_with("image/") {
-        return Err(502);
-    }
     let mut body = Vec::new();
     while let Some(chunk) = response.chunk().await.map_err(|_| 502u16)? {
         if body.len() + chunk.len() > LCU_ASSET_CACHE_MAX_ENTRY_BYTES {
@@ -473,6 +488,13 @@ async fn read_image_response(mut response: reqwest::Response) -> Result<CachedLc
     if body.is_empty() {
         return Err(502);
     }
+    let content_type = if header_content_type.starts_with("image/") {
+        header_content_type
+    } else if let Some(detected) = sniff_image_content_type(&body) {
+        detected.to_owned()
+    } else {
+        return Err(502);
+    };
     Ok(CachedLcuAsset {
         content_type,
         body: std::sync::Arc::new(body),
@@ -595,6 +617,19 @@ mod lcu_asset_tests {
             ),
             "https://raw.communitydragon.org/26.19/plugins/rcp-be-lol-game-data/global/default/assets/items/a.png"
         );
+        assert_eq!(
+            normalize_lcu_asset_path("/lcu/lol-game-data/assets/v1/profile-icons/4567.jpg"),
+            Some("/lol-game-data/assets/v1/profile-icons/4567.jpg")
+        );
+        assert_eq!(
+            sniff_image_content_type(&[0xFF, 0xD8, 0xFF, 0xE0]),
+            Some("image/jpeg")
+        );
+        assert_eq!(
+            sniff_image_content_type(b"\x89PNG\r\n\x1A\n\x00"),
+            Some("image/png")
+        );
+        assert_eq!(sniff_image_content_type(b"<html>error</html>"), None);
     }
 
     #[tokio::test]

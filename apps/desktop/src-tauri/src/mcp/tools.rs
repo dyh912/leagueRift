@@ -172,7 +172,7 @@ pub async fn execute_tool(
             serde_json::to_value(account).map_err(|e| format!("序列化账号资料失败: {e}"))
         }
         "get_current_game" => {
-            let snapshot = bridge::get_current_game_identity_snapshot()
+            let snapshot = bridge::get_current_game_identity_snapshot(None)
                 .await
                 .map_err(|e| e.to_string())?;
             serde_json::to_value(snapshot).map_err(|e| format!("序列化当前对局失败: {e}"))

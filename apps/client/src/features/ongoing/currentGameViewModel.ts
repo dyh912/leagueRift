@@ -18,6 +18,7 @@ import {
   lanePositionText,
   resolveCurrentPosition,
 } from "./resolveCurrentPosition";
+import { isOngoingAnalysisSample } from "./ongoingSummaryCache";
 import { buildPlayerHeaderCompactVM } from "./playerCardAdapter";
 import {
   buildPlayerCardTags,
@@ -90,8 +91,6 @@ function buildPlayerCardVM(
   showMatchHistoryItemBorder = false,
   matchHistoryVisibleCount = defaultMatchHistoryVisibleCount,
   matchHistoryLoading = false,
-  teamDamageTotal = 0,
-  teamGoldTotal = 0,
 ): CurrentGamePlayerCardVM {
   const teamId = teamIdFrom(team, teamIndex);
   const side = sideFrom(team, teamIndex);
@@ -100,10 +99,10 @@ function buildPlayerCardVM(
     spells: player.spellIds,
     fallbackByTeamOrder: teamOrderFallback[playerIndex] ?? null,
   });
-  const stats = player.stats;
+  const recentMatches = player.stats?.recent ?? [];
+  const stats = player.stats?.games ? { ...player.stats, recent: recentMatches.filter(isOngoingAnalysisSample) } : undefined;
   const score = calcLeagueRiftScore(stats);
   const championId = player.championId ?? 0;
-  const recentMatches = stats?.recent ?? [];
   const soloRank = buildRankVM(player.ranked?.find((entry) => entry.queue === "RANKED_SOLO_5x5"), "RANKED_SOLO_5x5");
   const flexRank = buildRankVM(player.ranked?.find((entry) => entry.queue === "RANKED_FLEX_SR"), "RANKED_FLEX_SR");
   const avatarIconUrl = championId ? getChampionIcon(championId) : getProfileIcon(player.profileIconId);
@@ -113,7 +112,7 @@ function buildPlayerCardVM(
     savedInfo?: SavedPlayerInfoVM;
     championMastery?: ChampionMasteryVM[] | Record<number, ChampionMasteryVM>;
   };
-  const summary = buildPlayerStatsSummary({ stats, teamDamageTotal, teamGoldTotal });
+  const summary = buildPlayerStatsSummary({ stats });
   const cardMetrics: Record<OngoingMetricKey, string> = {
     winRate: stats ? percent(stats.winRate) : "--",
     kda: stats ? floorFixed(stats.averageKda, 2) : "--",
@@ -196,12 +195,15 @@ function buildPlayerCardVM(
         gameMode: snapshot.gameMode,
         mapId: snapshot.mapId,
       }),
-      loading: player.summaryStatus === "queued" || Boolean(player.summaryLoading) || (matchHistoryLoading && !stats),
+      loading: !player.stats && (player.summaryStatus === "queued" || player.summaryStatus === "loading"
+        || (!player.summaryStatus && (player.summaryLoading || matchHistoryLoading))),
       error: player.summaryError ?? null,
+      deepLoading: player.deepLoading,
+      deepError: player.deepError,
       showBorder: showMatchHistoryItemBorder,
       visibleCount: matchHistoryVisibleCount,
     },
-    jungleSourceMatches: recentMatches.map((match) => toRecentMatchSummary(match, snapshot)).slice(0, 20),
+    jungleSourceMatches: (stats?.recent ?? []).map((match) => toRecentMatchSummary(match, snapshot)).slice(0, 50),
     tags: buildTags(player, position, stats, score),
     cardTags,
     championUsage,
@@ -232,8 +234,6 @@ function buildCachedPlayerCardVM(
   showMatchHistoryItemBorder: boolean,
   matchHistoryVisibleCount: number,
   matchHistoryLoading: boolean,
-  teamDamageTotal: number,
-  teamGoldTotal: number,
 ): CurrentGamePlayerCardVM {
   const key = player.puuid || `${team.id}:${playerIndex}`;
   const cached = cache?.get(key);
@@ -250,9 +250,7 @@ function buildCachedPlayerCardVM(
     && cached.championUsageMode === championUsageMode
     && cached.showMatchHistoryItemBorder === showMatchHistoryItemBorder
     && cached.matchHistoryVisibleCount === matchHistoryVisibleCount
-    && cached.matchHistoryLoading === matchHistoryLoading
-    && cached.teamDamageTotal === teamDamageTotal
-    && cached.teamGoldTotal === teamGoldTotal) {
+    && cached.matchHistoryLoading === matchHistoryLoading) {
     return cached.vm;
   }
   const vm = buildPlayerCardVM(
@@ -267,8 +265,6 @@ function buildCachedPlayerCardVM(
     showMatchHistoryItemBorder,
     matchHistoryVisibleCount,
     matchHistoryLoading,
-    teamDamageTotal,
-    teamGoldTotal,
   );
   cache?.set(key, {
     source: player,
@@ -284,8 +280,6 @@ function buildCachedPlayerCardVM(
     showMatchHistoryItemBorder,
     matchHistoryVisibleCount,
     matchHistoryLoading,
-    teamDamageTotal,
-    teamGoldTotal,
     vm,
   });
   return vm;
@@ -305,8 +299,6 @@ export function buildCurrentGamePlayerCardVM({
   showMatchHistoryItemBorder = false,
   matchHistoryVisibleCount = defaultMatchHistoryVisibleCount,
   matchHistoryLoading = false,
-  teamDamageTotal = 0,
-  teamGoldTotal = 0,
 }: BuildCurrentGamePlayerCardVMInput): CurrentGamePlayerCardVM {
   return buildCachedPlayerCardVM(
     cache,
@@ -321,7 +313,5 @@ export function buildCurrentGamePlayerCardVM({
     showMatchHistoryItemBorder,
     matchHistoryVisibleCount,
     matchHistoryLoading,
-    teamDamageTotal,
-    teamGoldTotal,
   );
 }

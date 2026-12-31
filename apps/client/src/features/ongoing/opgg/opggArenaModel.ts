@@ -4,7 +4,7 @@ export function opggVisibleSections(data: OpggChampionAssistantVM) {
   const mode = data.meta.mode;
   return {
     matchups: mode === "ranked" && (data.matchups.difficult.length + data.matchups.favorable.length > 0),
-    synergies: mode === "ranked" || data.synergies.length > 0,
+    synergies: data.synergies.length > 0,
     runes: mode !== "arena" && mode !== "hextech_aram" && data.runes.length > 0,
     spells: mode !== "arena" && mode !== "hextech_aram" && data.spells.length > 0,
     skills: data.skills.length > 0,

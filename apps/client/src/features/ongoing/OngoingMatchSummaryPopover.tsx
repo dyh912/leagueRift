@@ -8,6 +8,7 @@ import { MatchHistoryPresentation } from "../matches/MatchHistoryPresentation";
 import { useGameData } from "../game-data/GameDataStore";
 import type { JungleAnalysisByPuuid } from "../matches/jungleAnalysisService";
 import type { JungleRequestHandler } from "../matches/detail/MatchDetailShared";
+import type { OngoingAnalysisDraft } from "./analysisDraft";
 import { ongoingMatchDetailVm } from "./ongoingMatchDetailVm";
 import type { OngoingMatchHistoryItemVM } from "./matchHistorySummaryVm";
 import "./styles/OngoingMatchDetail.css";
@@ -89,17 +90,18 @@ export function detailMetrics(item: OngoingMatchHistoryItemVM, detail?: MatchCor
 }
 
 export function OngoingMatchSummaryPopover({
-  summary, onClose, onOpenFull, championNames, jungleAnalysisByPuuid, onRequestJungleDetails, onOpenPlayer,
+  summary, onClose, onAnalyze, championNames, jungleAnalysisByPuuid, onRequestJungleDetails, onOpenPlayer,
 }: {
   summary?: OngoingMatchSummaryState;
   onClose: () => void;
-  onOpenFull: (gameId: string, player?: MatchRosterPlayer, source?: "lcu" | "sgp") => void;
+  onAnalyze?: (draft: OngoingAnalysisDraft) => void;
   championNames?: ReadonlyMap<number, string>;
   jungleAnalysisByPuuid?: JungleAnalysisByPuuid;
   onRequestJungleDetails?: JungleRequestHandler;
   onOpenPlayer?: (player: MatchRosterPlayer) => void;
 }) {
   const dialog = useRef<HTMLElement>(null);
+  const pressedBackdrop = useRef(false);
   const closeCallback = useRef(onClose);
   closeCallback.current = onClose;
   const match = useMemo(() => summary ? ongoingMatchDetailVm(summary.item, summary.detail) : undefined, [summary]);
@@ -137,13 +139,16 @@ export function OngoingMatchSummaryPopover({
   const validDetail = summary.detail?.gameId === item.gameId && summary.detail.gameSource === item.source ? summary.detail : undefined;
   const detailError = summary.error ?? (!summary.loading && summary.detail && !validDetail
     ? "返回的对局编号或数据来源与所选战绩不一致，请重新打开。"
-    : !summary.loading && !validDetail ? "本局完整数据暂不可用，请重新打开或在战绩页查看。" : undefined);
-  return createPortal(<div className="ongoing-match-detail-backdrop" onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+    : !summary.loading && !validDetail ? "本局完整数据暂不可用，请重新打开。" : undefined);
+  return createPortal(<div className="ongoing-match-detail-backdrop"
+    onPointerDown={(event) => { pressedBackdrop.current = event.button === 0 && event.target === event.currentTarget; }}
+    onPointerCancel={() => { pressedBackdrop.current = false; }}
+    onClick={(event) => {
+      if (pressedBackdrop.current && event.target === event.currentTarget) onClose();
+      pressedBackdrop.current = false;
+    }}>
     <section ref={dialog} tabIndex={-1} className={`ongoing-match-detail-dialog ${item.tone}`} role="dialog" aria-modal="true" aria-label="对局战绩详情">
-      <div className="ongoing-match-detail-window-actions">
-        <button type="button" onClick={() => onOpenFull(item.gameId, summary.player, item.source)} aria-label="在战绩页查看" title="在战绩页查看">↗</button>
-        <button type="button" className="ongoing-match-detail-close" onClick={onClose} aria-label="关闭战绩详情" title="关闭战绩详情">×</button>
-      </div>
+      <button type="button" className="ongoing-match-detail-close" onClick={onClose} aria-label="关闭战绩详情" title="关闭战绩详情">×</button>
       <div className="ongoing-match-detail-scroll">
         <MatchHistoryPresentation standalone>
         <OngoingMatchSummaryHeader item={item} match={match} metrics={metrics} metadata={metadata}
@@ -152,6 +157,7 @@ export function OngoingMatchSummaryPopover({
         <Suspense fallback={<p className="ongoing-match-detail-status">正在加载战绩详情组件…</p>}>
           <MatchDetailPanel key={`${item.source}:${validDetail?.platformId ?? ""}:${item.gameId}:${item.participantPuuid}`}
             detail={validDetail} loading={summary.loading} error={detailError} inline presentation="ongoing"
+            onAnalyze={onAnalyze}
             championNames={championNames} focusPuuid={item.participantPuuid} onClose={onClose}
             jungleAnalysisByPuuid={jungleAnalysisByPuuid} onRequestJungleDetails={onRequestJungleDetails} onOpenPlayer={onOpenPlayer}/>
         </Suspense>

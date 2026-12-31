@@ -3,14 +3,12 @@ import type { OngoingMatchHistoryItemVM } from "./matchHistorySummaryVm";
 
 type PlayerMatchHistoryItemProps = {
   item: OngoingMatchHistoryItemVM;
-  index: number;
   showBorder?: boolean;
   onPreview: (item: OngoingMatchHistoryItemVM) => void;
 };
 
 export function PlayerMatchHistoryItem({
   item,
-  index,
   showBorder = false,
   onPreview,
 }: PlayerMatchHistoryItemProps) {
@@ -18,9 +16,9 @@ export function PlayerMatchHistoryItem({
     type="button"
     className={`player-match-history-item ${item.tone} ${showBorder ? "bordered" : ""}`}
     onClick={() => onPreview(item)}
+    aria-haspopup="dialog"
     title={`查看 ${item.queueName} 战绩详情`}
   >
-    <span className="match-history-index">#{index + 1}</span>
     <ChampionIcon
       championId={item.championId}
       size={24}

@@ -127,7 +127,7 @@ export function MatchDetailPanel({
     <div className="detail-toolbar"><nav className="detail-tabs" aria-label="战绩详情标签">{visibleTabs.map(([id, label]) => <button type="button" className={tab === id ? "active" : ""} onClick={() => setTab(id)} key={id} aria-pressed={tab === id}>{label}</button>)}</nav>
       <div className="detail-actions"><ReplayActionButton detail={core}/><DryRunActionButton detail={core} focusPuuid={focusPuuid} onAnalyze={onAnalyze}/></div>
     </div>
-    <div className="detail-content match-detail-scroll">
+    <div key={presentation === "ongoing" ? tab : undefined} className="detail-content match-detail-scroll">
       {loading && <div className="empty-state">正在读取对局核心数据...</div>}
       {!loading && resourceState.timelineLoading && tab !== "overview" && tab !== "stats" && tab !== "runes" && tab !== "ai-review" && <div className="empty-state">正在按需读取时间线...</div>}
       {error && <div className="empty-state league-error-state"><strong>读取失败</strong><span>{error}</span></div>}

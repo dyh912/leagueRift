@@ -1,0 +1,46 @@
+.match-history-feed .match-cards .history-roster-trigger {
+  transition: background-color .12s, box-shadow .12s;
+}
+.match-history-feed .match-cards .history-roster-trigger:enabled:is(:hover,:focus-visible) {
+  background: rgb(var(--theme-accent-rgb, 97 232 255) / .13);
+  box-shadow: inset 0 0 0 1px rgb(var(--theme-accent-rgb, 97 232 255) / .28);
+}
+.match-history-feed .match-cards .history-roster-trigger:enabled:is(:hover,:focus-visible) b { color: white; }
+.history-roster-preview {
+  position: fixed;
+  z-index: 1400;
+  display: grid;
+  width: min(230px, calc(100vw - 16px));
+  box-sizing: border-box;
+  grid-template-columns: 38px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  font-size: 12px;
+  color: #aebdd2;
+  background: rgb(var(--theme-panel-rgb, 10 18 35) / .96);
+  border: 1px solid rgb(var(--theme-accent-rgb, 97 232 255) / .23);
+  border-radius: 12px;
+  box-shadow: 0 10px 32px #0006;
+  backdrop-filter: blur(16px);
+}
+.history-roster-preview img { width: 38px; height: 38px; border-radius: 10px; }
+.history-roster-preview strong { display: block; margin-bottom: 4px; color: #f5f9ff; overflow-wrap: anywhere; font-size: 14px; }
+.history-roster-preview small { color: #aebdd2; font-weight: 400; }
+.history-roster-preview footer {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  padding-top: 8px;
+  border-top: 1px solid #ffffff16;
+}
+.history-roster-preview button {
+  color: var(--theme-accent, #61e8ff);
+  background: transparent;
+  padding: 0;
+  border: none;
+  font-size: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.history-roster-preview button:hover { text-decoration: underline; }

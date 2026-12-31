@@ -24,6 +24,8 @@ import type {
   OpggChampionAssistantRequest,
   OpggChampionAssistantVM,
   OpggMetadataDto,
+  OpggRankings,
+  OpggRankingsRequest,
 } from "../features/ongoing/opgg/opggAssistant.types";
 import {
   loadMatchCoreCache,
@@ -130,13 +132,13 @@ export async function getCurrentGameSnapshot(matchCount?: number, detailCount?: 
 }
 
 /** 拉取当前对局十人身份轻量快照（不含战绩摘要） */
-export async function getCurrentGameIdentitySnapshot(): Promise<CurrentGameSnapshot> {
-  return schedule("current-game-identity", () => {
+export async function getCurrentGameIdentitySnapshot(includeSgpRoster = false): Promise<CurrentGameSnapshot> {
+  return schedule(`current-game-identity:${includeSgpRoster}`, () => {
     const startedAt = performance.now();
     const revision = runtimeWorkBudget.capturePhaseRevision();
     const request = !isTauri
       ? webGameBridge.getCurrentGameIdentitySnapshot()
-      : invoke<CurrentGameSnapshot>("get_current_game_identity_snapshot");
+      : invoke<CurrentGameSnapshot>("get_current_game_identity_snapshot", { includeSgpRoster });
     return request.then((result) => {
       runtimeWorkBudget.observeSnapshotPhase(result.phase, revision);
       perfLog("ongoing", `ongoing.identity.ms=${Math.round(performance.now() - startedAt)}`);
@@ -186,19 +188,34 @@ export async function getOpggMetadata(request: Pick<OpggChampionAssistantRequest
   return schedule(`opgg-metadata:${request.region}:${request.mode}`, () => invoke<OpggMetadataDto>("get_opgg_metadata", { request }), "normal");
 }
 
+export async function getOpggRankings(request: OpggRankingsRequest): Promise<OpggRankings> {
+  if (!isTauri) throw new Error("OP.GG 英雄榜需要桌面端本地 Provider");
+  return schedule(`opgg-rankings:${request.region}:${request.mode}:${request.tier}:${request.version ?? "latest"}`,
+    () => invoke<OpggRankings>("get_opgg_rankings", { request }), "normal", { cacheTtlMs: 120_000 });
+}
+
 /** 查询单名对局参战玩家的近期战绩统计摘要 */
 export async function getCurrentGamePlayerSummary(
   puuid: string,
   matchCount = 20,
   detailCount?: number,
   platformId?: string,
+  queueTag?: string,
+  forceRefresh = false,
 ): Promise<CurrentGamePlayerStats> {
-  return schedule(`current-game-summary:${platformId ?? "local"}:${puuid}:${matchCount}:${detailCount ?? "default"}`, () => {
+  return schedule(`current-game-summary:${platformId ?? "local"}:${queueTag ?? "all"}:${puuid}:${matchCount}:${detailCount ?? "default"}:${forceRefresh ? "refresh" : "read"}`, () => {
     if (!isTauri) {
-      return webGameBridge.getCurrentGamePlayerSummary(puuid, matchCount, detailCount);
+      return webGameBridge.getCurrentGamePlayerSummary(puuid, matchCount, detailCount, platformId, queueTag);
     }
-    return invoke<CurrentGamePlayerStats>("get_current_game_player_summary", { puuid, matchCount, detailCount, platformId });
-  }, "high");
+    return invoke<CurrentGamePlayerStats>("get_current_game_player_summary", {
+      puuid,
+      matchCount,
+      detailCount,
+      platformId,
+      queueTag,
+      forceRefresh,
+    });
+  }, "high", { timeoutMs: 45_000 });
 }
 
 /** 批量查询多名对局参战玩家的近期战绩摘要 */
@@ -207,20 +224,22 @@ export async function getCurrentGamePlayerSummaries(
   fastMatchCount = 20,
   platformId?: string,
   signal?: AbortSignal,
+  queueTag?: string,
 ): Promise<PlayerSummaryResult[]> {
   const uniquePuuids = [...new Set(puuids.filter(Boolean))];
   if (!uniquePuuids.length) return [];
   return schedule(
-    `current-game-summaries:${platformId ?? "local"}:${uniquePuuids.join(",")}:${fastMatchCount}`,
+    `current-game-summaries:${platformId ?? "local"}:${queueTag ?? "all"}:${uniquePuuids.join(",")}:${fastMatchCount}`,
     () => (isTauri
       ? invoke<PlayerSummaryResult[]>("get_current_game_player_summaries", {
         players: uniquePuuids.map((puuid) => ({ puuid })),
         fastMatchCount,
         platformId,
+        queueTag,
       })
-      : webGameBridge.getCurrentGamePlayerSummaries(uniquePuuids, fastMatchCount)),
+      : webGameBridge.getCurrentGamePlayerSummaries(uniquePuuids, fastMatchCount, platformId, queueTag)),
     "high",
-    { signal, timeoutMs: 8_000 },
+    { signal, timeoutMs: 18_000 },
   );
 }
 

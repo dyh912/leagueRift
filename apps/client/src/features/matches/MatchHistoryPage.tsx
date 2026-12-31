@@ -1,6 +1,6 @@
-import { lazy, Suspense } from "react";
+import { PlayerHistoryHeader } from "./history-page/PlayerHistoryHeader";
+import { lazy, Suspense, useEffect, useEffectEvent } from "react";
 import { EmptyState, PageContainer, Tabs } from "../../ui/primitives";
-import { invalidateCareerPrivacyCache } from "./careerPrivacyState";
 import { FriendDetailPanel } from "./FriendDetailPanel";
 import { FriendRankingPanel } from "./FriendRankingPanel";
 import { useMatchHistoryController } from "./history-page/useMatchHistoryController";
@@ -15,14 +15,17 @@ import { MatchHistorySidebarControls } from "./MatchHistorySidebarControls";
 import {
   friendStatusLabel,
   QuickSummonerButton,
-  SummonerSearchWorkspace,
   type MatchHistoryPageProps,
   type MatchSection,
 } from "./matchHistorySupport";
+import { searchPlayerKey } from "./player-search/searchModel";
+import { startUpdateAwareInterval } from "../update/updateBackgroundTasks";
 import { MatchOverviewSidebar } from "./MatchOverviewSidebar";
 import "./MatchHistoryPage.css";
 
 const MatchDetailPanel = lazy(() => import("./MatchDetailPanel").then((module) => ({ default: module.MatchDetailPanel })));
+const SummonerSearchWorkspace = lazy(() => import("./player-search/SummonerSearchWorkspace").then((module) => ({ default: module.SummonerSearchWorkspace })));
+const WeGameSearchPreview = lazy(() => import("./player-search/SummonerSearchWorkspace").then((module) => ({ default: module.WeGameSearchPreview })));
 
 export function MatchHistoryPage(props: MatchHistoryPageProps) {
   return <MatchHistoryWorkspace {...props}/>;
@@ -67,9 +70,17 @@ function MatchHistoryWorkspace(props: MatchHistoryPageProps) {
   } = props;
 
   const controller = useMatchHistoryController(props);
+  const showFriendRankings = controller.section === "friends" && !selectedFriend;
+  const refreshFriendRankings = useEffectEvent(() => onRefreshFriendRankings(false));
+  useEffect(() => {
+    if (!showFriendRankings) return;
+    refreshFriendRankings();
+    return startUpdateAwareInterval("friend-rankings", () => refreshFriendRankings(), 60_000);
+  }, [showFriendRankings]);
 
   const friendDetailPanel = selectedFriend
     ? <FriendDetailPanel
+        key={searchPlayerKey(selectedFriend)}
         onAnalyze={onAnalyze}
         friend={selectedFriend}
         matches={friendMatches}
@@ -119,10 +130,10 @@ function MatchHistoryWorkspace(props: MatchHistoryPageProps) {
                 summoner={summoner}
                 active={summoner.kind === "current"
                   ? !selectedFriend && controller.section === "overview"
-                  : selectedFriend?.id === summoner.id}
+                  : Boolean(selectedFriend && searchPlayerKey(selectedFriend) === searchPlayerKey(summoner))}
                 onClick={() => controller.openQuickSummoner(summoner)}
-                onClose={() => controller.removeRecentSummoner(summoner.id)}
-                key={`${summoner.kind}-${summoner.id}`}
+                onClose={() => controller.closeQuickSummoner(summoner)}
+                key={searchPlayerKey(summoner)}
               />)}
             </div>
           </div>}
@@ -132,10 +143,8 @@ function MatchHistoryWorkspace(props: MatchHistoryPageProps) {
             variant="underline"
             value={controller.section}
             onChange={(value) => {
-              if (value !== "search") {
-                controller.setFriendChampionFilter(undefined);
-                onCloseFriend();
-              }
+              controller.setFriendChampionFilter(undefined);
+              onCloseFriend();
               controller.setSection(value as MatchSection);
             }}
             items={[
@@ -145,6 +154,24 @@ function MatchHistoryWorkspace(props: MatchHistoryPageProps) {
             ]}
           />
         </div>
+
+        {controller.section === "overview" && league?.account.puuid && <PlayerHistoryHeader
+          key={league.account.puuid}
+          profile={{
+            id: league.account.puuid,
+            gameName: league.account.gameName,
+            tagLine: league.account.tagLine,
+            profileIconId: league.account.profileIconId,
+            platformId: league.account.sgpServerId,
+            region: league.account.region,
+            isCurrentUser: true,
+            ranked: league.ranked,
+            championMastery: league.championMastery,
+          }}
+          matches={matches}
+          championFilter={controller.filters.championId}
+          championNames={championNames}
+        />}
 
         {controller.section === "overview" && <div className="match-overview-layout match-page-main">
           <MatchOverviewSidebar
@@ -185,7 +212,7 @@ function MatchHistoryWorkspace(props: MatchHistoryPageProps) {
             assets={league?.assets}
             championMastery={league?.championMastery}
             accountPuuid={league?.account.puuid}
-            encounters={controller.encounters}
+            recentMatches={controller.filteredMatches}
             championNames={championNames}
             championAliases={controller.championAliases}
             selectedChampionId={controller.filters.championId}
@@ -202,6 +229,7 @@ function MatchHistoryWorkspace(props: MatchHistoryPageProps) {
             {controller.visibleMatches.length
               ? <LiveMatchList
                 matches={controller.visibleMatches}
+                rosterHistory={controller.filteredMatches}
                 championNames={championNames}
                 expanded
                 onOpen={onOpen}
@@ -239,31 +267,21 @@ function MatchHistoryWorkspace(props: MatchHistoryPageProps) {
           </MatchHistoryPresentation>
         </div>}
 
-        {controller.section === "search" && (selectedFriend
-          ? <div className="summoner-player-detail">{friendDetailPanel}</div>
-          : <SummonerSearchWorkspace
-              region={controller.searchRegion}
-              query={controller.searchQuery}
-              searching={controller.searching}
-              error={controller.searchError}
-              results={controller.searchResults}
-              quickSummoners={controller.quickSummoners}
-              friendEntries={controller.friendEntries}
-              onRegionChange={(region) => {
-                invalidateCareerPrivacyCache(region);
-                controller.setSearchRegion(region);
-                controller.setSearchError("");
-                controller.setSearchResults([]);
-              }}
-              onQueryChange={(query) => {
-                controller.setSearchQuery(query);
-                controller.setSearchError("");
-                controller.setSearchResults([]);
-              }}
-              onSubmit={controller.submitSearch}
-              onOpenResult={controller.openSearchResult}
-              onOpenSummoner={controller.openQuickSummoner}
-            />)}
+        {controller.section === "search" && <Suspense fallback={<EmptyState title="正在加载玩家搜索"/>}>
+          {selectedFriend
+            ? selectedFriend.matchHistoryAvailable === false
+              ? <WeGameSearchPreview profile={selectedFriend} onBack={onCloseFriend}/>
+              : <div className="summoner-player-detail">{friendDetailPanel}</div>
+            : <SummonerSearchWorkspace
+                scope={controller.searchScope}
+                currentPlatform={controller.currentPlatform}
+                currentRegion={league?.account.region}
+                search={controller.search}
+                recent={controller.recentSearchPlayers}
+                onOpenResult={controller.openSearchResult}
+                onChangeRecent={controller.changeRecentSearchPlayer}
+              />}
+        </Suspense>}
 
         {controller.section === "friends" && (selectedFriend
           ? friendDetailPanel
@@ -271,13 +289,15 @@ function MatchHistoryWorkspace(props: MatchHistoryPageProps) {
               rankings={friendRankings}
               loading={friendRankingsLoading}
               error={friendRankingsError}
-              onRefresh={onRefreshFriendRankings}
+              onRefresh={() => onRefreshFriendRankings(true)}
               onSelect={(friend) => {
                 controller.rememberSummoner({
                   id: friend.id,
                   gameName: friend.gameName,
                   tagLine: friend.tagLine,
                   profileIconId: friend.profileIconId,
+                   region: friend.region,
+                   platformId: friend.platformId,
                   label: friendStatusLabel(friend),
                   availability: friend.availability,
                   gameStatus: friend.gameStatus,

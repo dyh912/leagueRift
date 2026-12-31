@@ -171,9 +171,9 @@ function abortError(): Error {
   return new DOMException("The request was aborted", "AbortError");
 }
 
-// 沿用 0.7.322 验证有效的并发护栏：后台任务不得导致搜索、
-// 排行或用户主动打开的对局详情出现卡顿。
-export const requestScheduler = new RequestScheduler(8, runtimeWorkBudget);
+// 平衡十人实时对局并发吞吐与后台保护：保持后台任务让渡优先级，
+// 同时放宽共享并发上限以消除对局身份、段位与摘要的排队阻塞。
+export const requestScheduler = new RequestScheduler(12, runtimeWorkBudget);
 runtimeWorkBudget.subscribe(() => requestScheduler.resume());
 
 function isDeferred(priority: RequestPriority) {

@@ -191,8 +191,25 @@ export function resolveRuneIcon(id: number): string | undefined {
   return getPerkIconCandidates(id)[0];
 }
 
+export function getProfileIconCandidates(id?: number): string[] {
+  const iconId = typeof id === "number" && Number.isFinite(id) && id >= 0 ? Math.trunc(id) : 29;
+  const fallbackIconId = 29;
+  return uniqueCandidates([
+    resolveGameDataAssetUri(`profile-icons/${iconId}.jpg`),
+    `${communityDragon()}/profile-icons/${iconId}.jpg`,
+    `https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/profile-icons/${iconId}.jpg`,
+    iconId !== fallbackIconId ? resolveGameDataAssetUri(`profile-icons/${fallbackIconId}.jpg`) : undefined,
+    iconId !== fallbackIconId ? `${communityDragon()}/profile-icons/${fallbackIconId}.jpg` : undefined,
+    "/leaguerift-icon.png",
+  ]);
+}
+
 export function resolveProfileIcon(id?: number): string {
-  return id ? `${communityDragon()}/profile-icons/${id}.jpg` : `${communityDragon()}/champion-icons/0.png`;
+  // 桌面端优先通过本地 LCU 资源协议加载召唤师头像，避免直连外网 CDragon 失败导致头像裂图。
+  if (typeof id === "number" && Number.isFinite(id) && id >= 0) {
+    return resolveGameDataAssetUri(`profile-icons/${Math.trunc(id)}.jpg`);
+  }
+  return resolveGameDataAssetUri("champion-icons/0.png");
 }
 
 /** 通过安全协议解析 LCU 资源路径，CDragon 资源交由现有解析器处理。 */

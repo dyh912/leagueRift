@@ -125,9 +125,28 @@
 .match-history-page .match-history-feed .match-cards .match-row {
   width: 100%;
   justify-self: stretch;
-  border: 1px solid rgba(255,255,255,.085);
-  border-left-width: 3px;
+  border: 1px solid var(--theme-panel-border, rgba(255,255,255,.085));
+  border-left: 3px solid color-mix(in srgb, var(--rift-loss, #e47a86) 88%, transparent);
   border-radius: 8px;
+}
+
+.match-history-page .match-history-feed .match-cards .match-row:has(.result.win) {
+  border-left-color: color-mix(in srgb, var(--rift-win, #77b9e8) 88%, transparent);
+}
+
+.match-history-page .match-history-feed .match-cards .match-row.match-skeleton-row {
+  border-left-color: var(--theme-panel-border, rgba(255,255,255,.12));
+}
+
+.match-history-page .history-pagination button {
+  border-color: var(--theme-control-border, rgba(255,255,255,.09));
+  color: var(--rift-primary-text, #e7eaf1);
+  background: var(--theme-control-bg, #282d38);
+}
+
+.match-history-page .history-pagination button:hover:not(:disabled) {
+  border-color: var(--theme-nav-active-border, rgba(97,232,255,.28));
+  background: rgb(var(--theme-accent-rgb, 97 232 255) / .18);
 }
 
 .match-history-page .match-history-feed .match-cards .match-loadout .items {

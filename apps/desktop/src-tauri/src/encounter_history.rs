@@ -2,6 +2,9 @@ use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
 use std::{fs, path::Path, sync::Mutex};
 
+#[path = "encounter_history/removal.rs"]
+mod removal;
+
 const MAX_PAGE_SIZE: i64 = 40;
 const RECENT_SUMMARY_SIZE: i64 = 40;
 
@@ -349,7 +352,7 @@ impl EncounterDatabase {
         let connection = self.lock_connection()?;
         let (last_met_at, total) = connection
             .query_row(
-                "SELECT MAX(last_met_at), COUNT(*) FROM encountered_games
+                "SELECT MAX(encountered_at), COUNT(*) FROM encountered_games
                  WHERE self_puuid = ?1 AND target_puuid = ?2",
                 params![self_puuid, target_puuid],
                 |row| Ok((row.get(0)?, row.get(1)?)),
@@ -379,11 +382,8 @@ impl EncounterDatabase {
     }
 
     pub fn delete_game(&self, id: i64) -> Result<bool, String> {
-        let connection = self.lock_connection()?;
-        let affected = connection
-            .execute("DELETE FROM encountered_games WHERE id = ?1", params![id])
-            .map_err(|error| error.to_string())?;
-        Ok(affected > 0)
+        let mut connection = self.lock_connection()?;
+        removal::delete_game(&mut connection, id).map_err(|error| error.to_string())
     }
 
     pub fn backfill_completed(&self, key: &str) -> Result<bool, String> {
@@ -452,7 +452,8 @@ fn record_games_locked(
                 .execute(
                     "INSERT OR IGNORE INTO encountered_games
                         (game_id, target_puuid, self_puuid, region, platform_id, queue_type, encountered_at)
-                     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+                     SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7
+                     WHERE NOT EXISTS (SELECT 1 FROM encounter_metadata WHERE metadata_key = ?8)",
                     params![
                         game_id,
                         participant.puuid,
@@ -461,10 +462,14 @@ fn record_games_locked(
                         input.platform_id,
                         input.queue_type,
                         input.encountered_at,
+                        removal::key(&input.self_puuid, &participant.puuid, &input.region, game_id),
                     ],
                 )
                 .map_err(|error| error.to_string())?;
-            inserted += i64::from(changed > 0);
+            if changed == 0 {
+                continue;
+            }
+            inserted += 1;
             transaction
                 .execute(
                     "INSERT INTO encountered_players

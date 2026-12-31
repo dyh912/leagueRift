@@ -324,7 +324,6 @@ fn normalize_friend_profile(friend: &Value) -> Option<FriendProfile> {
         .unwrap_or_else(|| "League Friend".to_owned());
     Some(FriendProfile {
         id,
-        summoner_id: int_field(friend, "summonerId").or_else(|| int_field(friend, "summoner_id")),
         game_name,
         tag_line: string_field(friend, "gameTag").or_else(|| string_field(friend, "tagLine")),
         profile_icon_id: int_field(friend, "icon").or_else(|| int_field(friend, "profileIconId")),
@@ -347,11 +346,13 @@ fn current_game_player_from_value(
         .or_else(|| int_field(value, "summoner_id"))
         .or_else(|| nested_player.and_then(|player| int_field(player, "summonerId")))
         .or_else(|| nested_player.and_then(|player| int_field(player, "summoner_id")));
+    // 只用 LCU 明确公开的 PUUID 查询战绩，匿名标识只保留英雄槽位。
     let raw_puuid = non_empty_string_field(value, "puuid")
         .or_else(|| nested_player.and_then(|player| non_empty_string_field(player, "puuid")))
-        .or_else(|| non_empty_string_field(value, "obfuscatedPuuid"))
-        .or_else(|| non_empty_string_field(value, "encryptedPuuid"));
-    if raw_puuid.is_none() && summoner_id.is_none() {
+        .filter(|puuid| is_resolved_public_puuid(puuid));
+    let shows_champion = ["championId", "championPickIntent"].iter()
+        .any(|field| int_field(value, field).is_some_and(|id| id > 0));
+    if raw_puuid.is_none() && summoner_id.is_none() && !shows_champion {
         return None;
     }
     let puuid = raw_puuid.unwrap_or_else(|| format!("unknown-{team_id}-{index}"));
@@ -638,16 +639,24 @@ fn current_game_player_stats(matches: &[RecentMatch]) -> Option<CurrentGamePlaye
     if matches.is_empty() {
         return None;
     }
-    let games = matches.len();
-    let wins = matches.iter().filter(|match_item| match_item.win).count();
+    let eligible: Vec<_> = matches
+        .iter()
+        .filter(|item| {
+            item.win_result.is_none()
+                && (item.game_type.is_empty() || item.game_type == "MATCHED_GAME")
+                && !matches!(item.queue_category, Some("bot" | "practice" | "custom"))
+        })
+        .collect();
+    let games = eligible.len();
+    let wins = eligible.iter().filter(|match_item| match_item.win).count();
     let sum_i64 =
-        |selector: fn(&RecentMatch) -> i64| -> i64 { matches.iter().map(selector).sum::<i64>() };
-    let average = |value: i64| value as f64 / games as f64;
+        |selector: fn(&RecentMatch) -> i64| -> i64 { eligible.iter().copied().map(selector).sum() };
+    let average = |value: i64| value as f64 / games.max(1) as f64;
     let kills = sum_i64(|match_item| match_item.kills);
     let deaths = sum_i64(|match_item| match_item.deaths);
     let assists = sum_i64(|match_item| match_item.assists);
     let champions = current_game_champion_usage(
-        matches
+        eligible
             .iter()
             .map(|match_item| (match_item.champion_id, match_item.win)),
     );
@@ -655,7 +664,7 @@ fn current_game_player_stats(matches: &[RecentMatch]) -> Option<CurrentGamePlaye
         games,
         wins,
         losses: games.saturating_sub(wins),
-        win_rate: wins as f64 / games as f64,
+        win_rate: wins as f64 / games.max(1) as f64,
         average_kda: (kills + assists) as f64 / deaths.max(1) as f64,
         average_kills: average(kills),
         average_deaths: average(deaths),
@@ -672,23 +681,47 @@ fn current_game_player_stats(matches: &[RecentMatch]) -> Option<CurrentGamePlaye
                 champion_id: match_item.champion_id,
                 queue_id: match_item.queue_id,
                 game_mode: match_item.game_mode.clone(),
+                game_type: match_item.game_type.clone(),
+                queue_category: match_item.queue_category,
                 map_id: match_item.map_id,
                 subteam_placement: match_item.subteam_placement,
                 team_position: match_item.team_position.clone(),
+                win_result: match_item.win_result,
                 win: match_item.win,
                 kills: match_item.kills,
                 deaths: match_item.deaths,
                 assists: match_item.assists,
                 damage_to_champions: match_item.damage_to_champions,
+                damage_taken: match_item.damage_taken,
+                healing: match_item.healing,
+                kill_participation: match_item.kill_participation,
+                damage_share: match_item.damage_share,
+                historical_team: match_item.historical_team.clone(),
                 creep_score: match_item.creep_score,
                 gold_earned: match_item.gold_earned,
                 duration_seconds: match_item.duration_seconds,
                 vision_score: match_item.vision_score,
+                solo_kills: match_item.solo_kills,
+                enemy_missing_pings: match_item.enemy_missing_pings,
                 spell_ids: match_item.spell_ids.clone(),
                 perk_ids: match_item.perk_ids.clone(),
                 primary_style_id: match_item.primary_style_id,
                 sub_style_id: match_item.sub_style_id,
                 started_at: match_item.started_at,
+                teammate_puuids: match_item
+                    .ally_roster
+                    .iter()
+                    .map(|entry| entry.puuid.trim())
+                    .filter(|value| !value.is_empty())
+                    .map(ToOwned::to_owned)
+                    .collect(),
+                opponent_puuids: match_item
+                    .enemy_roster
+                    .iter()
+                    .map(|entry| entry.puuid.trim())
+                    .filter(|value| !value.is_empty())
+                    .map(ToOwned::to_owned)
+                    .collect(),
             })
             .collect(),
     })
@@ -737,9 +770,31 @@ async fn fetch_match_summaries_range(
     end_index: usize,
     platform_id: Option<&str>,
 ) -> Result<Vec<RecentMatch>, BridgeError> {
+    fetch_match_summaries_range_with_tag(
+        client,
+        connection,
+        puuid,
+        beg_index,
+        end_index,
+        platform_id,
+        None,
+    )
+    .await
+}
+
+/** 按可选队列标签拉取战绩摘要列表，供实时对局与模拟分析优先按当前队列直查 SGP。 */
+async fn fetch_match_summaries_range_with_tag(
+    client: &Client,
+    connection: &LcuConnection,
+    puuid: &str,
+    beg_index: usize,
+    end_index: usize,
+    platform_id: Option<&str>,
+    queue_tag: Option<&str>,
+) -> Result<Vec<RecentMatch>, BridgeError> {
     // 战绩列表仅包含 Summary 摘要数据；完整对局载荷归属
     // get_match_detail 或显式详情预取路径。
-    fetch_matches_range_for_platform(
+    fetch_matches_range_for_platform_with_tag(
         client,
         connection,
         puuid,
@@ -747,6 +802,8 @@ async fn fetch_match_summaries_range(
         end_index,
         platform_id,
         Some(0),
+        queue_tag,
+        None,
     )
     .await
 }
@@ -760,24 +817,62 @@ async fn fetch_matches_range_for_platform(
     platform_id: Option<&str>,
     detail_limit: Option<usize>,
 ) -> Result<Vec<RecentMatch>, BridgeError> {
-    let count = end_index.saturating_sub(beg_index).saturating_add(1);
-    let (games, summary_source) = match fetch_sgp_match_history(
+    fetch_matches_range_for_platform_with_tag(
         client,
         connection,
         puuid,
         beg_index,
-        count,
+        end_index,
         platform_id,
+        detail_limit,
+        None,
+        None,
     )
     .await
-    {
+}
+
+async fn fetch_matches_range_for_platform_with_tag(
+    client: &Client,
+    connection: &LcuConnection,
+    puuid: &str,
+    beg_index: usize,
+    end_index: usize,
+    platform_id: Option<&str>,
+    detail_limit: Option<usize>,
+    queue_tag: Option<&str>,
+    ongoing_force_refresh: Option<bool>,
+) -> Result<Vec<RecentMatch>, BridgeError> {
+    let count = end_index.saturating_sub(beg_index).saturating_add(1);
+    let sgp_attempt = if let Some(force) = ongoing_force_refresh {
+        ongoing_history_window::read(client, connection, puuid, count, platform_id, queue_tag, force).await
+    } else {
+        fetch_sgp_match_history_with_tag(client, connection, puuid, beg_index, count, platform_id, queue_tag).await
+    };
+    // 若指定队列标签直查失败（如部分非标模式不被 SGP 标签支持），先回退无标签 SGP，再按需回退本机 LCU。
+    let sgp_result = match sgp_attempt {
+        Ok(games) => Ok(games),
+        Err(_) if queue_tag.is_some() => {
+            fetch_sgp_match_history_with_tag(
+                client,
+                connection,
+                puuid,
+                beg_index,
+                count,
+                platform_id,
+                None,
+            )
+            .await
+        }
+        Err(error) => Err(error),
+    };
+    let (games, summary_source) = match sgp_result {
         Ok(games) => (games, "sgp"),
         Err(sgp_error) if platform_id.is_none() => {
             let path = format!(
                 "/lol-match-history/v1/products/lol/{puuid}/matches?begIndex={beg_index}&endIndex={end_index}"
             );
             let history: Value = lcu_get(client, connection, &path).await?;
-            (extract_history_games(&history).ok_or(sgp_error)?, "lcu")
+            (take_history_games(history).ok_or(sgp_error)?, "lcu")
         }
         Err(error) => return Err(error),
     };
@@ -788,21 +883,12 @@ async fn fetch_matches_range_for_platform(
             let connection = connection.clone();
             let puuid = puuid.to_owned();
             async move {
-                let summary = summary
-                    .get("json")
-                    .and_then(|value| {
-                        value
-                            .as_str()
-                            .and_then(|json| serde_json::from_str::<Value>(json).ok())
-                            .or_else(|| value.is_object().then(|| value.clone()))
-                    })
-                    .unwrap_or(summary);
                 let should_load_detail = detail_limit.is_some_and(|limit| index < limit);
                 let (detailed, source) = match string_or_number_field(&summary, "gameId") {
                     Some(game_id) if should_load_detail => {
                         let path = format!("/lol-match-history/v1/games/{game_id}");
                         match lcu_get::<Value>(&client, &connection, &path).await {
-                            Ok(value) => (value, "lcu"),
+                            Ok(value) => (Arc::new(value), "lcu"),
                             Err(_) => (summary.clone(), summary_source),
                         }
                     }
@@ -810,7 +896,7 @@ async fn fetch_matches_range_for_platform(
                     None => (summary.clone(), summary_source),
                 };
                 normalize_match_with_source(&detailed, &puuid, source).map(|mut normalized| {
-                    if source != "sgp" {
+                    if source != "sgp" && summary_source == "sgp" {
                         apply_match_queue_metadata(&mut normalized, &summary, "sgp");
                         apply_sgp_recent_match_metadata(&mut normalized, &summary, &puuid);
                     }

@@ -48,27 +48,27 @@
     "meta meta meta meta roster";
   gap: 3px 12px;
   padding: 9px 42px 8px 14px;
-  border: 1px solid rgba(181,192,198,.1);
-  border-left: 4px solid rgba(119,185,232,.82);
+  border: 1px solid var(--theme-panel-border, rgba(181,192,198,.1));
+  border-left: 4px solid color-mix(in srgb, var(--rift-win, #77b9e8) 86%, transparent);
   background: var(--rift-card-win-bg);
   color: var(--rift-primary-text);
-  box-shadow: inset 0 1px rgba(255,255,255,.045), 0 10px 26px rgba(0,0,0,.18);
+  box-shadow: var(--glass-panel-shadow, inset 0 1px rgba(255,255,255,.045), 0 10px 26px rgba(0,0,0,.18));
   font-family: var(--font-ui);
   font-variant-numeric: tabular-nums;
 }
 .match-cards .match-row:has(.result.loss),
 .friend-match-feed .match-row:has(.result.loss) {
-  border-left-color: rgba(228,122,134,.86);
+  border-left-color: color-mix(in srgb, var(--rift-loss, #e47a86) 86%, transparent);
   background: var(--rift-card-loss-bg);
 }
 .match-cards .match-row.selected,
 .friend-match-feed .match-row.selected {
-  border-color: rgba(119,185,232,.45);
-  box-shadow: inset 0 1px rgba(255,255,255,.06), 0 14px 30px rgba(0,0,0,.24);
+  border-color: rgb(var(--theme-accent-rgb, 119 185 232) / .42);
+  box-shadow: var(--glass-hover-shadow, inset 0 1px rgba(255,255,255,.06), 0 14px 30px rgba(0,0,0,.24));
 }
 .match-cards .match-row:has(.result.loss).selected,
 .friend-match-feed .match-row:has(.result.loss).selected {
-  border-color: rgba(228,122,134,.48);
+  border-color: color-mix(in srgb, var(--rift-loss, #e47a86) 52%, transparent);
 }
 .match-cards .match-row:has(.augment-stack),
 .friend-match-feed .match-row:has(.augment-stack) {

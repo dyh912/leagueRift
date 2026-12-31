@@ -1,5 +1,6 @@
 .ongoing-game-page .current-match-board {
-  width: max-content;
+  width: 100%;
+  min-width: 0;
   max-width: none;
 }
 

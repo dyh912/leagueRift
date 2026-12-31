@@ -1,3 +1,4 @@
+import { RosterPlayerButton } from "./history-page/RosterPlayerButton";
 import { ItemDisplay } from "../game-data/display/ItemDisplay";
 import { SummonerSpellDisplay } from "../game-data/display/SummonerSpellDisplay";
 import { RunePageSummaryPopover } from "../game-data/display/RunePageSummaryPopover";
@@ -255,6 +256,7 @@ export function LiveMatchList({
   renderExpanded,
   onOpenPlayer,
   highlightPuuid,
+  rosterHistory,
   items,
   perks,
   spells,
@@ -268,6 +270,7 @@ export function LiveMatchList({
   renderExpanded?: (match: RecentMatch) => React.ReactNode;
   onOpenPlayer?: PlayerProfileOpener;
   highlightPuuid?: string;
+  rosterHistory?: RecentMatch[];
   items?: ReadonlyMap<number, GameDataMetadata>;
   perks?: ReadonlyMap<number, GameDataMetadata>;
   spells?: ReadonlyMap<number, GameDataMetadata>;
@@ -414,31 +417,15 @@ export function LiveMatchList({
       </div> : expanded && <div className="match-rosters" aria-label="双方阵容">
         <div className="ally-roster">
           <strong className="roster-label">我方</strong>
-          {allyRoster.map((player, index) => <button
-            type="button"
-            className={`match-roster-player ${isFocusedRosterPlayer(player) ? "current-player" : ""}`}
-            title={player.puuid ? `查看 ${player.gameName}${player.tagLine ? ` #${player.tagLine}` : ""} 的战绩` : player.gameName}
-            disabled={!player.puuid || !onOpenPlayer}
-            onClick={(event) => {
-              event.stopPropagation();
-              onOpenPlayer?.(player);
-            }}
-            key={`ally-${player.puuid || player.championId}-${index}`}
-          ><ChampionAssetImage id={player.championId} alt=""/><b>{player.gameName}</b></button>)}
+          {allyRoster.map((player, index) => <RosterPlayerButton key={`ally-${player.puuid || player.championId}-${index}`}
+            player={player} current={isFocusedRosterPlayer(player)} side="allyRoster" history={rosterHistory}
+            onOpenPlayer={onOpenPlayer} championNames={championNames}/>)}
         </div>
         <div className="enemy-roster">
           <strong className="roster-label">对方</strong>
-          {enemyRoster.map((player, index) => <button
-            type="button"
-            className={`match-roster-player ${isFocusedRosterPlayer(player) ? "current-player" : ""}`}
-            title={player.puuid ? `查看 ${player.gameName}${player.tagLine ? ` #${player.tagLine}` : ""} 的战绩` : player.gameName}
-            disabled={!player.puuid || !onOpenPlayer}
-            onClick={(event) => {
-              event.stopPropagation();
-              onOpenPlayer?.(player);
-            }}
-            key={`enemy-${player.puuid || player.championId}-${index}`}
-          ><ChampionAssetImage id={player.championId} alt=""/><b>{player.gameName}</b></button>)}
+          {enemyRoster.map((player, index) => <RosterPlayerButton key={`enemy-${player.puuid || player.championId}-${index}`}
+            player={player} current={isFocusedRosterPlayer(player)} side="enemyRoster" history={rosterHistory}
+            onOpenPlayer={onOpenPlayer} championNames={championNames}/>)}
         </div>
       </div>}
       {expanded && onOpen && <button

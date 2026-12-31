@@ -39,15 +39,7 @@ function normalizeGameMode(gameMode?: string): string {
 }
 
 function resolveMatchWinResult(match: CurrentGameRecentMatch, gameMode?: string): OngoingMatchWinResult {
-  const extra = match as CurrentGameRecentMatch & {
-    winResult?: string;
-    endOfGameResult?: string;
-    gameEndedInEarlySurrender?: boolean;
-    gameEndedInSurrender?: boolean;
-  };
-  const explicit = (extra.winResult ?? extra.endOfGameResult ?? "").toLowerCase();
-  if (explicit.includes("abort") || explicit.includes("terminated")) return "abort";
-  if (explicit.includes("remake")) return "remake";
+  if (match.winResult === "abort" || match.winResult === "remake") return match.winResult;
   if (normalizeGameMode(gameMode) === "PRACTICETOOL") return "na";
   return match.win ? "win" : "loss";
 }

@@ -49,6 +49,6 @@ export function useOpggAssistantData(context: OpggRequestContext | undefined, en
   const transitioning = Boolean(currentKey && result?.key !== currentKey);
   // 旧数据仅作为带标记的短暂刷新过渡；请求失败时不得继续
   // 充当新英雄的推荐数据。
-  const data = currentKey && !(transitioning && error) ? result?.data : undefined;
+  const data = currentKey && result?.context.mode === context?.mode && !(transitioning && error) ? result?.data : undefined;
   return { data, displayedContext: data ? result?.context : context, loading: loading || (transitioning && !error), transitioning, error, readyToApply: Boolean(data && !transitioning && !loading), retry: () => setRetryNonce((value) => value + 1) };
 }

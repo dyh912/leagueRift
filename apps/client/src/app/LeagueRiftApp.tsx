@@ -171,10 +171,17 @@ export function LeagueRiftApp() {
                 error: shell.leagueError,
                 championNames: shell.championNames,
                 onOpenMatches: () => navigateApp("matches"),
+                onOpenAchievements: () => navigateApp("achievements"),
                 onOpenDetail: (id) => void matchFlows.openMatch(id),
                 onReconnect: () => void shell.localLeagueRuntime.refreshLeague(),
                 onLaunchClient: shell.localLeagueRuntime.launch,
                 recentMatches: shell.recentMatches,
+              }}
+              achievements={{
+                league: shell.league,
+                recentMatches: shell.recentMatches,
+                scopeKey: shell.league?.account?.puuid,
+                onBack: () => navigateApp("overview"),
               }}
               ongoing={{
                 snapshot: shell.ongoingAnalysis.snapshot,
@@ -196,11 +203,6 @@ export function LeagueRiftApp() {
                 onOpenEncounterMatch: (gameId) => void matchFlows.openMatch(gameId),
                 matchSummary: shell.ongoingMatchSummary,
                 onCloseMatchSummary: matchFlows.closeOngoingMatchSummary,
-                onOpenFullMatch: (gameId, player, source) => {
-                  matchFlows.closeOngoingMatchSummary();
-                  if (player) matchFlows.selectMatchPlayer(player);
-                  void matchFlows.openMatch(gameId, player, source);
-                },
               }}
               matches={{
                 onAnalyze: (draft) => {
@@ -245,7 +247,6 @@ export function LeagueRiftApp() {
                 onRequestFriendJungleDetails: requestFriendJungleDetails,
                 onSelectFriend: (friend) => void matchFlows.selectFriend(friend),
                 onOpenPlayer: (player, context) => void matchFlows.selectMatchPlayer(player, context),
-                onSearchPlayer: (query, region) => matchFlows.searchAndSelectPlayer(query, region),
                 onCloseFriend: () => {
                   shell.friendHistoryRequestId.current += 1;
                   shell.setSelectedFriend(undefined);

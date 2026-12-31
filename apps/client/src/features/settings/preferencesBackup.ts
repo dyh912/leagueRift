@@ -13,7 +13,7 @@ export function exportPreferences(source: AppSettings) {
     ongoing: {
       enabled: ongoing.enabled, autoOpenPage: ongoing.autoOpenPage, matchCount: ongoing.matchCount,
       detailCount: ongoing.detailCount, queueScope: ongoing.queueScope, lobbyPrefetch: ongoing.lobbyPrefetch,
-      cacheTtlMinutes: ongoing.cacheTtlMinutes,
+      cacheTtlMinutes: ongoing.cacheTtlMinutes, premadeMatchThreshold: ongoing.premadeMatchThreshold,
       opgg: { enabled: ongoing.opgg.enabled, autoFollowPick: ongoing.opgg.autoFollowPick,
         region: ongoing.opgg.region, tier: ongoing.opgg.tier, flashPosition: ongoing.opgg.flashPosition },
     },

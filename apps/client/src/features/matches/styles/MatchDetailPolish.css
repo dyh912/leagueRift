@@ -44,19 +44,19 @@
 
 .match-history-page .match-detail-panel .detail-content {
   min-width: 0;
-  scrollbar-color: rgba(97, 232, 255, .35) transparent;
+  scrollbar-color: rgb(var(--theme-accent-rgb, 97 232 255) / .38) transparent;
 }
 
 .match-history-page .match-detail-panel .rune-player-card,
 .match-history-page .match-detail-panel .events-layout,
 .match-history-page .match-detail-panel .build-grid,
 .match-history-page .match-detail-panel .stats-view {
-  border-color: rgba(255, 255, 255, .08);
-  background: rgba(7, 12, 22, .42);
+  border-color: var(--theme-panel-border, rgba(255, 255, 255, .08));
+  background: rgb(var(--theme-panel-deep-rgb, 7 12 22) / var(--glass-panel-alpha-soft, .48));
 }
 
 .match-history-page .match-detail-panel .build-label {
-  color: #9ed8e8;
+  color: var(--primary, #9ed8e8);
   letter-spacing: .02em;
 }
 

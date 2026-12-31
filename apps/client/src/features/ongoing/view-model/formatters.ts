@@ -17,6 +17,9 @@ import {
   resolveCurrentPosition,
   type LanePosition,
 } from "../resolveCurrentPosition";
+import { strongPlayerScore, exceptionalPlayerScore } from "./playerScore";
+export { calcLeagueRiftScore } from "./playerScore";
+import { isOngoingAnalysisSample } from "../ongoingSummaryCache";
 import type { AkariScoreVM } from "../playerCardTags";
 import type {
   CurrentQueueWinRateVM,
@@ -33,7 +36,7 @@ type RankedEntry = NonNullable<CurrentGamePlayer["ranked"]>[number];
 export const teamOrderFallback: LanePosition[] = ["TOP", "JUNGLE", "MIDDLE", "BOTTOM", "UTILITY"];
 
 /** 默认展示的近期战绩条数上限 */
-export const defaultMatchHistoryVisibleCount = 50;
+export const defaultMatchHistoryVisibleCount = 200;
 
 /** 按位置排序时的标准权重表 */
 export const positionOrder: Record<LanePosition, number> = {
@@ -138,23 +141,10 @@ export function draftFloorText(participantId?: number): string | undefined {
 /** 按综合评分映射展示色调档位 */
 export function scoreTone(score: number, stats?: CurrentGamePlayerStats): ScoreTone {
   if (!stats) return "unknown";
-  if (score >= 26) return "hot";
-  if (score >= 22) return "good";
-  if (score >= 16) return "steady";
+  if (score >= exceptionalPlayerScore) return "hot";
+  if (score >= strongPlayerScore) return "good";
+  if (score >= 50) return "steady";
   return "cold";
-}
-
-/** 计算 LeagueRift 玩家近期战绩综合评分 */
-export function calcLeagueRiftScore(stats?: CurrentGamePlayerStats): number {
-  if (!stats) return 0;
-  const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
-  const kdaScore = Math.sqrt(Math.max(0, stats.averageKda)) * 3;
-  const winRateScore = (stats.winRate - 0.5) * 14;
-  const damageScore = clamp(stats.averageDamage / 26_000, 0, 1.2) * 8;
-  const goldScore = clamp(stats.averageGold / 14_000, 0, 1.1) * 4;
-  const csScore = clamp(stats.averageCs / 220, 0, 1.1) * 4;
-  const sampleScore = clamp(stats.games / 20, 0.25, 1) * 2;
-  return Math.max(0, Math.round((kdaScore + winRateScore + damageScore + goldScore + csScore + sampleScore) * 10) / 10);
 }
 
 /** 构造与评分标签系统兼容的分数摘要 */
@@ -162,15 +152,16 @@ export function buildAkariScore(score: number, stats?: CurrentGamePlayerStats): 
   if (!stats) return null;
   return {
     total: score,
-    outstanding: score >= 22,
-    extraordinary: score >= 26,
+    outstanding: stats.games >= 5 && score >= strongPlayerScore,
+    extraordinary: stats.games >= 8 && score >= exceptionalPlayerScore,
   };
 }
 
-function resultStreak(stats: CurrentGamePlayerStats | undefined, target: boolean): number {
+export function resultStreak(stats: CurrentGamePlayerStats | undefined, target: boolean): number {
   if (!stats) return 0;
   let streak = 0;
   for (const match of stats.recent) {
+    if (!isOngoingAnalysisSample(match)) continue;
     if (match.win !== target) break;
     streak += 1;
   }
@@ -296,7 +287,9 @@ export function toRecentMatchSummary(match: CurrentGameRecentMatch, snapshot: Cu
     queueId: match.queueId,
     mapId: match.mapId ?? snapshot.mapId ?? 11,
     gameMode: match.gameMode ?? snapshot.gameMode ?? "CLASSIC",
-    gameType: "MATCHED_GAME",
+    gameType: match.gameType || "MATCHED_GAME",
+    queueCategory: match.queueCategory,
+    winResult: match.winResult,
     teamPosition: match.teamPosition,
     championId: match.championId,
     win: match.win,
@@ -319,7 +312,7 @@ export function toRecentMatchSummary(match: CurrentGameRecentMatch, snapshot: Cu
     enemyChampionIds: [],
     allyRoster: [],
     enemyRoster: [],
-    durationSeconds: 0,
+    durationSeconds: match.durationSeconds ?? 0,
     startedAt: match.startedAt,
   };
 }
@@ -353,9 +346,9 @@ export function buildTags(
       tags.push(playerTag("missing", "战绩未返回", "warning", 70, "warning", "客户端或接口暂时没有返回该玩家近期战绩"));
     }
   } else {
-    if (score >= 26 && stats.games >= 8) {
+    if (score >= exceptionalPlayerScore && stats.games >= 8) {
       tags.push(playerTag("score-hot", "状态爆炸", "hero", 96, "success"));
-    } else if (score >= 22 && stats.games >= 5) {
+    } else if (score >= strongPlayerScore && stats.games >= 5) {
       tags.push(playerTag("score-good", "表现优秀", "success", 88, "success"));
     }
     if (winningStreak >= 3) tags.push(playerTag("win-streak", `${winningStreak} 连胜`, "success", 86, "success"));

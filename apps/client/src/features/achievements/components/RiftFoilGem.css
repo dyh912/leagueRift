@@ -1,0 +1,262 @@
+/* LeagueRift 无边框 7 阶晶石与 Rex 铝箔全息特效样式（严格限定 .lr-foil-gem-* 局部命名空间） */
+
+.lr-foil-gem-stage {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  perspective: 680px;
+}
+
+.lr-foil-gem-stage.is-king-float {
+  animation: lrFoilGemFloat 3.1s ease-in-out infinite;
+}
+
+.lr-foil-gem-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--lr-gem-rx, 0deg)) rotateY(var(--lr-gem-ry, 0deg));
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), filter 220ms ease;
+  will-change: transform;
+}
+
+.lr-foil-gem-wrap svg {
+  display: block;
+  overflow: visible;
+}
+
+/* 阶位递进光晕（严格无边框，仅晶石自身发光投影） */
+.lr-foil-gem-wrap.is-locked {
+  opacity: 0.56;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.38));
+}
+
+.lr-foil-gem-wrap.is-tier-bronze {
+  filter: drop-shadow(0 2px 5px rgba(217, 138, 78, 0.38));
+}
+
+.lr-foil-gem-wrap.is-tier-silver {
+  filter: drop-shadow(0 2px 6px rgba(203, 213, 225, 0.44));
+}
+
+.lr-foil-gem-wrap.is-tier-gold {
+  filter: drop-shadow(0 2px 8px rgba(250, 204, 21, 0.5));
+}
+
+.lr-foil-gem-wrap.is-tier-platinum {
+  filter: drop-shadow(0 2px 9px rgba(45, 212, 191, 0.55));
+}
+
+.lr-foil-gem-wrap.is-tier-diamond {
+  filter: drop-shadow(0 0 10px rgba(96, 165, 250, 0.65));
+}
+
+.lr-foil-gem-wrap.is-tier-master {
+  filter: drop-shadow(0 0 11px rgba(217, 70, 239, 0.72));
+}
+
+.lr-foil-gem-wrap.is-tier-king {
+  filter: drop-shadow(0 0 12px rgba(251, 191, 36, 0.82)) drop-shadow(0 0 22px rgba(56, 189, 248, 0.42));
+}
+
+/* 层 1：Rex 铝箔薄膜干涉全息层 */
+.lr-foil-gem__holo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: color-dodge;
+  opacity: var(--lr-foil-holo-opacity, 0.45);
+  background-size: 260% 260%;
+  background-position: var(--lr-gem-px, 50%) var(--lr-gem-py, 35%);
+  animation: lrFoilHoloDrift 5.4s ease-in-out infinite;
+}
+
+/* 层 2：液态金属斜向铝箔扫光带 */
+.lr-foil-gem__sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  mix-blend-mode: screen;
+}
+
+.lr-foil-gem__sheen::after {
+  content: "";
+  position: absolute;
+  inset: -32%;
+  background: linear-gradient(
+    108deg,
+    transparent 28%,
+    rgba(255, 255, 255, 0.14) 39%,
+    rgba(255, 255, 255, 0.88) 49%,
+    rgba(255, 255, 255, 0.18) 57%,
+    transparent 68%
+  );
+  animation: lrFoilSweep var(--lr-foil-speed, 3.6s) ease-in-out infinite;
+}
+
+/* 层 3：指针追光高光热点 */
+.lr-foil-gem__glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: overlay;
+  opacity: var(--lr-foil-glare-opacity, 0.62);
+  background: radial-gradient(
+    circle at var(--lr-gem-px, 50%) var(--lr-gem-py, 35%),
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(255, 255, 255, 0.24) 38%,
+    transparent 72%
+  );
+}
+
+/* 阶位递增式铝箔色谱与流光节奏 */
+.lr-foil-gem__holo.is-foil-bronze {
+  --lr-foil-holo-opacity: 0.24;
+  --lr-foil-sweep-opacity: 0.36;
+  --lr-foil-glare-opacity: 0.36;
+  --lr-foil-speed: 5.2s;
+  background-image: repeating-linear-gradient(125deg, #8c4a1d 0%, #f5ba82 24%, #6d3412 48%, #ffd8ad 72%, #8c4a1d 100%);
+}
+
+.lr-foil-gem__holo.is-foil-silver {
+  --lr-foil-holo-opacity: 0.34;
+  --lr-foil-sweep-opacity: 0.52;
+  --lr-foil-glare-opacity: 0.52;
+  --lr-foil-speed: 4.4s;
+  background-image: repeating-linear-gradient(120deg, #94a3b8 0%, #ffffff 20%, #cbd5e1 42%, #e0f2fe 64%, #64748b 100%);
+}
+
+.lr-foil-gem__holo.is-foil-gold {
+  --lr-foil-holo-opacity: 0.44;
+  --lr-foil-sweep-opacity: 0.64;
+  --lr-foil-glare-opacity: 0.62;
+  --lr-foil-speed: 3.9s;
+  background-image: repeating-linear-gradient(118deg, #b45309 0%, #fef08a 18%, #f59e0b 38%, #ffffff 52%, #fbbf24 72%, #b45309 100%);
+}
+
+.lr-foil-gem__holo.is-foil-platinum {
+  --lr-foil-holo-opacity: 0.56;
+  --lr-foil-sweep-opacity: 0.74;
+  --lr-foil-glare-opacity: 0.7;
+  --lr-foil-speed: 3.4s;
+  background-image: repeating-linear-gradient(115deg, #0d9488 0%, #99f6e4 18%, #38bdf8 36%, #e0f2fe 50%, #a7f3d0 68%, #818cf8 84%, #0d9488 100%);
+}
+
+.lr-foil-gem__holo.is-foil-diamond {
+  --lr-foil-holo-opacity: 0.68;
+  --lr-foil-sweep-opacity: 0.84;
+  --lr-foil-glare-opacity: 0.8;
+  --lr-foil-speed: 3.0s;
+  background-image: repeating-linear-gradient(112deg, #2563eb 0%, #67e8f9 16%, #ffffff 28%, #818cf8 44%, #c084fc 62%, #38bdf8 80%, #2563eb 100%);
+}
+
+.lr-foil-gem__holo.is-foil-master {
+  --lr-foil-holo-opacity: 0.78;
+  --lr-foil-sweep-opacity: 0.92;
+  --lr-foil-glare-opacity: 0.86;
+  --lr-foil-speed: 2.6s;
+  background-image: repeating-linear-gradient(110deg, #7e22ce 0%, #f0abfc 16%, #fde68a 30%, #e879f9 48%, #ffffff 58%, #38bdf8 74%, #a855f7 90%, #7e22ce 100%);
+}
+
+.lr-foil-gem__holo.is-foil-king {
+  --lr-foil-holo-opacity: 0.92;
+  --lr-foil-sweep-opacity: 1;
+  --lr-foil-glare-opacity: 0.95;
+  --lr-foil-speed: 2.2s;
+  background-image: repeating-linear-gradient(
+    108deg,
+    #ff4d6d 0%,
+    #ffd166 13%,
+    #ffffff 22%,
+    #38bdf8 34%,
+    #a855f7 48%,
+    #2dd4bf 62%,
+    #fef08a 76%,
+    #f43f5e 88%,
+    #ff4d6d 100%
+  );
+}
+
+/* 棱面微晶碎闪 */
+.lr-foil-gem__sparkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: lrFoilSparkle 2.1s ease-in-out infinite;
+}
+
+.lr-foil-gem__sparkle.is-d2 {
+  animation-delay: 0.65s;
+  animation-duration: 1.75s;
+}
+
+.lr-foil-gem__sparkle.is-d3 {
+  animation-delay: 1.25s;
+  animation-duration: 2.35s;
+}
+
+@keyframes lrFoilSweep {
+  0% {
+    transform: translateX(-120%) skewX(-24deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: var(--lr-foil-sweep-opacity, 0.72);
+  }
+  56% {
+    opacity: var(--lr-foil-sweep-opacity, 0.72);
+  }
+  78% {
+    transform: translateX(135%) skewX(-24deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(135%) skewX(-24deg);
+    opacity: 0;
+  }
+}
+
+@keyframes lrFoilHoloDrift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes lrFoilSparkle {
+  0%, 100% {
+    opacity: 0.2;
+    transform: scale(0.76);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+}
+
+@keyframes lrFoilGemFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-2.5px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lr-foil-gem-stage.is-king-float,
+  .lr-foil-gem__holo,
+  .lr-foil-gem__sheen::after,
+  .lr-foil-gem__sparkle {
+    animation: none;
+  }
+}

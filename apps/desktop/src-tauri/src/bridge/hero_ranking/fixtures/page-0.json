@@ -1,0 +1,187 @@
+{
+  "result": {
+    "error_code": 0
+  },
+  "ranks": [
+    {
+      "rank": 1,
+      "area": 1,
+      "exp": 128420,
+      "icon_id": 1,
+      "name": "玩家1#11111",
+      "total": 200,
+      "win": 100
+    },
+    {
+      "rank": 2,
+      "area": 1,
+      "exp": 128419,
+      "icon_id": 1,
+      "name": "玩家2#11111",
+      "total": 200,
+      "win": 100
+    },
+    {
+      "rank": 3,
+      "area": 1,
+      "exp": 128418,
+      "icon_id": 1,
+      "name": "玩家3#11111",
+      "total": 200,
+      "win": 100
+    },
+    {
+      "rank": 4,
+      "area": 1,
+      "exp": 128417,
+      "icon_id": 1,
+      "name": "玩家4#11111",
+      "total": 200,
+      "win": 100
+    },
+    {
+      "rank": 5,
+      "area": 1,
+      "exp": 128416,
+      "icon_id": 1,
+      "name": "玩家5#11111",
+      "total": 200,
+      "win": 100
+    },
+    {
+      "rank": 6,
+      "area": 1,
+      "exp": 128415,
+      "icon_id": 1,
+      "name": "玩家6#11111",
+      "total": 200,
+      "win": 100
+    },
+    {
+      "rank": 7,
+      "area": 1,
+      "exp": 128414,
+      "icon_id": 1,
+      "name": "玩家7#11111",
+      "total": 200,
+      "win": 100
+    },
+    {
+      "rank": 8,
+      "area": 1,
+      "exp": 128413,
+      "icon_id": 1,
+      "name": "玩家8#11111",
+      "total": 200,
+      "win": 100
+    },
+    {
+      "rank": 9,
+      "area": 1,
+      "exp": 128412,
+      "icon_id": 1,
+      "name": "玩家9#11111",
+      "total": 200,
+      "win": 100
+    },
+    {
+      "rank": 10,
+      "area": 1,
+      "exp": 128411,
+      "icon_id": 1,
+      "name": "玩家10#11111",
+      "total": 200,
+      "win": 100
+    },
+    {
+      "rank": 11,
+      "area": 1,
+      "exp": 128410,
+      "icon_id": 1,
+      "name": "玩家11#11111",
+      "total": 200,
+      "win": 100
+    },
+    {
+      "rank": 12,
+      "area": 1,
+      "exp": 128409,
+      "icon_id": 1,
+      "name": "玩家12#11111",
+      "total": 200,
+      "win": 100
+    },
+    {
+      "rank": 13,
+      "area": 1,
+      "exp": 128408,
+      "icon_id": 1,
+      "name": "玩家13#11111",
+      "total": 200,
+      "win": 100
+    },
+    {
+      "rank": 14,
+      "area": 1,
+      "exp": 128407,
+      "icon_id": 1,
+      "name": "玩家14#11111",
+      "total": 200,
+      "win": 100
+    },
+    {
+      "rank": 15,
+      "area": 1,
+      "exp": 128406,
+      "icon_id": 1,
+      "name": "玩家15#11111",
+      "total": 200,
+      "win": 100
+    },
+    {
+      "rank": 16,
+      "area": 1,
+      "exp": 128405,
+      "icon_id": 1,
+      "name": "玩家16#11111",
+      "total": 200,
+      "win": 100
+    },
+    {
+      "rank": 17,
+      "area": 1,
+      "exp": 128404,
+      "icon_id": 1,
+      "name": "玩家17#11111",
+      "total": 200,
+      "win": 100
+    },
+    {
+      "rank": 18,
+      "area": 1,
+      "exp": 128403,
+      "icon_id": 1,
+      "name": "玩家18#11111",
+      "total": 200,
+      "win": 100
+    },
+    {
+      "rank": 19,
+      "area": 1,
+      "exp": 128402,
+      "icon_id": 1,
+      "name": "玩家19#11111",
+      "total": 200,
+      "win": 100
+    },
+    {
+      "rank": 20,
+      "area": 1,
+      "exp": 128401,
+      "icon_id": 1,
+      "name": "玩家20#11111",
+      "total": 200,
+      "win": 100
+    }
+  ]
+}

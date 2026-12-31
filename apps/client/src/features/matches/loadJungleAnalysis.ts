@@ -47,7 +47,7 @@ export async function loadJungleAnalysis(options: {
       if (fetched.length < count || (offset > count && summaries.length === previousCount)) break;
     }
   }
-  const diagnostics = { ...emptyJungleDiagnostics(), summariesLoaded: summaries.length, jungleSummaryCount: summaries.filter(isJungleSummary).length };
+  const diagnostics = { ...emptyJungleDiagnostics(), detailLimit: limit, summariesLoaded: summaries.length, jungleSummaryCount: summaries.filter(isJungleSummary).length };
   const details: MatchDetail[] = [];
   let detailRequests = 0, timelineRequests = 0;
   const ids = jungleDetailIdsFromMatches(summaries, limit, options.scope);

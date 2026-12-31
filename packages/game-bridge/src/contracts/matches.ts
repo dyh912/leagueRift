@@ -42,6 +42,9 @@ export interface QueueMetadata {
 
 /** 标准化后的单场近期战绩摘要 */
 export interface RecentMatch {
+  damageTaken?: number;
+  healing?: number;
+  winResult?: "remake" | "abort";
   gameId: string;
   historySource?: "lcu" | "sgp";
   queueId: number;
@@ -74,6 +77,8 @@ export interface RecentMatch {
   damageToChampions: number;
   goldEarned: number;
   visionScore: number;
+  soloKills?: number;
+  enemyMissingPings?: number;
   spellIds: number[];
   perkIds: number[];
   augmentIds: number[];

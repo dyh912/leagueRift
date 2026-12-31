@@ -53,6 +53,14 @@ function campEntries(data: JunglePreferenceData): CampEntry[] {
   return entries;
 }
 
+function campPercentBreakdown(counts: Record<JungleCamp, number>, total: number): string {
+  return JUNGLE_CAMPS
+    .filter((camp) => counts[camp] > 0)
+    .sort((left, right) => counts[right] - counts[left])
+    .map((camp) => `${JUNGLE_CAMP_LABELS[camp]}开 ${Math.round((counts[camp] / Math.max(1, total)) * 100)}%`)
+    .join("，");
+}
+
 function countText(count: number, total: number): string {
   return `${count} 次 · ${Math.round((count / Math.max(1, total)) * 100)}%`;
 }
@@ -125,39 +133,52 @@ export function FirstClearAndGankSummary({ data }: { data: JunglePreferenceData 
         ["normal-start-dot", "常规开"], ["invade-start-dot", "入侵开"],
         ["level3-kill-x", "3级抓"], ["level4-kill-x", "4级抓"],
       ].map(([icon, label]) => <span key={icon}><img src={jungleAsset(`markers/${icon}.svg`)} alt=""/>{label}</span>)}</div>
-      {(["blue", "red"] as const).map((sideKey) => {
-        const detail = data.firstClearDetail[sideKey];
-        const sideLabel = sideKey === "blue" ? "蓝色方" : "红色方";
-        const level3 = data.earlyGankDetail[sideKey]?.level3 ?? 0;
-        const level4 = data.earlyGankDetail[sideKey]?.level4 ?? 0;
-        const games = data.earlyGankDetail[sideKey]?.games ?? 0;
-        const own = detail ? JUNGLE_CAMPS.reduce((sum, camp) => sum + detail.own[camp], 0) : 0;
-        const invade = detail ? JUNGLE_CAMPS.reduce((sum, camp) => sum + detail.invade[camp], 0) : 0;
-        const firstCamp = detail
-          ? JUNGLE_CAMPS.slice().sort((left, right) => detail.own[right] - detail.own[left])[0]
-          : undefined;
-        return <div className="jungle-clear-side" key={sideKey}>
-          <span className={`jungle-side-label ${sideKey}`}>{sideLabel}</span>
-          <div className="jungle-clear-side-body">
-            <span className="jungle-clear-own">
-              {!detail || !own
-                ? "无常规开样本"
-                : firstCamp && detail.own[firstCamp] === own
-                  ? `${JUNGLE_CAMP_LABELS[firstCamp]}开 ${Math.round((own / detail.games) * 100)}%`
-                  : `常规开 ${Math.round((own / detail.games) * 100)}%`}
-            </span>
-            {detail && invade > 0 && <span className="jungle-clear-invade">
-              入侵开 {Math.round((invade / detail.games) * 100)}%
-            </span>}
-            <span className="jungle-clear-gank level3">
-              {games ? `3 级抓 ${level3} / ${games} 局` : "无 3 级抓样本"}
-            </span>
-            <span className="jungle-clear-gank level4">
-              {games ? `4 级抓 ${level4} / ${games} 局` : "无 4 级抓样本"}
-            </span>
-          </div>
-        </div>;
-      })}
+
+      <div className="jungle-clear-group">
+        <div className="jungle-summary-title">首清</div>
+        {(["blue", "red"] as const).map((sideKey) => {
+          const detail = data.firstClearDetail[sideKey];
+          const sideLabel = sideKey === "blue" ? "蓝色方" : "红色方";
+          const own = detail ? JUNGLE_CAMPS.reduce((sum, camp) => sum + detail.own[camp], 0) : 0;
+          const invade = detail ? JUNGLE_CAMPS.reduce((sum, camp) => sum + detail.invade[camp], 0) : 0;
+          const ownDetail = detail && own ? campPercentBreakdown(detail.own, own) : "";
+          const invadeDetail = detail && invade ? campPercentBreakdown(detail.invade, invade) : "";
+          return <div className="jungle-clear-side-row" key={`clear-${sideKey}`}>
+            <span className="jungle-side-badge" data-side={sideKey}><i className="jungle-side-dot" aria-hidden="true"/>{sideLabel}</span>
+            <div className="jungle-clear-side-body">
+              <span className="jungle-clear-own">
+                {!detail || !own
+                  ? "无常规开样本"
+                  : `常规开 ${Math.round((own / detail.games) * 100)}%${ownDetail ? `（${ownDetail}）` : ""}`}
+              </span>
+              {detail && invade > 0 && <span className="jungle-clear-invade">
+                入侵开 {Math.round((invade / detail.games) * 100)}%{invadeDetail ? `（${invadeDetail}）` : ""}
+              </span>}
+            </div>
+          </div>;
+        })}
+      </div>
+
+      <div className="jungle-clear-group">
+        <div className="jungle-summary-title">前期抓人</div>
+        {(["blue", "red"] as const).map((sideKey) => {
+          const sideLabel = sideKey === "blue" ? "蓝色方" : "红色方";
+          const level3 = data.earlyGankDetail[sideKey]?.level3 ?? 0;
+          const level4 = data.earlyGankDetail[sideKey]?.level4 ?? 0;
+          const games = data.earlyGankDetail[sideKey]?.games ?? 0;
+          return <div className="jungle-clear-side-row" key={`gank-${sideKey}`}>
+            <span className="jungle-side-badge" data-side={sideKey}><i className="jungle-side-dot" aria-hidden="true"/>{sideLabel}</span>
+            <div className="jungle-clear-side-body">
+              <span className="jungle-clear-gank level3">
+                {games ? `3 级抓 ${level3} / ${games} 局` : "无 3 级抓样本"}
+              </span>
+              <span className="jungle-clear-gank level4">
+                {games ? `4 级抓 ${level4} / ${games} 局` : "无 4 级抓样本"}
+              </span>
+            </div>
+          </div>;
+        })}
+      </div>
     </div>
   </div>;
 }

@@ -5,6 +5,8 @@ import type {
   CurrentGameTeam,
 } from "@leaguerift/game-bridge";
 import { positionName } from "../../game-data";
+import { calcLeagueRiftScore, resultStreak, scoreTone } from "./view-model/formatters";
+import { exceptionalPlayerScore, strongPlayerScore } from "./view-model/playerScore";
 import {
   average,
   normalizeLane,
@@ -43,40 +45,6 @@ const positionOrder: Record<string, number> = {
   UTILITY: 5,
 };
 
-function clamp(value: number, min: number, max: number) {
-  return Math.max(min, Math.min(max, value));
-}
-
-function scoreTone(score: number, stats?: CurrentGamePlayerStats): ScoreTone {
-  if (!stats) return "unknown";
-  if (score >= 26) return "hot";
-  if (score >= 22) return "good";
-  if (score >= 16) return "steady";
-  return "cold";
-}
-
-function calcLeagueRiftScore(stats?: CurrentGamePlayerStats) {
-  if (!stats) return 0;
-  const kdaScore = Math.sqrt(Math.max(0, stats.averageKda)) * 3;
-  const winRateScore = (stats.winRate - 0.5) * 14;
-  const damageScore = clamp(stats.averageDamage / 26_000, 0, 1.2) * 8;
-  const goldScore = clamp(stats.averageGold / 14_000, 0, 1.1) * 4;
-  const csScore = clamp(stats.averageCs / 220, 0, 1.1) * 4;
-  const sampleScore = clamp(stats.games / 20, 0.25, 1) * 2;
-  const total = kdaScore + winRateScore + damageScore + goldScore + csScore + sampleScore;
-  return Math.max(0, Math.round(total * 10) / 10);
-}
-
-function resultStreak(stats: CurrentGamePlayerStats | undefined, target: boolean) {
-  if (!stats) return 0;
-  let streak = 0;
-  for (const match of stats.recent) {
-    if (match.win !== target) break;
-    streak += 1;
-  }
-  return streak;
-}
-
 function recentForm(stats?: CurrentGamePlayerStats) {
   return stats?.recent.length
     ? stats.recent.slice(0, 5).map((match) => (match.win ? "W" : "L")).join("")
@@ -100,9 +68,9 @@ export function buildPlayerInsight(player: CurrentGamePlayer): PlayerInsight {
   if (!stats) {
     tags.push(playerTag("missing", "战绩未返回", "warning", 70, "客户端或接口暂时没有返回该玩家近期战绩"));
   } else {
-    if (score >= 26 && stats.games >= 8) {
+    if (score >= exceptionalPlayerScore && stats.games >= 8) {
       tags.push(playerTag("score-hot", "状态爆炸", "special", 96));
-    } else if (score >= 22 && stats.games >= 5) {
+    } else if (score >= strongPlayerScore && stats.games >= 5) {
       tags.push(playerTag("score-good", "表现优秀", "success", 88));
     }
     if (winningStreak >= 3) tags.push(playerTag("win-streak", `${winningStreak} 连胜`, "success", 86));
@@ -154,7 +122,7 @@ export function buildTeamInsight(team: CurrentGameTeam, snapshot: CurrentGameSna
   }
   if (averageWinRate !== undefined && averageWinRate >= 0.6) tags.push(playerTag("team-win", "队伍近期胜率高", "success", 84));
   if (averageWinRate !== undefined && averageWinRate <= 0.45) tags.push(playerTag("team-low", "队伍状态偏低", "warning", 82));
-  if (averageScore !== undefined && averageScore >= 22) tags.push(playerTag("team-score", "整体评分较高", "success", 78));
+  if (averageScore !== undefined && averageScore >= strongPlayerScore) tags.push(playerTag("team-score", "整体评分较高", "success", 78));
   if (corePlayer?.stats && corePlayer.stats.averageDamage >= 24_000) tags.push(playerTag("team-core", `输出核心 ${corePlayer.gameName}`, "info", 66));
   if (playersWithStats.length < team.players.length) tags.push(playerTag("team-partial", "部分数据缺失", "warning", 48));
 

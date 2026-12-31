@@ -1,5 +1,6 @@
-import { HeroRankingCard } from "../hero-ranking/HeroRankingCard";
-import "../hero-ranking/heroRanking.css";
+import { createPortal } from "react-dom";
+import { RecentPlayers } from "./history-page/RecentPlayers";
+import { PlayerHistoryHeader } from "./history-page/PlayerHistoryHeader";
 import type { OngoingAnalysisDraft } from "../ongoing/analysisDraft";
 import { PlayerJunglePreferenceCard } from "./PlayerJunglePreferenceCard";
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
@@ -7,24 +8,18 @@ import type {
   EncounterPage,
   FriendRankingEntry,
   GameDataMetadata,
-  HeroRankingResult,
   MatchCoreDetail,
   MatchDetail,
   MatchRosterPlayer,
   RecentMatch,
 } from "@leaguerift/game-bridge";
-import { getHeroRankings } from "../../bridge";
 import {
   championName,
-  profileIcon,
   hasPositiveAugmentIds,
   queueCategory,
   queueRanked,
-  rankedEmblem,
-  rankedTierName,
 } from "../../game-data";
 import { LiveMatchList, MatchListSkeleton } from "./LiveMatchList";
-import { CopyRiotIdButton } from "./CopyRiotIdButton";
 import type { JungleAnalysisByPuuid } from "./jungleAnalysisService";
 import {
   PlayerAssetsSummary,
@@ -37,40 +32,14 @@ import { resolvePlayerAssetServerId } from "./playerAssetPlatform";
 import { MatchOverviewSummary } from "./MatchOverviewSummary";
 import { UiSelect } from "../../ui/UiSelect";
 import { EncounteredGames } from "../encounters/EncounteredGames";
-import { buildHeroRankingCandidateIds } from "../hero-ranking/heroRankingCandidates";
 import { PlayerLiveGameCard } from "../player-live/PlayerLiveGameCard";
 import { isLikelyPuuid } from "../player-live/usePlayerLiveGame";
 import { filterPlayerHistoryMatches, type PlayerHistoryOpenContext, type PlayerHistoryOpener } from "./playerHistoryOpenContext";
 import { PlayerHistoryPositionFilter } from "./PlayerHistoryPositionFilter";
 
-function FriendProfileIcon({ profileIconId }: { profileIconId?: number }) {
-  const hasProfileIcon = Number.isSafeInteger(profileIconId) && (profileIconId ?? 0) > 0;
-  const source = profileIcon(hasProfileIcon ? profileIconId! : 1);
-  const fallback = profileIcon(1);
-  return <img
-    src={source}
-    loading="lazy"
-    decoding="async"
-    alt=""
-    onError={(event) => {
-      const image = event.currentTarget;
-      if (image.dataset.fallbackApplied === "true" || image.src === fallback) {
-        image.style.visibility = "hidden";
-        return;
-      }
-      image.dataset.fallbackApplied = "true";
-      image.src = fallback;
-    }}
-  />;
-}
-
 const MatchDetailPanel = lazy(() => import("./MatchDetailPanel").then((module) => ({ default: module.MatchDetailPanel })));
 
 type JungleRequest = import("./jungleAnalysisRuntime").JungleRequest;
-
-function rank(friend: FriendRankingEntry, queue: "RANKED_SOLO_5x5" | "RANKED_FLEX_SR") {
-  return friend.ranked.find((entry) => entry.queue === queue && entry.tier !== "NA");
-}
 
 function mergeMatchDetails(details: MatchDetail[], selected?: MatchCoreDetail | MatchDetail): MatchDetail[] {
   if (!selected?.gameId || !("timeline" in selected)) return details;
@@ -80,31 +49,6 @@ function mergeMatchDetails(details: MatchDetail[], selected?: MatchCoreDetail | 
 function isHextechAramMatch(match: RecentMatch): boolean {
   return match.queueId === 2400
     || ((match.mapId === 12 || match.gameMode.toUpperCase() === "ARAM") && hasPositiveAugmentIds(match.augmentIds));
-}
-
-function RankCard({
-  friend,
-  queue,
-  label,
-}: {
-  onAnalyze?: (draft: OngoingAnalysisDraft) => void;
-  friend: FriendRankingEntry;
-  queue: "RANKED_SOLO_5x5" | "RANKED_FLEX_SR";
-  label: string;
-}) {
-  const entry = rank(friend, queue);
-  const hasLosses = entry?.losses != null;
-  const games = hasLosses ? entry.wins + entry.losses! : 0;
-  const winRate = games ? Math.round(entry!.wins / games * 100) : null;
-  const record = entry
-    ? hasLosses
-      ? `${entry.wins} 胜 ${entry.losses} 负 · ${winRate}%`
-      : `${entry.wins} 胜 · 负场数据暂不可用`
-    : "";
-  return <article className="friend-detail-rank">
-    {rankedEmblem(entry?.tier) ? <img src={rankedEmblem(entry?.tier)} loading="lazy" decoding="async" alt=""/> : <i/>}
-    <div><span>{label}</span><strong>{entry ? `${rankedTierName(entry.tier)}${entry.division && entry.division !== "NA" ? ` ${entry.division}` : ""}` : "未定级"}</strong><small>{entry ? `${entry.leaguePoints} LP · ${record}` : "暂无本赛季排位数据"}</small></div>
-  </article>;
 }
 
 export function FriendDetailPanel({
@@ -179,25 +123,25 @@ export function FriendDetailPanel({
   const [mode, setMode] = useState<"all" | "ranked" | "solo" | "flex" | "aram" | "hextech-aram" | "arena" | "urf" | "one-for-all" | "ultimate-spellbook" | "nexus-blitz" | "swarm">("all");
   const [championFilter, setChampionFilter] = useState<number | undefined>(initialChampionId);
   const [positionFilter, setPositionFilter] = useState<string | undefined>(initialPosition);
+  const [encounterGameId, setEncounterGameId] = useState<string>();
   const [expandedFriendGameId, setExpandedFriendGameId] = useState<string>();
   const [profileExtra, setProfileExtra] = useState<FriendRankingEntry>();
   const [profileExtraLoading, setProfileExtraLoading] = useState(false);
-  const [heroRankingExpanded, setHeroRankingExpanded] = useState(false);
-  const [heroRanking, setHeroRanking] = useState<HeroRankingResult[]>([]);
-  const [heroRankingLoading, setHeroRankingLoading] = useState(false);
   const [careerPrivacy, setCareerPrivacy] = useState(() => careerPrivacyStateFromProfile(friend));
   useEffect(() => {
-    setHeroRankingExpanded(false);
-    setHeroRanking([]);
     setMode("all");
     setChampionFilter(initialChampionId);
     setPositionFilter(initialPosition);
   }, [friend.id, initialChampionId, initialPosition, playerHistoryOpenContext]);
   useEffect(() => {
     setExpandedFriendGameId(undefined);
+    setEncounterGameId(undefined);
   }, [friend.id]);
   useEffect(() => {
-    if (!selectedGameId) setExpandedFriendGameId(undefined);
+    if (!selectedGameId) {
+      setExpandedFriendGameId(undefined);
+      setEncounterGameId(undefined);
+    }
   }, [selectedGameId]);
   useEffect(() => {
     setProfileExtra(undefined);
@@ -261,61 +205,20 @@ export function FriendDetailPanel({
     || (mode === "swarm" && ([1810, 1820, 1830, 1840].includes(match.queueId) || match.gameMode.toUpperCase() === "STRAWBERRY"))
   ), [matches, mode]);
   const visibleMatches = useMemo(() => filterPlayerHistoryMatches(modeMatches, { championId: championFilter, position: positionFilter }), [championFilter, positionFilter, modeMatches]);
-  const heroRankingChampionIds = useMemo(
-    () => buildHeroRankingCandidateIds(
-      matches.slice(0, 20).map((match) => match.championId),
-      enrichedFriend.championMastery?.topChampions.slice(0, 8).map((entry) => entry.championId),
-      { currentChampionId: championFilter },
-    ),
-    [championFilter, enrichedFriend.championMastery, matches],
-  );
-  useEffect(() => {
-    if (!heroRankingExpanded) return;
-    if (!heroRankingChampionIds.length) {
-      setHeroRanking([]);
-      setHeroRankingLoading(false);
-      return;
-    }
-    let cancelled = false;
-    setHeroRanking([]);
-    setHeroRankingLoading(true);
-    void getHeroRankings({
-      gameName: enrichedFriend.gameName,
-      tagLine: enrichedFriend.tagLine,
-      championIds: heroRankingChampionIds,
-      region: enrichedFriend.region,
-      platformId: enrichedFriend.platformId,
-    }).then((result) => {
-      if (!cancelled) setHeroRanking(result);
-    }).catch(() => {
-      if (!cancelled) setHeroRanking([{ status: "unavailable", source: "wegame", championId: heroRankingChampionIds[0], placements: [], reason: "upstream" }]);
-    }).finally(() => {
-      if (!cancelled) setHeroRankingLoading(false);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [heroRankingExpanded, enrichedFriend.gameName, enrichedFriend.platformId, enrichedFriend.region, enrichedFriend.tagLine, heroRankingChampionIds]);
   const openFriendMatch = (gameId: string) => {
     setExpandedFriendGameId((current) => current === gameId ? undefined : gameId);
     onOpenMatch(gameId);
   };
   const closeFriendMatchDetail = () => {
     setExpandedFriendGameId(undefined);
+    setEncounterGameId(undefined);
     onCloseDetail();
   };
 
   return <div className="friend-detail-page">
     <button type="button" className="friend-detail-back" onClick={onBack}>{backLabel ?? "‹ 返回好友排行榜"}</button>
-    <section className="friend-detail-hero">
-      <div className="friend-detail-identity">
-        <FriendProfileIcon key={`${enrichedFriend.id}:${enrichedFriend.profileIconId ?? "default"}`} profileIconId={enrichedFriend.profileIconId}/>
-        <div><span>{enrichedFriend.isCurrentUser ? "当前账号" : enrichedFriend.gameStatus || "League 好友"}</span><h2>{enrichedFriend.gameName}<CopyRiotIdButton gameName={enrichedFriend.gameName} tagLine={enrichedFriend.tagLine}/></h2><p>{enrichedFriend.tagLine ? `#${enrichedFriend.tagLine}` : "国服召唤师"}</p></div>
-      </div>
-      <HeroRankingCard results={heroRanking} loading={heroRankingLoading} championNames={championNames} expanded={heroRankingExpanded} onToggle={() => setHeroRankingExpanded((value) => !value)}/>
-      <RankCard friend={enrichedFriend} queue="RANKED_SOLO_5x5" label="单双排"/>
-      <RankCard friend={enrichedFriend} queue="RANKED_FLEX_SR" label="灵活排位"/>
-    </section>
+    <PlayerHistoryHeader key={enrichedFriend.id} profile={enrichedFriend} matches={matches}
+      championNames={championNames} championFilter={championFilter}/>
     {isLikelyPuuid(enrichedFriend.id) && <PlayerLiveGameCard
       puuid={enrichedFriend.id}
       platformId={enrichedFriend.platformId ?? sgpServerId}
@@ -373,6 +276,7 @@ export function FriendDetailPanel({
           loading={profileExtraLoading}
           emptyMessage="该玩家暂未返回英雄点数数据"
         />
+        <RecentPlayers matches={visibleMatches} owner={friend.id} onOpenPlayer={onOpenPlayer}/>
         <PlayerAssetsSummary
           summary={playerAssets.summary}
           status={playerAssets.status}
@@ -380,19 +284,43 @@ export function FriendDetailPanel({
           emptyMessage="该玩家暂未返回资产数据。"
           onRefresh={playerAssets.refresh}
         />
-        {encounterPage && encounterPage.total > 0 && onEncounterPageChange && onOpenEncounterMatch && <EncounteredGames
+        {!friend.isCurrentUser && onEncounterPageChange && onOpenEncounterMatch && <EncounteredGames
+          key={friend.id}
           page={encounterPage}
           loading={encounterLoading}
           error={encounterError}
           onPageChange={onEncounterPageChange}
-          onOpenMatch={onOpenEncounterMatch}
+          onOpenMatch={gameId => {
+            setExpandedFriendGameId(undefined);
+            setEncounterGameId(gameId);
+            if (selectedGameId !== gameId) onOpenEncounterMatch(gameId);
+          }}
         />}
       </aside>
+      {encounterGameId && selectedGameId === encounterGameId && createPortal(
+        <Suspense fallback={<div className="match-detail-backdrop" role="status">正在加载单局分析…</div>}>
+          <MatchDetailPanel
+            onAnalyze={onAnalyze}
+            key={encounterGameId}
+            detail={detail}
+            loading={detailLoading}
+            error={detailError}
+            championNames={championNames}
+            augments={augments}
+            spells={spells}
+            onClose={closeFriendMatchDetail}
+            onOpenPlayer={onOpenPlayer}
+            focusPuuid={friend.id}
+            jungleAnalysisByPuuid={jungleAnalysisByPuuid}
+            onRequestJungleDetails={onRequestJungleDetails}
+          />
+        </Suspense>, document.body)}
       <article className="match-feed match-history-feed friend-match-feed">
       {loading && !matches.length && <MatchListSkeleton label="正在读取好友战绩..."/>}
       {error && !matches.length && <div className="empty-state league-error-state"><strong>好友战绩读取失败</strong><span>{error}</span></div>}
       {visibleMatches.length > 0 && <LiveMatchList
         matches={visibleMatches}
+        rosterHistory={visibleMatches}
         championNames={championNames}
         expanded
         onOpen={openFriendMatch}

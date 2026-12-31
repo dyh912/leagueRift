@@ -6,16 +6,33 @@
 .gd-item-name strong { color: #fff; font-size: 14px; }
 .gd-item-name span { color: #a9a8c3; }
 .gd-item-price { margin-top: 3px; color: #fff; }
-.gd-item-references { margin: 0 0 6px 20px; }
-.gd-item-references > div { display: flex; flex-wrap: wrap; gap: 3px; }
+.gd-item-references { margin: 0 0 6px 0; }
+.gd-item-references > div { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
+.gd-item-references[aria-label="合成材料"] > div::before { content: "="; margin-right: 4px; color: #a9a8c3; font-size: 13px; font-weight: 700; }
+.gd-item-references[aria-label="可升级为"] > div::before { content: "→"; margin-right: 4px; color: #a9a8c3; font-size: 13px; font-weight: 700; }
 .gd-item-references .gd-rich-item-reference { min-width: 24px; }
 .gd-item-references .gd-rich-item-reference img { width: 24px; height: 24px; border-radius: 2px; }
 .gd-item-references .gd-rich-item-reference small { display: none; }
-.gd-item-tooltip .gd-rich-description { white-space: normal; overflow-wrap: break-word; }
+.gd-item-tooltip .gd-rich-description { white-space: normal; overflow-wrap: break-word; line-height: 1.5; }
 .gd-item-tooltip .gd-rich-paragraph { margin: 0; }
-.gd-item-tooltip .gd-rich-stats { display: block; margin: 0; padding: 0; border-radius: 0; background: none; }
-.gd-item-tooltip .gd-rich-stats > strong, .gd-item-tooltip .gd-rich-stats > br { display: none; }
-.gd-item-tooltip .gd-rich-stats .gd-rich-number { color: #ffcc1d; }
-.gd-item-tooltip .gd-rich-number { color: #ffcc1d; font-weight: 700; }
-.gd-item-tooltip .gd-rich-passive, .gd-item-tooltip .gd-rich-keyword { color: #fff; font-style: italic; font-weight: 700; }
-.gd-item-tooltip .gd-rich-active { color: #fff; font-style: italic; font-weight: 700; }
+.gd-item-tooltip .gd-rich-stats { display: block; margin: 0 0 8px; padding: 0; border-radius: 0; background: none; line-height: 1.55; }
+/* 仅隐藏组件注入的“基础属性”小标题及其紧随换行，保留拳头原始属性行内 <br> 换行。 */
+.gd-item-tooltip .gd-rich-stats > strong,
+.gd-item-tooltip .gd-rich-stats > strong + br { display: none; }
+.gd-item-tooltip .gd-rich-stats .gd-rich-number { color: #ffcc1d; margin-right: 3px; }
+.gd-item-tooltip .gd-rich-number { color: #ffcc1d; font-weight: 700; margin: 0 2px; }
+.gd-item-tooltip .gd-rich-speed { color: #a1e84a; font-weight: 700; margin: 0 2px; }
+.gd-item-tooltip .gd-rich-physical-damage { color: #ffd471; font-weight: 700; margin: 0 2px; }
+.gd-item-tooltip .gd-rich-magic-damage,
+.gd-item-tooltip .gd-rich-scale-ap { color: #2fe7ff; font-weight: 700; margin: 0 2px; }
+.gd-item-tooltip .gd-rich-true-damage { color: #e9ffff; font-weight: 700; margin: 0 2px; }
+.gd-item-tooltip .gd-rich-healing { color: #5eff00; font-weight: 700; margin: 0 2px; }
+.gd-item-tooltip .gd-rich-scale-ad { color: #f7f771; font-weight: 700; margin: 0 2px; }
+.gd-item-tooltip .gd-rich-scale-mr { color: #2f9eff; font-weight: 700; margin: 0 2px; }
+.gd-item-tooltip .gd-rich-status { color: #f68ad6; font-weight: 700; margin: 0 2px; }
+.gd-item-tooltip .gd-rich-passive, .gd-item-tooltip .gd-rich-keyword { color: #fff; font-style: italic; font-weight: 700; margin-right: 4px; }
+.gd-item-tooltip .gd-rich-active { color: #fff; font-style: italic; font-weight: 700; margin-right: 4px; }
+/* 对齐 LeagueAkari [lol-view] 规则：被动/主动名与属性块后的紧邻 <br> 折叠，使词条与正文同行展示。 */
+.gd-item-tooltip .gd-rich-stats + br,
+.gd-item-tooltip .gd-rich-passive + br,
+.gd-item-tooltip .gd-rich-active + br { display: none; }

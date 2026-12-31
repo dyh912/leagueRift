@@ -25,6 +25,8 @@ type OngoingGamePageProps = {
   snapshot?: CurrentGameSnapshot;
   analysisDraft?: OngoingAnalysisDraft;
   onExitSimulation?: () => void;
+  onAnalyze?: (draft: OngoingAnalysisDraft) => void;
+  onReloadPlayer?: (puuid: string) => void;
   loading: boolean;
   error?: string;
   championNames?: ReadonlyMap<number, string>;
@@ -38,7 +40,6 @@ type OngoingGamePageProps = {
   onOpenEncounterMatch?: (gameId: string) => void;
   matchSummary?: OngoingMatchSummaryState;
   onCloseMatchSummary: () => void;
-  onOpenFullMatch: (gameId: string, player?: MatchRosterPlayer, source?: "lcu" | "sgp") => void;
 };
 
 type OngoingSection = "overview" | "opgg";
@@ -47,6 +48,8 @@ export function OngoingGamePage({
   snapshot,
   analysisDraft,
   onExitSimulation,
+  onAnalyze,
+  onReloadPlayer,
   loading,
   error,
   championNames,
@@ -60,7 +63,6 @@ export function OngoingGamePage({
   onOpenEncounterMatch,
   matchSummary,
   onCloseMatchSummary,
-  onOpenFullMatch,
 }: OngoingGamePageProps) {
   const [section, setSection] = useState<OngoingSection>("overview");
   const [selectedPuuid, setSelectedPuuid] = useState("");
@@ -116,7 +118,7 @@ export function OngoingGamePage({
     <OngoingMatchSummaryPopover
       summary={summaryForPopover}
       onClose={onCloseMatchSummary}
-      onOpenFull={onOpenFullMatch}
+      onAnalyze={onAnalyze}
       championNames={championNames}
       jungleAnalysisByPuuid={jungleAnalysisByPuuid}
       onRequestJungleDetails={onRequestJungleAnalysis}
@@ -143,6 +145,7 @@ export function OngoingGamePage({
         onSelectPlayer={setSelectedPuuid}
         onOpenPlayer={onOpenPlayer}
         onOpenMatch={onOpenMatch}
+        onReloadPlayer={onReloadPlayer}
         onOpenEncounterMatch={onOpenEncounterMatch}
       />}
     </PageContainer>

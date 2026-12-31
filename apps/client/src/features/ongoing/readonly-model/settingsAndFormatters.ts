@@ -46,6 +46,7 @@ export type OngoingDisplaySettings = {
   championUsageMode: ChampionUsageMode;
   playerCardTags: PlayerCardTagSettings;
   showMatchHistoryItemBorder: boolean;
+  jungleDisplay?: "junglers" | "all" | "none";
 };
 
 /** 可选排序下拉项 */
@@ -81,6 +82,7 @@ export const defaultDisplaySettings: OngoingDisplaySettings = {
   championUsageMode: "recent",
   playerCardTags: defaultPlayerCardTagSettings,
   showMatchHistoryItemBorder: false,
+  jungleDisplay: "junglers",
 };
 
 /** 分路筛选器选项 */
@@ -139,6 +141,7 @@ export function loadDisplaySettings(): OngoingDisplaySettings {
       championUsageMode: normalizeChampionUsageMode(parsed.championUsageMode),
       playerCardTags: normalizePlayerCardTagSettings(parsed.playerCardTags),
       showMatchHistoryItemBorder: parsed.showMatchHistoryItemBorder ?? defaultDisplaySettings.showMatchHistoryItemBorder,
+      jungleDisplay: parsed.jungleDisplay === "all" || parsed.jungleDisplay === "none" ? parsed.jungleDisplay : "junglers",
     };
   } catch {
     return defaultDisplaySettings;

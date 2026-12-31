@@ -18,10 +18,16 @@ export function useAdvancedPlayerTags(player: CurrentGamePlayerCardVM, settings:
   const samples = [...new Map(player.jungleSourceMatches.map((m) => [m.gameId, m])).values()].slice(0, MAX_SAMPLES);
   const ids = samples.map((sample) => sample.gameId);
   const platformId = player.platformId ?? "unknown";
-  const needsTimeline = settings.showSoloKillsTag || settings.showEasyGankTag;
+  const hasSummarySoloKills = Boolean(player.cardTags?.some((tag) => tag.type === "solo-kills"));
+  const needsSoloKillsTimeline = settings.showSoloKillsTag && !hasSummarySoloKills;
+  const needsEasyGankTimeline = settings.showEasyGankTag && player.position !== "JUNGLE" && player.position !== "UNKNOWN";
+  const hasSummaryDamageTaken = Boolean(player.cardTags?.some((tag) => tag.type === "team-damage-taken-share"));
+  const needsDamageTaken = settings.showAverageTeamDamageTakenTag && !hasSummaryDamageTaken;
+  const needsTimeline = needsSoloKillsTimeline || needsEasyGankTimeline;
   const key = JSON.stringify([platformId, player.puuid, samples.map((sample) => [sample.gameId, sample.historySource]), needsTimeline]);
   const enabled = active && Boolean(player.puuid) && !player.puuid.startsWith("unknown-")
-    && (needsTimeline || settings.showAverageTeamDamageTakenTag);
+    && !player.matchHistory.loading && !player.matchHistory.deepLoading
+    && (needsTimeline || needsDamageTaken);
   useEffect(() => {
     if (!enabled || !ids.length) return;
     const listener = (stats: AdvancedPlayerStats) => setResult({ key, stats });
@@ -72,11 +78,16 @@ export function useAdvancedPlayerTags(player: CurrentGamePlayerCardVM, settings:
     return () => { clearTimeout(timer); listeners.delete(listener); if (!listeners.size) subscriptions.delete(key); };
   }, [key, enabled, needsTimeline]);
   const stats = result?.key === key ? result.stats : undefined;
+  const allowedTypes = [
+    needsEasyGankTimeline ? "easy-gank" : null,
+    needsSoloKillsTimeline ? "solo-kills" : null,
+    needsDamageTaken ? "team-damage-taken-share" : null,
+  ];
   const tags = stats ? buildPlayerCardTags({
     puuid: player.puuid, isSelf: player.isCurrentUser, side: player.side, summoner: null, savedInfo: null,
     premadeTeamId: null, position: player.position, settings,
     playerStats: { summary: { count: ids.length, wins: 0, losses: 0, winRate: 0, winningStreak: 0, losingStreak: 0, flashOnD: 0, flashOnF: 0, ...stats,
       metricSampleCounts: { "solo-kills": stats.coverage.soloKills, "team-damage-taken-share": stats.coverage.damageTaken, "easy-gank": stats.coverage.earlyJungleDeaths } } },
-  }).filter((tag) => ["solo-kills", "easy-gank", "team-damage-taken-share"].includes(tag.type)) : [];
+  }).filter((tag) => allowedTypes.includes(tag.type)) : [];
   return { tags };
 }

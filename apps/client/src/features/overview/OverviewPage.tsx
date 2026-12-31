@@ -2,10 +2,12 @@ import { lazy, Suspense, useMemo, useState } from "react";
 import type { ClientInstallationKind, GameClientState, LeagueSnapshot, RecentMatch } from "@leaguerift/game-bridge";
 import { championName } from "../../game-data";
 import { PageContainer } from "../../ui/primitives";
+import { OverviewAchievementCard } from "../achievements/components/OverviewAchievementCard";
+import { useAchievementSnapshot } from "../achievements/services/useAchievementSnapshot";
 import { ChampionAssetImage } from "../game-data/LolAssetImage";
 import { StartupPane } from "../startup/StartupPane";
 import { RankCard, RecentOverviewMatch } from "./sections/OverviewMatchAndRankCards";
-import { buildAchievements, buildChampionBadges, buildRoleSummaries } from "./sections/overviewHelpers";
+import { buildChampionBadges, buildRoleSummaries } from "./sections/overviewHelpers";
 import { SummonerIdentityCard } from "./SummonerIdentityCard";
 import { useSummonerIdentity } from "./summonerIdentityService";
 import "./OverviewPage.css";
@@ -22,6 +24,7 @@ export function OverviewPage({
   error,
   championNames,
   onOpenMatches,
+  onOpenAchievements,
   onOpenDetail,
   onLaunchClient,
   recentMatches,
@@ -33,6 +36,7 @@ export function OverviewPage({
   error?: string;
   championNames?: ReadonlyMap<number, string>;
   onOpenMatches: () => void;
+  onOpenAchievements?: () => void;
   onOpenDetail: (gameId: string) => void;
   onReconnect: () => void;
   onLaunchClient: (kind: ClientInstallationKind) => Promise<boolean>;
@@ -50,16 +54,18 @@ export function OverviewPage({
     [overviewMatches, championNames],
   );
   const roleSummaries = useMemo(() => buildRoleSummaries(overviewMatches), [overviewMatches]);
-  const achievements = useMemo(
-    () => buildAchievements({
-      matches: overviewMatches,
-      championCount: championBadges.length,
-      tournamentCount: 0,
-      soloGames: solo ? solo.wins + solo.losses : 0,
-      includeCloud: false,
-    }),
-    [championBadges.length, overviewMatches, solo],
-  );
+  const achievementState = useAchievementSnapshot({
+    matches: overviewMatches,
+    selfPuuid: league?.account?.puuid,
+    championCount: championBadges.length,
+    soloRankedGames: solo ? solo.wins + solo.losses : 0,
+    soloDuelCount: 0,
+    tournamentCount: 0,
+    friendsCount: 0,
+    voiceCount: 0,
+    includeCloud: false,
+    scopeKey: league?.account?.puuid,
+  });
   const identityViewModel = useSummonerIdentity({
     account: league?.account,
     ranked: league?.ranked ?? [],
@@ -90,7 +96,16 @@ export function OverviewPage({
           <div className="rift-overview-dashboard-grid">
             <div className="rift-overview-primary-column">
               <section className="rift-overview-hero-grid">
-                <SummonerIdentityCard viewModel={identityViewModel} />
+                <SummonerIdentityCard
+                  viewModel={identityViewModel}
+                  achievementGem={{
+                    tier: achievementState.snapshot.tier.id,
+                    tierName: achievementState.snapshot.tier.name,
+                    totalPoints: achievementState.snapshot.totalPoints,
+                    visible: achievementState.loadout.showAvatarGem,
+                    onOpenAchievements,
+                  }}
+                />
 
                 <RankCard title="单双排" entry={solo} onOpenHistory={() => setRankHistoryOpen(true)} />
                 <RankCard title="灵活组排" entry={flex} onOpenHistory={() => setRankHistoryOpen(true)} />
@@ -168,26 +183,11 @@ export function OverviewPage({
                 </div>
               </article>
 
-              <section className="rift-panel rift-achievement-panel">
-                <div className="rift-panel-heading">
-                  <div>
-                    <span className="rift-section-kicker">成就系统</span>
-                    <h3>成长徽章</h3>
-                  </div>
-                  <span className="rift-achievement-total">已解锁 {achievements.filter((item) => item.done).length}/{achievements.length}</span>
-                </div>
-                <div className="rift-achievement-grid">
-                  {achievements.map((achievement) => <article key={achievement.title} className={achievement.done ? "complete" : ""}>
-                    <div className="rift-achievement-icon">{achievement.icon}</div>
-                    <strong>{achievement.title}</strong>
-                    <span>{achievement.description}</span>
-                    <div className="rift-achievement-progress">
-                      <i style={{ width: `${achievement.progress}%` }} />
-                    </div>
-                    <small>{achievement.value}</small>
-                  </article>)}
-                </div>
-              </section>
+              <OverviewAchievementCard
+                snapshot={achievementState.snapshot}
+                loadout={achievementState.loadout}
+                onExpand={() => onOpenAchievements?.()}
+              />
             </aside>
           </div>
         </main>

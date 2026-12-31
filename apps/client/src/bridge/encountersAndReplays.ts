@@ -72,7 +72,7 @@ export async function recordEncounteredGames(games: EncounterGameInput[]): Promi
   if (!isTauri || !games.length) return 0;
   const gameIds = [...new Set(games.map((game) => game.gameId))].sort().join(",");
   return schedule(
-    `encounter-record:${gameIds}`,
+    `encounter-record:${games[0].selfPuuid}:${games[0].platformId}:${gameIds}`,
     () => invoke<number>("record_encountered_games", { request: { games } }),
     "low",
   );

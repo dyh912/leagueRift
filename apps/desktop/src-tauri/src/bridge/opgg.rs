@@ -168,6 +168,7 @@ struct OpggProvider {
     versions_cache: tokio::sync::Mutex<HashMap<String, (Vec<String>, Instant)>>,
     tiers_cache: tokio::sync::Mutex<HashMap<String, (Value, Instant)>>,
     inflight: tokio::sync::Mutex<HashMap<String, OpggInflight>>,
+    rankings: OpggRankingCache,
     permits: std::sync::Arc<tokio::sync::Semaphore>,
 }
 
@@ -187,6 +188,7 @@ fn opgg_provider() -> std::sync::Arc<OpggProvider> {
                 versions_cache: tokio::sync::Mutex::new(HashMap::new()),
                 tiers_cache: tokio::sync::Mutex::new(HashMap::new()),
                 inflight: tokio::sync::Mutex::new(HashMap::new()),
+                rankings: OpggRankingCache::default(),
                 permits: std::sync::Arc::new(tokio::sync::Semaphore::new(2)),
             })
         })
@@ -243,10 +245,7 @@ impl OpggProvider {
                 request.region, request.mode, request.champion_id, request.position
             ),
         };
-        let query = vec![
-            ("tier".to_owned(), request.tier.clone()),
-            ("version".to_owned(), version.to_owned()),
-        ];
+        let query = opgg_statistics_query(&request.mode, &request.tier, version);
         let value = self.request_json(&path, &query).await?;
         serde_json::from_value(value).map_err(|error| format!("OP.GG champion response invalid: {error}"))
     }
@@ -257,15 +256,10 @@ impl OpggProvider {
             .acquire()
             .await
             .map_err(|_| "OP.GG request limiter closed".to_owned())?;
-        let mut url = format!("{}{path}", self.base_url);
+        let mut url = reqwest::Url::parse(&format!("{}{path}", self.base_url))
+            .map_err(|error| format!("OP.GG request URL invalid: {error}"))?;
         if !query.is_empty() {
-            let query_string = query
-                .iter()
-                .map(|(key, value)| format!("{key}={value}"))
-                .collect::<Vec<_>>()
-                .join("&");
-            url.push('?');
-            url.push_str(&query_string);
+            url.query_pairs_mut().extend_pairs(query.iter().map(|(key, value)| (key.as_str(), value.as_str())));
         }
         self.client
             .get(url)
@@ -513,10 +507,6 @@ fn normalize_opgg_champion(
         return Err("OPGG_POSITION_NO_SAMPLE: 当前位置暂无足够样本".to_owned());
     }
     let stats = position_stats.or_else(|| summary.get("average_stats")).unwrap_or(summary);
-    let statistic = opgg_statistic(stats);
-    let tier_data = stats.get("tier_data").unwrap_or(stats);
-    let tier = opgg_i64(tier_data, &["tier", "tierRank", "tier_rank"]);
-    let tier_rank = opgg_i64(tier_data, &["tier_rank", "tierRank", "rank"]);
     let champion_id = opgg_i64(summary, &["id", "champion_id", "championId"]).unwrap_or(request.champion_id);
     if champion_id != request.champion_id {
         return Err("OPGG_SCHEMA: OP.GG 返回了其他英雄的数据".to_owned());
@@ -536,17 +526,7 @@ fn normalize_opgg_champion(
             position: request.position.clone(),
             tier: request.tier.clone(),
         },
-        champion: OpggChampionDto {
-            id: champion_id,
-            tier,
-            tier_rank,
-            win_rate: statistic.win_rate,
-            pick_rate: statistic.pick_rate,
-            ban_rate: opgg_rate(stats, &["ban_rate", "banRate"]),
-            sample_size: (statistic.play > 0).then_some(statistic.play),
-            average_place: opgg_f64(stats, &["total_place"]).filter(|_| statistic.play > 0).map(|total| total / statistic.play as f64),
-            first_place_rate: opgg_f64(stats, &["first_place"]).filter(|_| statistic.play > 0).map(|first| first / statistic.play as f64),
-        },
+        champion: normalize_opgg_champion_stats(champion_id, stats),
         matchups: normalize_matchups(data, request),
         runes: normalize_runes(data),
         spells: normalize_spells(data),
@@ -583,7 +563,7 @@ fn validate_opgg_request(request: &OpggChampionAssistantRequest) -> Result<(), S
     ) {
         return Err("不支持的 OP.GG 数据地区".to_owned());
     }
-    if !matches!(request.tier.as_str(), "all" | "emerald_plus" | "platinum_plus" | "diamond_plus") {
+    if !matches!(request.tier.as_str(), "all" | "ibsg" | "gold_plus" | "platinum_plus" | "emerald_plus" | "diamond_plus" | "master" | "master_plus" | "grandmaster" | "challenger") {
         return Err("不支持的 OP.GG 统计段位".to_owned());
     }
     if let Some(version) = request.version.as_deref() {
@@ -620,6 +600,7 @@ pub async fn get_opgg_champion_assistant(request: OpggChampionAssistantRequest) 
 
 include!("opgg_arena.rs");
 include!("opgg_metadata.rs");
+include!("opgg_rankings.rs");
 include!("opgg_item_sets.rs");
 
 #[derive(Clone, Deserialize)]

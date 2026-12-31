@@ -209,32 +209,18 @@
   white-space: nowrap;
 }
 .jungle-objective-icon {
-  width: 16px;
-  height: 16px;
-  display: inline-block;
-  opacity: .92;
-  border-radius: 999px;
-  background:
-    radial-gradient(circle at 50% 50%, rgba(255,255,255,.95) 0 18%, transparent 19%),
-    linear-gradient(135deg, rgba(94,234,212,.9), rgba(37,99,235,.9));
-  box-shadow: 0 0 0 1px rgba(255,255,255,.22);
-}
-.jungle-objective-icon.solo-dragon {
-  background:
-    radial-gradient(circle at 50% 50%, rgba(255,255,255,.95) 0 16%, transparent 17%),
-    linear-gradient(135deg, #38bdf8, #22c55e);
-}
-.jungle-objective-icon.voidgrub {
-  border-radius: 4px;
-  background: linear-gradient(135deg, #c084fc, #7c3aed);
-}
-.jungle-objective-icon.herald {
-  border-radius: 4px 999px 999px 4px;
-  background: linear-gradient(135deg, #facc15, #a855f7);
-}
-.jungle-objective-icon.baron {
-  border-radius: 5px;
-  background: linear-gradient(135deg, #ec4899, #8b5cf6);
+  width: 14px;
+  height: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: rgba(255,255,255,.78);
+  opacity: .85;
 }
 .jungle-objective-label {
   color: rgba(255,255,255,.82);

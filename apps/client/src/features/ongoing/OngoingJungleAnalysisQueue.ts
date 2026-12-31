@@ -52,8 +52,9 @@ export class OngoingJungleAnalysisQueue {
  * Akari 会从完整参与者详情中解析分路；在换位或重开对局后，
  * LCU/SGP 历史摘要中的位置字段可能已过时。
  */
-export function ongoingJungleDetailIds(matches: RecentMatch[], limit = 12): string[] {
-  return jungleDetailIdsFromMatches(matches, Math.min(12, Math.max(0, limit)));
+export function ongoingJungleDetailIds(matches: RecentMatch[], limit = JUNGLE_MAX_DETAIL_COUNT): string[] {
+  return jungleDetailIdsFromMatches(matches, Math.min(JUNGLE_MAX_DETAIL_COUNT, Math.max(0, limit)));
 }
 import type { RecentMatch } from "@leaguerift/game-bridge";
 import { jungleDetailIdsFromMatches } from "../matches/jungleAnalysisRuntime";
+import { JUNGLE_MAX_DETAIL_COUNT } from "../matches/jungleSampling";

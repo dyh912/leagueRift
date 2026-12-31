@@ -67,8 +67,8 @@ pub async fn get_opgg_metadata(
     );
     Ok(OpggMetadataDto {
         versions: versions.map_err(BridgeError::LeagueClientRequest)?,
-        tiers: normalize_opgg_metadata_tiers(&tiers.map_err(BridgeError::LeagueClientRequest)?)
-            .map_err(BridgeError::LeagueClientRequest)?,
+        // 段位元数据不可用时保留版本列表，前端沿用已验证的段位选项。
+        tiers: tiers.and_then(|value| normalize_opgg_metadata_tiers(&value)).unwrap_or_default(),
         // 数据源尚未提供大区/模式能力元数据；静态兼容选项
         // 由 LeagueRift 内部维护，不依赖这些数据源字段。
         supported_regions: None,

@@ -1,7 +1,7 @@
 export type OpggMode = "ranked" | "aram" | "arena" | "nexus_blitz" | "urf" | "hextech_aram";
 export type OpggPosition = "top" | "jungle" | "mid" | "adc" | "support" | "none";
 export type OpggRegion = "global" | "kr" | "na" | "euw" | "eune" | "br" | "jp" | "lan" | "las" | "oce" | "tr" | "ru" | "ph" | "sg" | "th" | "tw" | "vn";
-export type OpggTier = "all" | "emerald_plus" | "platinum_plus" | "diamond_plus";
+export type OpggTier = "all" | "ibsg" | "gold_plus" | "platinum_plus" | "emerald_plus" | "diamond_plus" | "master" | "master_plus" | "grandmaster" | "challenger";
 export type OpggFreshness = "live" | "cache" | "stale-cache";
 
 export interface OpggStatistic {
@@ -72,29 +72,40 @@ export interface ApplyOpggItemSetRequest {
   }>;
 }
 
+export interface OpggDataMeta {
+  developmentFixture?: boolean;
+  source: "op.gg";
+  fetchedAt: number;
+  freshness: OpggFreshness;
+  version: string;
+  region: string;
+  mode: OpggMode;
+  position: OpggPosition;
+  tier: string;
+}
+
+export interface OpggChampionStats {
+  id: number;
+  tier?: number;
+  tierRank?: number;
+  winRate?: number;
+  pickRate?: number;
+  banRate?: number;
+  sampleSize?: number;
+  averagePlace?: number;
+  firstPlaceRate?: number;
+}
+
+export interface OpggRankings {
+  meta: OpggDataMeta;
+  rows: Array<OpggChampionStats & { position: OpggPosition }>;
+}
+
+export type OpggRankingsRequest = Pick<OpggChampionAssistantRequest, "mode" | "region" | "tier" | "version">;
+
 export interface OpggChampionAssistantVM {
-  meta: {
-    developmentFixture?: boolean;
-    source: "op.gg";
-    fetchedAt: number;
-    freshness: OpggFreshness;
-    version: string;
-    region: string;
-    mode: OpggMode;
-    position: OpggPosition;
-    tier: string;
-  };
-  champion: {
-    id: number;
-    tier?: number;
-    tierRank?: number;
-    winRate?: number;
-    pickRate?: number;
-    banRate?: number;
-    sampleSize?: number;
-    averagePlace?: number;
-    firstPlaceRate?: number;
-  };
+  meta: OpggDataMeta;
+  champion: OpggChampionStats;
   matchups: {
     difficult: OpggMatchup[];
     favorable: OpggMatchup[];

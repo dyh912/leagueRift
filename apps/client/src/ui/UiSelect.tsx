@@ -10,6 +10,7 @@ export interface UiSelectOption {
 }
 
 export interface UiSelectProps {
+  id?: string;
   value: string;
   options: UiSelectOption[];
   onChange: (value: string) => void;
@@ -22,6 +23,7 @@ export interface UiSelectProps {
 }
 
 export function UiSelect({
+  id,
   value,
   options,
   onChange,
@@ -144,16 +146,20 @@ export function UiSelect({
     variant === "compact" ? "ui-select-popover--compact" : "",
     className,
   ].filter(Boolean).join(" ");
+  // 若下拉位于原生 showModal() 顶层 <dialog> 内，将弹层挂载到该 dialog 内避免被 top-layer 遮挡。
+  const portalTarget = rootRef.current?.closest("dialog[open]") ?? document.body;
 
   return <div
     ref={rootRef}
     className={rootClasses}
     onBlur={(event) => {
-      if (!rootRef.current?.contains(event.relatedTarget as Node | null)) setOpen(false);
+      const nextTarget = event.relatedTarget as Node | null;
+      if (!rootRef.current?.contains(nextTarget) && !menuRef.current?.contains(nextTarget)) setOpen(false);
     }}
   >
     <button
       ref={triggerRef}
+      id={id}
       type="button"
       className={`ui-select-popover__trigger${open ? " is-open" : ""}`}
       aria-label={ariaLabel}
@@ -202,6 +208,6 @@ export function UiSelect({
           </div>
         </Fragment>;
       })}
-    </div>, document.body)}
+    </div>, portalTarget)}
   </div>;
 }

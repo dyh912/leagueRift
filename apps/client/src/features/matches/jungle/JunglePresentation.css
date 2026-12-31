@@ -28,8 +28,14 @@
 .jungle-popover .jungle-legend-hint-body { display: none; }
 .jungle-popover .jungle-legend-hint:hover .jungle-legend-hint-body { display: block; position: absolute; top: 100%; left: 0; width: 220px; padding: 7px; background: #101b2b; z-index: 2; }
 .jungle-popover .jungle-clear-summary { grid-column: 1 / -1; display: flex; gap: 16px; align-items: start; }
-.jungle-popover .jungle-clear-lines { flex: 1; min-width: 0; display: grid; gap: 12px; font-size: 11px; }
-.jungle-popover .jungle-clear-side, .jungle-popover .jungle-clear-side-body { display: grid; gap: 5px; }
+.jungle-popover .jungle-clear-lines { flex: 1; min-width: 0; display: grid; gap: 10px; font-size: 11px; }
+.jungle-popover .jungle-clear-group { display: grid; gap: 5px; }
+.jungle-popover .jungle-clear-side-row { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 8px; align-items: start; }
+.jungle-popover .jungle-side-badge { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; white-space: nowrap; }
+.jungle-popover .jungle-side-badge[data-side="blue"] { color: #54b9ff; }
+.jungle-popover .jungle-side-badge[data-side="red"] { color: #ff626c; }
+.jungle-popover .jungle-side-dot { width: 7px; height: 7px; border-radius: 50%; flex: none; background: currentColor; }
+.jungle-popover .jungle-clear-side, .jungle-popover .jungle-clear-side-body { display: grid; gap: 3px; }
 .jungle-popover .jungle-camp-dot { position: absolute; width: 10px; height: 10px; border-radius: 50%; transform: translate(-50%, -50%); background: #55a8ef; border: 1px solid #fff; z-index: 1; }
 .jungle-popover .jungle-camp-dot.red-side { background: #ef626c; }
 .jungle-popover .jungle-camp-dot.invade { outline: 2px solid #f4b840; }

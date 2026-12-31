@@ -18,7 +18,7 @@ export function ObjectivesSummary({ metrics, title = "野怪目标" }: {
           <ObjectiveIcon icon={metric.icon}/>
           <span className="jungle-objective-label" title={metric.label}>{metric.label}</span>
           <strong className="jungle-objective-value">{metric.value}</strong>
-          {metric.firstTime ? <span className="jungle-objective-time">首条 {metric.firstTime}</span> : null}
+          {metric.firstTime ? <span className="jungle-objective-time">（首条 {metric.firstTime}）</span> : null}
         </div>
       ))}
     </div>

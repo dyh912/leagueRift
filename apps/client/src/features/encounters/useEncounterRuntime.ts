@@ -16,112 +16,99 @@ export function useEncounterRuntime({ league, selectedFriend, history, friendMat
   const [encounterPage, setEncounterPage] = useState<EncounterPage>();
   const [encounterLoading, setEncounterLoading] = useState(false);
   const [encounterError, setEncounterError] = useState("");
-  const [encounterRevision, setEncounterRevision] = useState(0);
-  const [encounterBaseRevision, setEncounterBaseRevision] = useState(0);
-  const encounterRequestId = useRef(0);
-  const encounterMergeRequestId = useRef(0);
-  const encounterBasePageRef = useRef<EncounterPage | undefined>(undefined);
-  const encounterBackfillKey = useRef("");
+  const [revision, refresh] = useState(0);
+  const request = useRef(0);
+  const selfPuuid = league?.account.puuid;
+  const targetPuuid = selectedFriend?.id;
+  const region = league?.account.region;
+  const platformId = league?.account.sgpServerId ?? region;
+  const pair = !ongoingMockMode && selfPuuid && targetPuuid && selfPuuid !== targetPuuid
+    ? `${platformId}:${selfPuuid}:${targetPuuid}` : "";
+  const [selection, setSelection] = useState({ pair, page: 1 });
+  const page = selection.pair === pair ? selection.page : 1;
+  const persisted = useRef(new Set<string>());
 
   useEffect(() => {
-    const selfPuuid = league?.account.puuid;
-    const targetPuuid = selectedFriend?.id;
-    if (!selfPuuid || !targetPuuid || selfPuuid === targetPuuid) {
-      encounterRequestId.current += 1;
-      encounterMergeRequestId.current += 1;
-      encounterBasePageRef.current = undefined;
-      setEncounterPage(undefined);
-      setEncounterError("");
-      setEncounterLoading(false);
-      return;
-    }
-    const requestId = encounterRequestId.current + 1;
-    encounterRequestId.current = requestId;
-    setEncounterLoading(true);
-    setEncounterError("");
-    void queryEncounteredGames(selfPuuid, targetPuuid, 1, 10)
-      .then((page) => {
-        if (encounterRequestId.current !== requestId) return;
-        encounterBasePageRef.current = page;
-        setEncounterBaseRevision((value) => value + 1);
-        setEncounterPage(page);
-      })
-      .catch((error) => {
-        if (encounterRequestId.current !== requestId) return;
-        setEncounterError(error instanceof Error ? error.message : String(error));
-        setEncounterPage(undefined);
-      })
-      .finally(() => {
-        if (encounterRequestId.current === requestId) setEncounterLoading(false);
-      });
-    return () => { encounterRequestId.current += 1; };
-  }, [encounterRevision, league?.account.puuid, selectedFriend?.id]);
-
-  const encounterHistoryKey = useMemo(
-    () => `${selectedFriend?.id ?? ""}:${history.map((match) => match.gameId).join(",")}:${friendMatches.map((match) => match.gameId).join(",")}`,
-    [friendMatches, history, selectedFriend?.id],
-  );
-
-  useEffect(() => {
-    const selfPuuid = league?.account.puuid;
-    const targetPuuid = selectedFriend?.id;
-    const basePage = encounterBasePageRef.current;
-    if (!selfPuuid || !targetPuuid || selfPuuid === targetPuuid || !basePage) return;
-    const requestId = encounterMergeRequestId.current + 1;
-    encounterMergeRequestId.current = requestId;
-    const resolved = resolveEncounteredGames({
-      selfPuuid, targetPuuid, savedGames: basePage.data, histories: [...history, ...friendMatches],
-      region: league?.account.region ?? "unknown",
-      platformId: league?.account.sgpServerId ?? league?.account.region ?? "unknown",
-    });
-    const mergedPage: EncounterPage = {
-      ...basePage,
-      data: resolved.games.slice(0, basePage.pageSize).map((game) => game.record),
-      total: basePage.total + resolved.newGames.length,
-    };
-    setEncounterPage((current) => current && encounterMergeRequestId.current === requestId ? mergedPage : current);
-    const inputs = resolved.newGames.map(encounterPersistenceInput)
-      .filter((input): input is NonNullable<ReturnType<typeof encounterPersistenceInput>> => Boolean(input));
-    if (inputs.length) void recordEncounteredGames(inputs).catch(() => undefined);
-  }, [encounterBaseRevision, encounterHistoryKey, friendMatches, history, league?.account.puuid, league?.account.region, league?.account.sgpServerId, selectedFriend?.id]);
-
-  useEffect(() => {
-    const selfPuuid = league?.account.puuid;
     if (ongoingMockMode || !desktop || !selfPuuid) return;
-    const key = `${selfPuuid}:${league.account.sgpServerId ?? league.account.region ?? ""}`;
-    if (encounterBackfillKey.current === key) return;
-    encounterBackfillKey.current = key;
-    void backfillEncounters().then(() => setEncounterRevision((revision) => revision + 1)).catch(() => undefined);
-  }, [desktop, league?.account.puuid, league?.account.region, league?.account.sgpServerId]);
+    let active = true;
+    void backfillEncounters().then(result => {
+      if (active && result.insertedCount) refresh(value => value + 1);
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, [desktop, ongoingMockMode, selfPuuid, platformId]);
 
-  async function loadEncounterPage(page: number) {
-    const selfPuuid = league?.account.puuid;
-    const targetPuuid = selectedFriend?.id;
-    if (!selfPuuid || !targetPuuid || selfPuuid === targetPuuid) return;
-    const requestId = encounterRequestId.current + 1;
-    encounterRequestId.current = requestId;
-    setEncounterLoading(true);
+  const discovered = useMemo(() => {
+    if (!pair || !selfPuuid || !targetPuuid || ongoingMockMode) return [];
+    return resolveEncounteredGames({
+      selfPuuid, targetPuuid, savedGames: [], histories: [...history, ...friendMatches],
+      region, platformId,
+    }).games;
+  }, [pair, selfPuuid, targetPuuid, ongoingMockMode, history, friendMatches, region, platformId]);
+
+  useEffect(() => {
+    setSelection(previous => previous.pair === pair ? previous : { pair, page: 1 });
+    setEncounterPage(undefined);
     setEncounterError("");
-    try {
-      const next = await queryEncounteredGames(selfPuuid, targetPuuid, page, 10);
-      if (encounterRequestId.current === requestId) {
-        encounterBasePageRef.current = next;
-        setEncounterBaseRevision((value) => value + 1);
-        setEncounterPage(next);
+    setEncounterLoading(false);
+    persisted.current = new Set();
+  }, [pair]);
+
+  useEffect(() => {
+    if (!pair || !selfPuuid || !targetPuuid || ongoingMockMode) return;
+    const id = ++request.current;
+    const pageSize = 10;
+    async function load(owner: string, target: string) {
+      if (!desktop) {
+        const offset = (page - 1) * pageSize;
+        setEncounterPage({ page, pageSize, total: discovered.length,
+          data: discovered.slice(offset, offset + pageSize).map(game => game.record) });
+        return;
       }
-    } catch (error) {
-      if (encounterRequestId.current === requestId) setEncounterError(error instanceof Error ? error.message : String(error));
-    } finally {
-      if (encounterRequestId.current === requestId) setEncounterLoading(false);
+      setEncounterLoading(true);
+      setEncounterError("");
+      try {
+        // 先按本机唯一键补录再分页，避免跨页重复统计、混入其他玩家以及恢复已删除记录。
+        const saved = persisted.current;
+        const inputs = discovered.filter(game => !saved.has(game.record.gameId))
+          .map(encounterPersistenceInput)
+          .filter((input): input is NonNullable<typeof input> => Boolean(input));
+        if (inputs.length) {
+          await recordEncounteredGames(inputs);
+          if (request.current !== id) return;
+          for (const game of inputs) saved.add(game.gameId);
+        }
+        const next = await queryEncounteredGames(owner, target, page, pageSize);
+        if (request.current !== id) return;
+        const last = Math.max(1, Math.ceil(next.total / pageSize));
+        if (page > last) {
+          setSelection({ pair, page: last });
+          return;
+        }
+        const relations = new Map(discovered.map(game => [game.record.gameId, game.record.relation]));
+        setEncounterPage({ ...next, data: next.data.map(record => ({
+          ...record, relation: record.relation ?? relations.get(record.gameId),
+        })) });
+      } catch (error) {
+        if (request.current === id) setEncounterError(error instanceof Error ? error.message : String(error));
+      } finally {
+        if (request.current === id) setEncounterLoading(false);
+      }
     }
+    void load(selfPuuid, targetPuuid);
+    return () => { request.current += 1; };
+  }, [desktop, discovered, ongoingMockMode, page, pair, revision, selfPuuid, targetPuuid]);
+
+  function loadEncounterPage(next: number) {
+    if (next === page) refresh(value => value + 1);
+    else setSelection({ pair, page: next });
   }
 
   function resetEncounter() {
-    encounterRequestId.current += 1;
-    encounterMergeRequestId.current += 1;
-    encounterBasePageRef.current = undefined;
+    request.current += 1;
     setEncounterPage(undefined);
+    setEncounterError("");
+    setEncounterLoading(false);
   }
 
-  return { encounterPage, encounterLoading, encounterError, loadEncounterPage, resetEncounter };
+  return { encounterPage: selection.pair === pair ? encounterPage : undefined, encounterLoading, encounterError, loadEncounterPage, resetEncounter };
 }

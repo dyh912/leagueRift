@@ -1,3 +1,4 @@
+import type { RecentMatch } from "./matches";
 import type { CareerPrivacy } from "./client-state";
 import type { ChampionMasterySummary, FriendRankingEntry } from "./player-and-gamedata";
 
@@ -68,6 +69,7 @@ export interface CurrentGamePlayer {
   summaryStatus?: "idle" | "queued" | "loading" | "success" | "empty" | "error";
   summaryLoading?: boolean;
   summaryError?: string;
+  summaryRequestedCount?: number;
   deepLoading?: boolean;
   deepError?: string;
 }
@@ -104,8 +106,21 @@ export interface CurrentGameChampionUsage {
   wins: number;
 }
 
+/** 同场历史队伍的有效总量，缺失字段不补零。 */
+export interface HistoricalTeamTotals {
+  size: number;
+  kills?: number | null;
+  damage?: number | null;
+  damageTaken?: number | null;
+  gold?: number | null;
+  vision?: number | null;
+}
+
 /** 当前对局面板内嵌的近期单场简报 */
 export interface CurrentGameRecentMatch {
+  winResult?: "remake" | "abort";
+  gameType?: string;
+  queueCategory?: RecentMatch["queueCategory"];
   gameId: string;
   historySource?: "lcu" | "sgp";
   championId: number;
@@ -119,16 +134,26 @@ export interface CurrentGameRecentMatch {
   deaths: number;
   assists: number;
   damageToChampions: number;
+  damageTaken?: number;
+  healing?: number;
+  killParticipation?: number;
+  damageShare?: number;
+  historicalTeam?: HistoricalTeamTotals;
   creepScore?: number;
   goldEarned?: number;
   durationSeconds?: number;
   visionScore?: number;
+  soloKills?: number;
   enemyMissingPings?: number;
   spellIds?: number[];
   perkIds?: number[];
   primaryStyleId?: number;
   subStyleId?: number;
   startedAt: number;
+  /** 本场同队玩家 PUUID 列表（用于开黑推断与零额外请求遭遇检测） */
+  teammatePuuids?: string[];
+  /** 本场敌方玩家 PUUID 列表（用于零额外请求遭遇检测） */
+  opponentPuuids?: string[];
 }
 
 /** 远程实时对局查询状态 */

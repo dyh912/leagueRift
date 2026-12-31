@@ -60,7 +60,8 @@ async fn fetch_sgp_match_summary_for_platform(
             "SGP match summary has no combat statistics".to_owned(),
         ));
     }
-    remember_sgp_match_summaries(&context.platform_id, std::slice::from_ref(&payload)).await;
+    let game = Arc::new(decode_sgp_json_payload(&payload));
+    remember_sgp_match_summaries(&context.platform_id, &[game]).await;
     Ok(payload)
 }
 

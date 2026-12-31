@@ -80,7 +80,7 @@ export type MatchHistoryPageProps = {
   friendRankings?: FriendRankings;
   friendRankingsLoading: boolean;
   friendRankingsError?: string;
-  onRefreshFriendRankings: () => void;
+  onRefreshFriendRankings: (force?: boolean) => void;
   selectedFriend?: FriendRankingEntry;
   playerHistoryOpenContext?: PlayerHistoryOpenContext;
   friendMatches: RecentMatch[];
@@ -96,32 +96,8 @@ export type MatchHistoryPageProps = {
   encounterError?: string;
   onEncounterPageChange?: (page: number) => void;
   onOpenPlayer: PlayerHistoryOpener;
-  onSearchPlayer: (query: string, region?: string) => Promise<FriendRankingEntry>;
   league?: LeagueSnapshot;
 };
-
-export const legacyRecentSummonersStorageKey = "leaguerift:match-recent-summoners:v1";
-export const recentSummonersStorageKey = "leaguerift:match-recent-summoners:v2";
-
-export const searchRegions = [
-  "艾欧尼亚（当前）",
-  "黑色玫瑰",
-  "联盟一区",
-  "联盟二区",
-  "联盟三区",
-  "联盟四区",
-  "联盟五区",
-  "峡谷之巅",
-  "体验服",
-];
-
-export const regionReference = [
-  ["联盟一区", ["均衡教派", "巨神峰", "教育网", "男爵领域", "皮尔特沃夫", "守望之海", "影流", "祖安"]],
-  ["联盟二区", ["暗影岛", "卡拉曼达", "雷瑟守备", "诺克萨斯", "征服之海", "战争学院"]],
-  ["联盟三区", ["班德尔城", "裁决之地", "钢铁烈阳", "皮城警备", "水晶之痕"]],
-  ["联盟四区", ["比尔吉沃特", "弗雷尔卓德", "扭曲丛林"]],
-  ["联盟五区", ["德玛西亚", "巨龙之巢", "恕瑞玛", "无畏先锋"]],
-] as const;
 
 export const summaryPreviewCountOptions = [6, 8, 10, 12];
 
@@ -147,13 +123,4 @@ export const matchModeOptions: Array<{ value: MatchMode; label: string; shortLab
 
 export function queueFilterValue(queueId: number): MatchQueueFilter {
   return `queue:${queueId}`;
-}
-
-export function clearStoredRecentSummoners() {
-  try {
-    window.localStorage.removeItem(recentSummonersStorageKey);
-    window.localStorage.removeItem(legacyRecentSummonersStorageKey);
-  } catch {
-    // 浏览器在隐私模式或受限环境下可能会拦截本地存储访问。
-  }
 }

@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { UiSelect } from "../../ui/UiSelect";
 import "./SettingsControls.css";
 
 type SettingsTone = "ok" | "warn" | "danger" | "muted";
@@ -94,15 +95,14 @@ export function SettingsSelect<T extends string>({
   label: string;
   disabled?: boolean;
 }) {
-  return <select
+  return <UiSelect
     className="settings-control-select"
     value={value}
-    aria-label={label}
+    ariaLabel={label}
     disabled={disabled}
-    onChange={(event) => onChange(event.target.value as T)}
-  >
-    {options.map((option) => <option value={option.id} key={option.id}>{option.label}</option>)}
-  </select>;
+    options={options.map((option) => ({ value: option.id, label: option.label }))}
+    onChange={(nextValue) => onChange(nextValue as T)}
+  />;
 }
 
 export function SettingsStepper({

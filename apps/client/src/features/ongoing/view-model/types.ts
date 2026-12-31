@@ -162,8 +162,6 @@ export type PlayerCardBuildCache = Map<string, {
   showMatchHistoryItemBorder: boolean;
   matchHistoryVisibleCount: number;
   matchHistoryLoading: boolean;
-  teamDamageTotal: number;
-  teamGoldTotal: number;
   vm: CurrentGamePlayerCardVM;
 }>;
 
@@ -181,6 +179,4 @@ export interface BuildCurrentGamePlayerCardVMInput {
   showMatchHistoryItemBorder?: boolean;
   matchHistoryVisibleCount?: number;
   matchHistoryLoading?: boolean;
-  teamDamageTotal?: number;
-  teamGoldTotal?: number;
 }

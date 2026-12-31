@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button, EmptyState, Tabs } from "../../../ui/primitives";
 import { ChampionAssetImage } from "../../game-data/LolAssetImage";
 import { buildJunglePreferenceDisplayModel, type JunglePreferenceTabKey, type JunglePreferenceViewModel } from "../JunglePreferenceViewModel";
+import { JUNGLE_MAX_DETAIL_COUNT } from "../jungleSampling";
 import { FirstClearAndGankSummary } from "./FirstClearAndGankSummary";
 import { GankPreferenceSummary } from "./GankPreferenceSummary";
 import { MapPreferenceSummary } from "./MapPreferenceSummary";
@@ -53,7 +54,7 @@ export function JunglePreferencePopover({ viewModel, showCopyAll, onTabChange, a
       <GankMap size={140}/><div className="jungle-clear-map" style={{ width: 140, height: 140 }}><JungleMapImage className="jungle-gank-map-bg"/></div>
     </div>}
     {tab?.loading && !data
-      ? <div className="jungle-profile-empty jungle-loading"><strong>{viewModel.diagnostics?.summariesLoaded ? "正在读取时间线..." : "正在获取战绩..."}</strong><span>已找到 {viewModel.diagnostics?.jungleSummaryCount ?? 0} 场打野记录<br/>正在读取 {viewModel.diagnostics?.detailsRequested ?? 0} / 12 场时间线</span></div>
+      ? <div className="jungle-profile-empty jungle-loading"><strong>{viewModel.diagnostics?.summariesLoaded ? "正在读取时间线..." : "正在获取战绩..."}</strong><span>已找到 {viewModel.diagnostics?.jungleSummaryCount ?? 0} 场打野记录<br/>正在读取 {viewModel.diagnostics?.detailsRequested ?? 0} / {viewModel.diagnostics?.detailLimit ?? JUNGLE_MAX_DETAIL_COUNT} 场时间线</span></div>
       : data && display ? <div className="jungle-canonical-grid">
         <GankPreferenceSummary data={data}/>
         <div className="jungle-canonical-info"><MapPreferenceSummary data={data}/><ObjectivesSummary metrics={display.objectives}/><p className="jungle-pathing-explain">{data.description}</p></div>

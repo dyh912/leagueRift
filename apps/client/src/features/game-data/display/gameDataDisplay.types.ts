@@ -37,5 +37,5 @@ export interface SummonerSpellDetailVM extends RichGameDataVM {
   summonerLevel?: number;
   gameModes: string[];
 }
-export interface PerkDetailVM extends RichGameDataVM { styleName?: string }
+export interface PerkDetailVM extends RichGameDataVM { isStyle: boolean; styleName?: string }
 export interface AugmentDetailVM extends RichGameDataVM { rarity?: string }

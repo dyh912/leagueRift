@@ -38,4 +38,6 @@ export interface OngoingPlayerMatchHistoryVM {
   error: string | null;
   showBorder: boolean;
   visibleCount: number;
+  deepLoading?: boolean;
+  deepError?: string;
 }

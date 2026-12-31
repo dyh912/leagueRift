@@ -1,0 +1,161 @@
+/* 符文与符文系悬浮提示：严格对齐 League Akari PerkDisplay / PerkstyleDisplay 与 [lol-view] 语义规则。 */
+.gd-rich-tooltip:has(> .gd-perk-tooltip) {
+  width: max-content;
+  max-width: min(428px, calc(100vw - 24px));
+  padding: 10px 14px;
+  background: #211e31;
+  border-color: #5b526b;
+  border-radius: 4px;
+  color: #f0f1f7;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.gd-rich-tooltip:has(> .gd-perk-tooltip--style) {
+  max-width: min(208px, calc(100vw - 24px));
+}
+.gd-perk-tooltip {
+  max-width: 400px;
+  min-width: 0;
+  color: #f0f1f7;
+  font-size: 12px;
+  line-height: 1.55;
+}
+.gd-perk-tooltip--style {
+  width: 180px;
+  max-width: 180px;
+}
+.gd-perk-info {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.gd-perk-image {
+  width: 28px;
+  height: 28px;
+  border-radius: 2px;
+  object-fit: contain;
+  flex: none;
+}
+.gd-perk-name {
+  margin-left: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #ffffff;
+}
+.gd-perk-description {
+  font-size: 12px;
+  line-height: 1.55;
+  color: #f0f1f7;
+}
+.gd-perk-description .gd-rich-description {
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+.gd-perk-description .gd-rich-paragraph {
+  margin: 0;
+}
+.gd-perk-description .gd-rich-list-item {
+  display: block;
+  list-style: none;
+  margin: 0;
+}
+.gd-perk-description .gd-rich-tooltipped-keyword {
+  display: inline;
+  font-weight: inherit;
+  font-style: normal;
+  color: inherit;
+}
+.gd-perk-description .gd-rich-number {
+  color: #ffb300;
+  font-weight: 700;
+  margin: 0 2px;
+}
+.gd-perk-description .gd-rich-gold {
+  color: #ffe72f;
+  font-weight: 700;
+  margin: 0 2px;
+}
+.gd-perk-description .gd-rich-scale-level {
+  color: #e2e2e2;
+  font-weight: 700;
+  margin: 0 2px;
+}
+.gd-perk-description .gd-rich-speed {
+  color: #a1e84a;
+  font-weight: 700;
+  margin: 0 2px;
+}
+.gd-perk-description .gd-rich-physical-damage {
+  color: #ffd471;
+  font-weight: 700;
+  margin: 0 2px;
+}
+.gd-perk-description .gd-rich-magic-damage,
+.gd-perk-description .gd-rich-scale-ap {
+  color: #2fe7ff;
+  font-weight: 700;
+  margin: 0 2px;
+}
+.gd-perk-description .gd-rich-true-damage {
+  color: #e9ffff;
+  font-weight: 700;
+  margin: 0 2px;
+}
+.gd-perk-description .gd-rich-healing {
+  color: #5eff00;
+  font-weight: 700;
+  margin: 0 2px;
+}
+.gd-perk-description .gd-rich-scale-ad {
+  color: #f7f771;
+  font-weight: 700;
+  margin: 0 2px;
+}
+.gd-perk-description .gd-rich-scale-mr {
+  color: #2f9eff;
+  font-weight: 700;
+  margin: 0 2px;
+}
+.gd-perk-description .gd-rich-status {
+  color: #f68ad6;
+  font-weight: 700;
+  margin: 0 2px;
+}
+.gd-perk-description .gd-rich-passive,
+.gd-perk-description .gd-rich-active {
+  color: #ffffff;
+  font-style: italic;
+  font-weight: 700;
+  margin: 0 2px;
+}
+.gd-perk-description .gd-rich-keyword {
+  color: inherit;
+  font-weight: 700;
+}
+.gd-perk-description .gd-rich-italic,
+.gd-perk-description .gd-rich-rules,
+.gd-perk-description .gd-rich-flavor-text {
+  font-style: italic;
+}
+.gd-perk-description .gd-rich-flavor-text::before {
+  content: '"';
+}
+.gd-perk-description .gd-rich-flavor-text::after {
+  content: '"';
+}
+.gd-perk-description hr {
+  border: none;
+  height: 1px;
+  margin: 8px 0;
+  background-color: #606060;
+}
+.gd-perk-description .gd-rich-stats + br,
+.gd-perk-description .gd-rich-status + br,
+.gd-perk-description .gd-rich-passive + br,
+.gd-perk-description .gd-rich-scale-mr + br,
+.gd-perk-description .gd-rich-true-damage + br,
+.gd-perk-description .gd-rich-scale-ap + br,
+.gd-perk-description .gd-rich-speed + br {
+  display: none;
+}

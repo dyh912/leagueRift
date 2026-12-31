@@ -161,7 +161,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: rgba(92, 226, 222, .58) rgba(255, 255, 255, .06);
+  scrollbar-color: rgb(var(--theme-accent-rgb, 92 226 222) / .52) rgba(255, 255, 255, .06);
 }
 .ongoing-game-page .match-history-virtual-list::-webkit-scrollbar {
   width: 5px;
@@ -171,7 +171,7 @@
 }
 .ongoing-game-page .match-history-virtual-list::-webkit-scrollbar-thumb {
   border-radius: 999px;
-  background: rgba(92, 226, 222, .58);
+  background: rgb(var(--theme-accent-rgb, 92 226 222) / .52);
 }
 .ongoing-game-page .player-match-history-item {
   position: relative;
@@ -190,10 +190,7 @@
   background: rgba(255,255,255,.12);
   cursor: pointer;
   text-align: left;
-  transition: filter .14s ease, border-color .14s ease;
-}
-.ongoing-game-page .player-match-history-item:hover {
-  filter: brightness(1.18);
+  transition: filter .12s ease, box-shadow .12s ease;
 }
 .ongoing-game-page .player-match-history-item.win {
   background: rgba(37,99,235,.5);
@@ -210,20 +207,15 @@
 .ongoing-game-page .player-match-history-item:not(.bordered) {
   border-color: transparent;
 }
-.match-history-index {
-  position: absolute;
-  right: 2px;
-  bottom: 1px;
-  color: rgba(255,255,255,.72);
-  font-size: 10px;
-  line-height: 10px;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity .12s ease;
+.ongoing-game-page .player-match-history-item:hover {
+  filter: brightness(1.18);
+  box-shadow: inset 0 0 0 1px rgb(var(--theme-accent-rgb, 92 226 222) / .45);
 }
-.ongoing-game-page .player-match-history-item:hover .match-history-index {
-  opacity: 1;
+.ongoing-game-page .player-match-history-item:active {
+  filter: brightness(.9);
+  box-shadow: inset 0 0 0 1px rgb(var(--theme-accent-rgb, 92 226 222) / .75);
 }
+.ongoing-game-page .player-match-history-item:focus-visible { outline: 2px solid var(--primary, #5ce2de); outline-offset: -2px; }
 .ongoing-game-page .match-history-champion-icon {
   margin-right: 0;
   flex: 0 0 24px;
@@ -290,15 +282,15 @@
   gap: 4px;
   border-radius: 4px;
   color: rgba(255,255,255,.68);
-  background: rgba(7,10,12,.48);
+  background: rgb(var(--theme-panel-deep-rgb, 7 10 12) / .54);
   font-size: 12px;
   font-weight: 700;
 }
 .ongoing-game-page .match-history-overlay.loading {
   color: rgba(220, 236, 246, .82);
   background:
-    linear-gradient(90deg, rgba(15, 23, 27, .28), rgba(92, 226, 222, .1), rgba(15, 23, 27, .28)),
-    rgba(7, 10, 12, .34);
+    linear-gradient(90deg, rgb(var(--theme-panel-rgb, 15 23 27) / .3), rgb(var(--theme-accent-rgb, 92 226 222) / .12), rgb(var(--theme-panel-rgb, 15 23 27) / .3)),
+    rgb(var(--theme-panel-deep-rgb, 7 10 12) / .38);
   background-size: 220% 100%;
   animation: ongoing-history-loading-shimmer 1.2s ease-in-out infinite;
 }

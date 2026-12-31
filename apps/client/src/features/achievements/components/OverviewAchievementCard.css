@@ -1,0 +1,224 @@
+/* 概览页「成就系统 / 成长徽章」升级卡片样式（严格限定 .lr-ach-card* 命名空间） */
+
+.lr-ach-card {
+  display: grid;
+  gap: 10px;
+}
+
+.lr-ach-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.lr-ach-card__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.lr-ach-card__expand-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(119, 185, 232, 0.42);
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(99, 102, 241, 0.22));
+  color: #e6f4ff;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease, transform 150ms ease;
+}
+
+.lr-ach-card__expand-btn:hover {
+  border-color: rgba(125, 211, 252, 0.78);
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.3), rgba(99, 102, 241, 0.34));
+  transform: translateY(-1px);
+}
+
+.lr-ach-card__expand-btn:focus-visible,
+.lr-ach-card__tier-banner:focus-visible,
+.lr-ach-card__item:focus-visible {
+  outline: 2px solid rgba(119, 217, 242, 0.65);
+  outline-offset: 2px;
+}
+
+.lr-ach-card__tier-banner {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(135deg, rgba(16, 26, 44, 0.72), rgba(11, 17, 29, 0.85));
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease;
+}
+
+.lr-ach-card__tier-banner:hover {
+  border-color: rgba(119, 185, 232, 0.44);
+  background: linear-gradient(135deg, rgba(22, 36, 60, 0.84), rgba(13, 21, 35, 0.92));
+}
+
+.lr-ach-card__tier-copy {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.lr-ach-card__tier-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.lr-ach-card__tier-line strong {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.lr-ach-card__tier-line span {
+  color: #cbd5e1;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.lr-ach-card__tier-bar {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.lr-ach-card__tier-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  transition: width 260ms ease;
+}
+
+.lr-ach-card__tier-copy small {
+  color: #8b9bb0;
+  font-size: 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lr-ach-card__chevron {
+  color: #7c91a8;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.lr-ach-card__list {
+  display: grid;
+  gap: 7px;
+}
+
+.lr-ach-card__item {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.032);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease;
+}
+
+.lr-ach-card__item:hover {
+  border-color: rgba(119, 185, 232, 0.34);
+  background: rgba(119, 185, 232, 0.07);
+}
+
+.lr-ach-card__item.is-unlocked {
+  border-color: rgba(119, 185, 232, 0.22);
+  background: rgba(119, 185, 232, 0.06);
+}
+
+.lr-ach-card__item.is-equipped {
+  border-color: rgba(250, 204, 21, 0.36);
+}
+
+.lr-ach-card__gem-cell {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+}
+
+.lr-ach-card__item-body {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.lr-ach-card__item-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.lr-ach-card__item-top strong {
+  color: #f2f5f8;
+  font-size: 12px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lr-ach-card__item-top em {
+  flex-shrink: 0;
+  color: #7c8c9e;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.lr-ach-card__item-top small {
+  margin-left: auto;
+  flex-shrink: 0;
+  color: #93a3b5;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.lr-ach-card__item-desc {
+  color: #8796a6;
+  font-size: 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lr-ach-card__item-bar {
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+  overflow: hidden;
+}
+
+.lr-ach-card__item-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #77b9e8, #77dcb2);
+}

@@ -12,7 +12,7 @@ fn http_clients() -> &'static LeagueHttpClients {
             Client::builder()
                 .danger_accept_invalid_certs(true)
                 .no_proxy()
-                .timeout(Duration::from_secs(7))
+                .timeout(Duration::from_secs(12))
                 .build()
                 .expect("LeagueRift HTTP client initialization must succeed")
         };
@@ -53,7 +53,7 @@ fn sgp_context_cache() -> &'static tokio::sync::Mutex<SgpContextCache> {
 }
 
 struct SgpMatchSummaryCache {
-    entries: HashMap<String, Value>,
+    entries: HashMap<String, Arc<Value>>,
 }
 
 static SGP_MATCH_SUMMARY_CACHE: OnceLock<tokio::sync::Mutex<SgpMatchSummaryCache>> = OnceLock::new();
@@ -70,40 +70,97 @@ fn sgp_match_summary_cache_key(platform_id: &str, game_id: &str) -> String {
     format!("{}:{game_id}", platform_id.to_ascii_uppercase())
 }
 
-async fn remember_sgp_match_summaries(platform_id: &str, games: &[Value]) {
+async fn remember_sgp_match_summaries(platform_id: &str, games: &[Arc<Value>]) {
+    // 列表与按局查询共用只读战绩，避免持锁复制每场的十人完整统计。
     let mut cache = sgp_match_summary_cache().lock().await;
     for game in games {
-        let decoded = decode_sgp_summary_value(game);
-        let Some(game_id) = string_or_number_field(&decoded, "gameId") else {
+        let Some(game_id) = string_or_number_field(game, "gameId") else {
             continue;
         };
-        if cache.entries.len() >= 512 {
+        let key = sgp_match_summary_cache_key(platform_id, &game_id);
+        if cache.entries.len() >= 512 && !cache.entries.contains_key(&key) {
             if let Some(oldest_key) = cache.entries.keys().next().cloned() {
                 cache.entries.remove(&oldest_key);
             }
         }
-        cache.entries.insert(
-            sgp_match_summary_cache_key(platform_id, &game_id),
-            game.clone(),
-        );
+        cache.entries.insert(key, Arc::clone(game));
     }
 }
 
 async fn cached_sgp_match_summary(platform_id: &str, game_id: &str) -> Option<Value> {
-    sgp_match_summary_cache()
+    let entry = sgp_match_summary_cache()
         .lock()
         .await
         .entries
         .get(&sgp_match_summary_cache_key(platform_id, game_id))
-        .cloned()
+        .cloned()?;
+    Some((*entry).clone())
 }
 
 fn connection_identity(connection: &LcuConnection) -> String {
     format!("{}:{}:{}", connection.protocol, connection.port, connection.token)
 }
 
+struct LeagueSessionTokenCache {
+    token: Option<String>,
+    connection_identity: String,
+    created_at: Instant,
+    ttl: Duration,
+}
+
+static LEAGUE_SESSION_TOKEN_CACHE: OnceLock<tokio::sync::Mutex<LeagueSessionTokenCache>> =
+    OnceLock::new();
+
+fn league_session_token_cache() -> &'static tokio::sync::Mutex<LeagueSessionTokenCache> {
+    LEAGUE_SESSION_TOKEN_CACHE.get_or_init(|| {
+        tokio::sync::Mutex::new(LeagueSessionTokenCache {
+            token: None,
+            connection_identity: String::new(),
+            created_at: Instant::now(),
+            ttl: Duration::from_secs(45),
+        })
+    })
+}
+
+async fn invalidate_league_session_token() {
+    league_session_token_cache().lock().await.token = None;
+}
+
+/** 复用 45 秒会话级 league-session-token，避免十人对局开局时重复向 LCU 发起 20 次令牌请求。 */
+async fn cached_league_session_token(
+    client: &Client,
+    connection: &LcuConnection,
+) -> Result<String, BridgeError> {
+    let identity = connection_identity(connection);
+    {
+        let cache = league_session_token_cache().lock().await;
+        if let Some(token) = &cache.token {
+            if cache.connection_identity == identity && cache.created_at.elapsed() < cache.ttl {
+                return Ok(token.clone());
+            }
+        }
+    }
+    let token: String = lcu_get(
+        client,
+        connection,
+        "/lol-league-session/v1/league-session-token",
+    )
+    .await?;
+    if token.is_empty() {
+        return Err(BridgeError::LeagueClientRequest(
+            "SGP league session authorization is unavailable".to_owned(),
+        ));
+    }
+    let mut cache = league_session_token_cache().lock().await;
+    cache.token = Some(token.clone());
+    cache.connection_identity = identity;
+    cache.created_at = Instant::now();
+    Ok(token)
+}
+
 async fn invalidate_sgp_context() {
     sgp_context_cache().lock().await.value = None;
+    invalidate_league_session_token().await;
 }
 
 async fn sgp_get_with_retry(
@@ -111,7 +168,8 @@ async fn sgp_get_with_retry(
     url: &str,
     access_token: &str,
 ) -> Result<reqwest::Response, BridgeError> {
-    for attempt in 0..2 {
+    let retry_delays_ms = [150_u64, 350_u64];
+    for attempt in 0..=retry_delays_ms.len() {
         let started = Instant::now();
         let response = match client
             .get(url)
@@ -130,9 +188,9 @@ async fn sgp_get_with_retry(
                 record_sgp(url, started, Some(response.status().as_u16()), response.content_length());
                 response
             }
-            Err(_) if attempt == 0 => {
+            Err(_) if attempt < retry_delays_ms.len() => {
                 record_sgp(url, started, None, None);
-                tokio::time::sleep(Duration::from_millis(75)).await;
+                tokio::time::sleep(Duration::from_millis(retry_delays_ms[attempt])).await;
                 continue;
             }
             Err(_) => {
@@ -142,8 +200,10 @@ async fn sgp_get_with_retry(
                 ));
             }
         };
-        if matches!(response.status().as_u16(), 429 | 502 | 503 | 504) && attempt == 0 {
-            tokio::time::sleep(Duration::from_millis(75)).await;
+        if matches!(response.status().as_u16(), 429 | 502 | 503 | 504)
+            && attempt < retry_delays_ms.len()
+        {
+            tokio::time::sleep(Duration::from_millis(retry_delays_ms[attempt])).await;
             continue;
         }
         return Ok(response);
@@ -249,6 +309,20 @@ async fn sgp_request_context_for_platform(
     Ok(context)
 }
 
+fn normalize_sgp_queue_tag(tag: Option<&str>) -> Option<String> {
+    let trimmed = tag?.trim();
+    if trimmed.is_empty()
+        || trimmed.len() > 24
+        || !trimmed
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')
+    {
+        return None;
+    }
+    Some(trimmed.to_owned())
+}
+
+#[cfg(test)]
 async fn fetch_sgp_match_history(
     client: &Client,
     connection: &LcuConnection,
@@ -256,17 +330,39 @@ async fn fetch_sgp_match_history(
     start_index: usize,
     count: usize,
     platform_id: Option<&str>,
-) -> Result<Vec<Value>, BridgeError> {
+) -> Result<Vec<Arc<Value>>, BridgeError> {
+    fetch_sgp_match_history_with_tag(client, connection, puuid, start_index, count, platform_id, None)
+        .await
+}
+
+/** 按可选队列标签（如 q_420）向 SGP 查询玩家战绩摘要，未指定标签时不拼空参数。 */
+async fn fetch_sgp_match_history_with_tag(
+    client: &Client,
+    connection: &LcuConnection,
+    puuid: &str,
+    start_index: usize,
+    count: usize,
+    platform_id: Option<&str>,
+    queue_tag: Option<&str>,
+) -> Result<Vec<Arc<Value>>, BridgeError> {
     let context = sgp_request_context_for_platform(client, connection, platform_id).await?;
-    let response = sgp_get_with_retry(
-        client,
-        &format!(
-            "{}/match-history-query/v1/products/lol/player/{puuid}/SUMMARY?startIndex={start_index}&count={count}&tag=&tagsQueryType=&__sgpServerId={}"
-            , context.base_url, context.platform_id
-        ),
-        &context.access_token,
-    )
-    .await?;
+    let tag = normalize_sgp_queue_tag(queue_tag);
+    fetch_sgp_history_page(client, &context, puuid, start_index, count, tag.as_deref()).await
+}
+
+async fn fetch_sgp_history_page(
+    client: &Client, context: &SgpRequestContext, puuid: &str,
+    start_index: usize, count: usize, queue_tag: Option<&str>,
+) -> Result<Vec<Arc<Value>>, BridgeError> {
+    let mut url = format!(
+        "{}/match-history-query/v1/products/lol/player/{puuid}/SUMMARY?startIndex={start_index}&count={count}",
+        context.base_url
+    );
+    if let Some(tag) = queue_tag {
+        url.push_str("&tag=");
+        url.push_str(tag);
+    }
+    let response = sgp_get_with_retry(client, &url, &context.access_token).await?;
     let status = response.status();
     if status == reqwest::StatusCode::UNAUTHORIZED || status == reqwest::StatusCode::FORBIDDEN {
         invalidate_sgp_context().await;
@@ -277,12 +373,20 @@ async fn fetch_sgp_match_history(
                 error.status().map(|status| status.as_u16()).unwrap_or_default()
             ))
         })?;
-    let payload = response.json::<Value>().await.map_err(|_| {
-        BridgeError::LeagueClientRequest("SGP returned an unsupported response".to_owned())
+    let bytes = response.bytes().await.map_err(|_| {
+        BridgeError::LeagueClientRequest("SGP match history download failed".to_owned())
     })?;
-    let games = extract_history_games(&payload).ok_or_else(|| {
-        BridgeError::LeagueClientRequest("SGP response did not include match history".to_owned())
-    })?;
+    // 一份长战绩含数百名参赛者，解析时为其余玩家保留网络读取机会。
+    let games = tokio::task::spawn_blocking(move || {
+        let payload = serde_json::from_slice(&bytes).map_err(|_| {
+            BridgeError::LeagueClientRequest("SGP returned an unsupported response".to_owned())
+        })?;
+        take_history_games(payload).ok_or_else(|| {
+            BridgeError::LeagueClientRequest("SGP response did not include match history".to_owned())
+        })
+    })
+    .await
+    .map_err(|_| BridgeError::LeagueClientRequest("SGP match history parsing failed".to_owned()))??;
     remember_sgp_match_summaries(&context.platform_id, &games).await;
     Ok(games)
 }
@@ -293,21 +397,23 @@ async fn fetch_sgp_summoner_by_puuid(
     puuid: &str,
     platform_id: &str,
 ) -> Result<SgpSummonerProfile, BridgeError> {
+    let payload = fetch_sgp_summoner_batch(client, connection, &[puuid], platform_id).await?;
+    find_sgp_summoner_profile(&payload, puuid).ok_or_else(|| {
+        BridgeError::LeagueClientRequest("SGP response did not include summoner profile".to_owned())
+    })
+}
+
+async fn fetch_sgp_summoner_batch(
+    client: &Client,
+    connection: &LcuConnection,
+    puuids: &[&str],
+    platform_id: &str,
+) -> Result<Value, BridgeError> {
     let platform = normalize_supported_platform_id(platform_id)?;
     let base_url = tencent_sgp_base(&platform).ok_or_else(|| {
         BridgeError::LeagueClientRequest("SGP server is unavailable for this region".to_owned())
     })?;
-    let league_session_token: String = lcu_get(
-        client,
-        connection,
-        "/lol-league-session/v1/league-session-token",
-    )
-    .await?;
-    if league_session_token.is_empty() {
-        return Err(BridgeError::LeagueClientRequest(
-            "SGP summoner authorization is unavailable".to_owned(),
-        ));
-    }
+    let league_session_token = cached_league_session_token(client, connection).await?;
 
     let response = client
         .post(format!(
@@ -321,10 +427,17 @@ async fn fetch_sgp_summoner_by_puuid(
             reqwest::header::USER_AGENT,
             "LeagueOfLegendsClient/14.13.596.7996 (rcp-be-lol-summoner)",
         )
-        .json(&serde_json::json!([puuid]))
+        .json(puuids)
         .send()
         .await
-        .map_err(|_| BridgeError::LeagueClientRequest("SGP summoner request failed".to_owned()))?
+        .map_err(|_| BridgeError::LeagueClientRequest("SGP summoner request failed".to_owned()))?;
+    if matches!(
+        response.status(),
+        reqwest::StatusCode::UNAUTHORIZED | reqwest::StatusCode::FORBIDDEN
+    ) {
+        invalidate_league_session_token().await;
+    }
+    let response = response
         .error_for_status()
         .map_err(|error| {
             BridgeError::LeagueClientRequest(format!(
@@ -338,9 +451,11 @@ async fn fetch_sgp_summoner_by_puuid(
     let payload = response.json::<Value>().await.map_err(|_| {
         BridgeError::LeagueClientRequest("SGP returned unsupported summoner data".to_owned())
     })?;
-    find_sgp_summoner_profile(&payload, puuid).ok_or_else(|| {
-        BridgeError::LeagueClientRequest("SGP response did not include summoner profile".to_owned())
-    })
+    let payload = decode_sgp_json_payload_owned(payload);
+    if !payload.is_array() && !payload.is_object() {
+        return Err(BridgeError::LeagueClientRequest("SGP returned unsupported summoner data".to_owned()));
+    }
+    Ok(payload)
 }
 
 fn find_sgp_summoner_profile(value: &Value, puuid: &str) -> Option<SgpSummonerProfile> {
@@ -397,29 +512,31 @@ fn find_sgp_summoner_profile(value: &Value, puuid: &str) -> Option<SgpSummonerPr
     }
 }
 
-fn extract_history_games(payload: &Value) -> Option<Vec<Value>> {
-    let decoded = decode_sgp_json_payload(payload);
-    let roots = [payload, &decoded];
-    for root in roots {
-        if let Some(games) = root
-            .get("games")
-            .and_then(|value| value.get("games"))
-            .and_then(Value::as_array)
-        {
-            return Some(games.clone());
-        }
-        if let Some(games) = root.get("games").and_then(Value::as_array) {
-            return Some(games.clone());
-        }
-        if let Some(games) = root.as_array() {
-            return Some(games.clone());
-        }
+fn decode_sgp_json_payload_owned(mut payload: Value) -> Value {
+    match payload.get_mut("json") {
+        Some(Value::String(raw)) => serde_json::from_str(raw).unwrap_or(payload),
+        Some(json) if json.is_object() || json.is_array() => json.take(),
+        _ => payload,
     }
-    None
 }
 
-fn decode_sgp_summary_value(payload: &Value) -> Value {
-    decode_sgp_json_payload(payload)
+fn take_history_games(mut payload: Value) -> Option<Vec<Arc<Value>>> {
+    fn take_array(root: &mut Value) -> Option<Vec<Value>> {
+        for path in ["/games/games", "/games", ""] {
+            if let Some(Value::Array(games)) = root.pointer_mut(path) {
+                return Some(std::mem::take(games));
+            }
+        }
+        None
+    }
+    let games = take_array(&mut payload)
+        .or_else(|| take_array(&mut decode_sgp_json_payload_owned(payload)))?;
+    Some(games.into_iter().map(|game| Arc::new(decode_sgp_json_payload_owned(game))).collect())
+}
+
+#[cfg(test)]
+fn extract_history_games(payload: &Value) -> Option<Vec<Arc<Value>>> {
+    take_history_games(payload.clone())
 }
 
 fn tencent_sgp_base(platform: &str) -> Option<&'static str> {
@@ -440,17 +557,31 @@ fn tencent_sgp_base(platform: &str) -> Option<&'static str> {
 
 fn normalize_supported_platform_id(value: &str) -> Result<String, BridgeError> {
     let platform = value.trim().to_ascii_uppercase();
+    let platform = platform.strip_prefix("TENCENT_").unwrap_or(&platform);
     if platform.is_empty()
         || platform.len() > 16
         || !platform.bytes().all(|byte| byte.is_ascii_alphanumeric())
-        || tencent_sgp_base(&platform).is_none()
+        || tencent_sgp_base(platform).is_none()
     {
         return Err(BridgeError::LeagueClientRequest(
             "unsupported search region".to_owned(),
         ));
     }
-    Ok(platform)
+    Ok(platform.to_owned())
 }
+
+const TENCENT_SEARCH_REGIONS: [(&str, &str); 10] = [
+    ("HN1", "艾欧尼亚"),
+    ("HN10", "黑色玫瑰"),
+    ("NJ100", "联盟一区"),
+    ("GZ100", "联盟二区"),
+    ("CQ100", "联盟三区"),
+    ("TJ100", "联盟四区"),
+    ("TJ101", "联盟五区"),
+    ("BGP2", "峡谷之巅"),
+    ("PBE", "体验服"),
+    ("PREPBE", "预体验服"),
+];
 
 fn current_connection_platform(connection: &LcuConnection) -> Option<String> {
     [connection.rso_platform_id.as_deref(), connection.region.as_deref()]
@@ -472,36 +603,22 @@ fn resolve_search_platform(
         });
     }
 
-    let platform = match region {
-        "艾欧尼亚" => "HN1",
-        "黑色玫瑰" => "HN10",
-        "联盟一区" => "TJ100",
-        "联盟二区" => "TJ101",
-        "联盟三区" => "NJ100",
-        "联盟四区" => "GZ100",
-        "联盟五区" => "CQ100",
-        "峡谷之巅" => "BGP2",
-        "体验服" => "PBE",
-        value => value,
-    };
-    normalize_supported_platform_id(platform)
+    explicit_search_platform(region)
+}
+
+fn explicit_search_platform(region: &str) -> Result<String, BridgeError> {
+    let platform = TENCENT_SEARCH_REGIONS.iter().find_map(|(platform, name)| {
+        (*name == region.trim()).then_some(*platform)
+    });
+    normalize_supported_platform_id(platform.unwrap_or(region))
 }
 
 fn platform_display_name(platform_id: &str) -> String {
-    match platform_id.to_ascii_uppercase().as_str() {
-        "HN1" => "艾欧尼亚",
-        "HN10" => "黑色玫瑰",
-        "TJ100" => "联盟一区",
-        "TJ101" => "联盟二区",
-        "NJ100" => "联盟三区",
-        "GZ100" => "联盟四区",
-        "CQ100" => "联盟五区",
-        "BGP2" => "峡谷之巅",
-        "PBE" => "体验服",
-        "PREPBE" => "体验服",
-        value => value,
-    }
-    .to_owned()
+    let platform = platform_id.to_ascii_uppercase();
+    let platform = platform.strip_prefix("TENCENT_").unwrap_or(&platform);
+    TENCENT_SEARCH_REGIONS.iter().find_map(|(id, name)| {
+        (*id == platform).then_some(*name)
+    }).unwrap_or(platform).to_owned()
 }
 
 async fn fetch_ranked(
@@ -554,17 +671,7 @@ async fn fetch_sgp_ranked_for_platform(
     let base_url = tencent_sgp_base(&platform).ok_or_else(|| {
         BridgeError::LeagueClientRequest("SGP server is unavailable for this region".to_owned())
     })?;
-    let league_session_token: String = lcu_get(
-        client,
-        connection,
-        "/lol-league-session/v1/league-session-token",
-    )
-    .await?;
-    if league_session_token.is_empty() {
-        return Err(BridgeError::LeagueClientRequest(
-            "SGP ranked authorization is unavailable".to_owned(),
-        ));
-    }
+    let league_session_token = cached_league_session_token(client, connection).await?;
 
     let response = client
         .get(format!(
@@ -580,7 +687,14 @@ async fn fetch_sgp_ranked_for_platform(
         )
         .send()
         .await
-        .map_err(|_| BridgeError::LeagueClientRequest("SGP ranked request failed".to_owned()))?
+        .map_err(|_| BridgeError::LeagueClientRequest("SGP ranked request failed".to_owned()))?;
+    if matches!(
+        response.status(),
+        reqwest::StatusCode::UNAUTHORIZED | reqwest::StatusCode::FORBIDDEN
+    ) {
+        invalidate_league_session_token().await;
+    }
+    let response = response
         .error_for_status()
         .map_err(|error| {
             BridgeError::LeagueClientRequest(format!(

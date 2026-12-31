@@ -1,6 +1,7 @@
 import type { CurrentGamePlayer, CurrentGameSnapshot } from "@leaguerift/game-bridge";
 import type { OngoingOpggSettings } from "../ongoingSettings";
 import { championName } from "../../../game-data";
+import { builtinDraftChampion } from "../../draft-champions/championCatalogue";
 import { resolveOpggMode } from "./opggModeResolver";
 import { resolveOpggPosition } from "./opggPositionResolver";
 import type {
@@ -14,7 +15,7 @@ import type {
 export function currentOngoingPlayer(snapshot?: CurrentGameSnapshot): CurrentGamePlayer | undefined {
   return snapshot?.teams
     .flatMap((team) => team.players)
-    .find((player) => player.isCurrentUser || player.puuid === snapshot.localPuuid);
+    .find((player) => player.isCurrentUser || (Boolean(snapshot.localPuuid) && player.puuid === snapshot.localPuuid));
 }
 
 export function buildOpggRequestContext(
@@ -38,11 +39,11 @@ export function buildOpggRequestContext(
   const position = mode === "ranked" ? manualPosition ?? resolveOpggPosition(player?.position, mode) : "none";
   return {
     championId: player?.championId ?? 0,
-    position: position ?? (mode === "ranked" ? "none" : "none"),
+    position: position ?? "none",
     mode,
     region: settings.region,
     tier: settings.tier,
-    championName: player?.championId ? championName(player.championId, championNames) : undefined,
+    championName: player?.championId ? opggChampionName(player.championId, championNames) : undefined,
     detectedPosition: resolveOpggPosition(player?.position, mode),
   };
 }
@@ -68,6 +69,15 @@ export function shouldAutoApply(lastAutoAppliedKey: string | undefined, nextKey:
 
 export function formatOpggPercent(value?: number): string {
   return typeof value === "number" && Number.isFinite(value) ? `${(value * 100).toFixed(1)}%` : "—";
+}
+
+export function formatOpggTier(tier?: number): string {
+  if (tier === 0) return "OP";
+  return tier && tier > 0 ? `T${tier}` : "—";
+}
+
+export function opggChampionName(id: number, names?: ReadonlyMap<number, string>): string {
+  return names?.get(id) ?? builtinDraftChampion(id)?.name ?? championName(id);
 }
 
 export function modePositionLabel(mode: OpggMode, position: OpggPosition): string {

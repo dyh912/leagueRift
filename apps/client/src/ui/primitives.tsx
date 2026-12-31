@@ -1,4 +1,5 @@
-import type { ButtonHTMLAttributes, CSSProperties, HTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from "react";
+import type { ButtonHTMLAttributes, CSSProperties, HTMLAttributes, InputHTMLAttributes, ReactNode } from "react";
+import { UiSelect } from "./UiSelect";
 
 type ClassNameProps = { className?: string; children?: ReactNode };
 
@@ -60,9 +61,8 @@ export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElem
   return <input className={classes("ui-input", className)} {...props}/>;
 }
 
-export function Select({ className, children, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
-  return <select className={classes("ui-select", className)} {...props}>{children}</select>;
-}
+/** 统一下拉基础组件出口，复用全局 UiSelect 弹层样式。 */
+export const Select = UiSelect;
 
 export function Tabs({ items, value, onChange, variant = "underline", className }: {
   items: Array<{ value: string; label: ReactNode; disabled?: boolean }>;

@@ -1,28 +1,19 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import type { FriendRankingEntry, LeagueSnapshot, MatchDetail, RecentMatch } from "@leaguerift/game-bridge";
+import { useMemo } from "react";
+import type { LeagueSnapshot, MatchDetail, RecentMatch } from "@leaguerift/game-bridge";
 import { championName, damageNumber, durationLabel, kdaRatio, profileIcon, queueName } from "../../../game-data";
-import { ChampionAssetImage } from "../../game-data/LolAssetImage";
-import { CareerPrivacyBadge } from "../CareerPrivacy";
+import { ChampionAssetImage, ProfileAssetImage } from "../../game-data/LolAssetImage";
 import { buildJungleStyleSummary } from "../JunglePathingCard";
 import { percentageValue, shouldShowCreepScoreContext } from "../matchDisplayRules";
 import {
   type buildOverview,
-  friendPresenceRank,
-  friendStatusLabel,
-  searchRankLabel,
-  searchRecordLabel,
   shortDate,
-  shortPlayerId,
-  summonerMatchesQuery,
 } from "./filtersAndSelectors";
 import {
   type QuickSummoner,
-  regionReference,
-  searchRegions,
   summaryPreviewCountOptions,
 } from "./typesAndConstants";
 
-// 战绩页快速召唤师标签、摘要图预览与召唤师搜索面板组件。
+// 战绩页快速召唤师标签、摘要图预览组件。
 export function QuickSummonerButton({
   summoner,
   active,
@@ -44,7 +35,7 @@ export function QuickSummonerButton({
     className={`summoner-tab ${active ? "active" : ""}`}
     onClick={onClick}
   >
-    <img src={profileIcon(summoner.profileIconId)} loading="lazy" decoding="async" alt=""/>
+    <ProfileAssetImage id={summoner.profileIconId} loading="lazy" decoding="async" alt=""/>
     <span><strong>{summoner.gameName}</strong>{summoner.tagLine && <small>#{summoner.tagLine}</small>}</span>
     {summoner.kind !== "current" && onClose
       ? <i
@@ -165,189 +156,5 @@ export function MatchSummaryPreview({
         </div>
       </section>
     </article>
-  </div>;
-}
-
-export function RegionSelect({
-  value,
-  onChange,
-}: {
-  value: string;
-  onChange: (region: string) => void;
-}) {
-  const [open, setOpen] = useState(false);
-  const rootRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return undefined;
-    const closeOnOutsidePointer = (event: PointerEvent) => {
-      if (rootRef.current && !rootRef.current.contains(event.target as Node)) {
-        setOpen(false);
-      }
-    };
-    document.addEventListener("pointerdown", closeOnOutsidePointer);
-    return () => document.removeEventListener("pointerdown", closeOnOutsidePointer);
-  }, [open]);
-  return <div
-    ref={rootRef}
-    className={`region-select ${open ? "open" : ""}`}
-    onBlur={(event) => {
-      if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-        setOpen(false);
-      }
-    }}
-  >
-    <button
-      type="button"
-      className="region-select-button"
-      aria-haspopup="listbox"
-      aria-expanded={open}
-      onClick={() => setOpen((current) => !current)}
-    >
-      <span>{value}</span><i>⌄</i>
-    </button>
-    {open && <div className="region-options" role="listbox">
-      {searchRegions.map((entry) => <button
-        type="button"
-        role="option"
-        aria-selected={entry === value}
-        className={entry === value ? "selected" : ""}
-        onClick={() => {
-          onChange(entry);
-          setOpen(false);
-        }}
-        key={entry}
-      >
-        <span>{entry}</span>{entry === value && <i>✓</i>}
-      </button>)}
-    </div>}
-  </div>;
-}
-
-export function SummonerSearchWorkspace({
-  region,
-  query,
-  searching,
-  error,
-  results,
-  quickSummoners,
-  friendEntries,
-  onRegionChange,
-  onQueryChange,
-  onSubmit,
-  onOpenResult,
-  onOpenSummoner,
-}: {
-  region: string;
-  query: string;
-  searching: boolean;
-  error: string;
-  results: FriendRankingEntry[];
-  quickSummoners: QuickSummoner[];
-  friendEntries: FriendRankingEntry[];
-  onRegionChange: (region: string) => void;
-  onQueryChange: (query: string) => void;
-  onSubmit: () => void;
-  onOpenResult: (profile: FriendRankingEntry) => void;
-  onOpenSummoner: (summoner: QuickSummoner) => void;
-}) {
-  const recent = quickSummoners.filter((item) => summonerMatchesQuery(item, query));
-  const friends = friendEntries
-    .filter((friend) => !friend.isCurrentUser)
-    .map((friend) => ({
-      id: friend.id,
-      gameName: friend.gameName,
-      tagLine: friend.tagLine,
-      profileIconId: friend.profileIconId,
-      label: friendStatusLabel(friend),
-      kind: "friend" as const,
-      availability: friend.availability,
-      gameStatus: friend.gameStatus,
-      friend,
-    }))
-    .filter((friend) => summonerMatchesQuery(friend, query))
-    .sort((left, right) => {
-      const presence = friendPresenceRank(left.friend) - friendPresenceRank(right.friend);
-      if (presence) return presence;
-      return left.gameName.localeCompare(right.gameName, "zh-CN");
-    })
-    .slice(0, query.trim() ? 16 : 10);
-  const hasQuickPane = recent.length > 0 || friends.length > 0;
-  const renderQuickList = (items: QuickSummoner[]) => items.map((item) => <button type="button" onClick={() => onOpenSummoner(item)} key={`${item.kind}-${item.id}`}>
-    <img src={profileIcon(item.profileIconId)} loading="lazy" decoding="async" alt=""/>
-    <span><strong>{item.gameName}</strong><small>{item.tagLine ? `#${item.tagLine}` : item.label}</small></span>
-    {item.availability && <i className={item.availability.toLowerCase()}/>}
-  </button>);
-
-  return <div className={`summoner-search-workspace ${hasQuickPane ? "" : "single"}`}>
-    {hasQuickPane && <aside className="summoner-quick-pane">
-      {recent.length > 0 && <section className="summoner-quick-section recent"><h3>最近访问 ({recent.length})</h3>{renderQuickList(recent)}</section>}
-      {friends.length > 0 && <section className="summoner-quick-section friends"><h3>{query.trim() ? "好友匹配" : "好友在线"} ({friends.length})</h3>{renderQuickList(friends)}</section>}
-    </aside>}
-    <section className="summoner-search-panel">
-      <header>
-        <h2>搜索召唤师</h2>
-        <div className="region-reference" tabIndex={0}>
-          <button type="button">ⓘ 合区参照</button>
-          <div className="region-reference-panel">
-            {regionReference.map(([group, names]) => <section key={group}>
-              <b>{group}</b>
-              <span>{names.map((name) => <i key={name}>{name}</i>)}</span>
-            </section>)}
-            <footer>
-              <span>ⓘ 艾欧尼亚、黑色玫瑰、峡谷之巅、体验服仍保持各自独立。</span>
-              <span>ⓘ 跨区搜索会优先使用当前客户端可用的数据源。</span>
-            </footer>
-          </div>
-        </div>
-      </header>
-      <form className="summoner-search-form" onSubmit={(event) => {
-        event.preventDefault();
-        onSubmit();
-      }}>
-        <RegionSelect value={region} onChange={onRegionChange}/>
-        <input value={query} onChange={(event) => onQueryChange(event.target.value)} placeholder="请输入"/>
-        <button type="submit" disabled={searching || !query.trim()}><span>⌕</span>{searching ? "搜索中" : "搜索"}</button>
-      </form>
-      {error
-        ? <div className="summoner-search-empty error"><strong>搜索失败</strong><span>{error}</span></div>
-        : results.length > 0
-          ? <div className="summoner-search-results">
-            <header>
-              <strong>搜索结果 ({results.length})</strong>
-              <span>确认头像、ID、区服和段位后，再点击查看战绩。</span>
-            </header>
-            {results.map((profile) => <button
-              type="button"
-              className="summoner-search-result"
-              onClick={() => onOpenResult(profile)}
-              key={`${profile.platformId ?? "current"}-${profile.id}`}
-            >
-              <img src={profileIcon(profile.profileIconId)} loading="lazy" decoding="async" alt=""/>
-              <span className="summoner-result-name">
-                <strong>{profile.gameName}</strong>
-                <small>{profile.tagLine ? `#${profile.tagLine}` : "无标签"}</small>
-                <CareerPrivacyBadge privacy={profile.privacy}/>
-              </span>
-              <span className="summoner-result-id">
-                <b>{profile.region ?? region}</b>
-                <small title={profile.id}>ID {shortPlayerId(profile.id)}</small>
-              </span>
-              <span className="summoner-result-rank">
-                <strong>{searchRankLabel(profile)}</strong>
-                <small>{searchRecordLabel(profile)}</small>
-              </span>
-              <span className={`summoner-result-status ${profile.availability.toLowerCase()}`}>
-                {friendStatusLabel(profile)}
-              </span>
-              <em>查看</em>
-            </button>)}
-          </div>
-          : <div className="summoner-search-empty">
-            <strong>{searching ? "正在搜索..." : "暂无搜索结果"}</strong>
-            <span>搜索名称，如 <b>船见结衣</b></span>
-            <span>按照名称和标签精确搜索，如 <b>岁纳京子 #12345</b></span>
-            <span>按照 PUUID 搜索，如 <b>deadbeef-cafe-5eed-babe-f00df00df00d</b></span>
-          </div>}
-    </section>
   </div>;
 }

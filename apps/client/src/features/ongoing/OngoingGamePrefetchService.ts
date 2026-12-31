@@ -9,9 +9,11 @@ import type {
 } from "@leaguerift/game-bridge";
 import {
   getCurrentGameIdentitySnapshot,
+  getCurrentGamePlayerSummary,
   getPlayerSummonerIdentity,
 } from "../../bridge";
-import { FAST_MATCH_COUNT } from "./ongoingSettings";
+import { filterStatsByQueue, saveSummaryCache } from "./ongoingSummaryCache";
+import { defaultPremadeMatchThreshold, FAST_MATCH_COUNT } from "./ongoingSettings";
 import {
   currentGameStoreToSnapshot,
   normalizeCurrentGameStore,
@@ -19,13 +21,16 @@ import {
   type CurrentGameStore,
 } from "./currentGameStore";
 import {
+  canContinueLiveSummary,
   cloneSnapshot,
+  isEmptySummaryError,
   countLoadedSummaries,
   countResolved,
   mergeIdentitySnapshot,
   ongoingRefreshIntervalMs,
   prepareSummaryLoadingWithRetention,
   publishSnapshot,
+  retainLoadingRoster,
   snapshotGameKey,
   snapshotPlayers,
   type PlayerSummaryPatch,
@@ -50,6 +55,11 @@ import {
   scheduleDeepSummaries,
   type SummaryPrefetchContext,
 } from "./prefetch/summaries";
+import {
+  mergeInferredPremadeGroups,
+  mergeInMemoryDynamicEncounters,
+  resolveOngoingQueueTag,
+} from "./prefetch/inferredPremades";
 
 export { ongoingRefreshIntervalMs };
 
@@ -59,6 +69,8 @@ export class OngoingGamePrefetchService {
   private currentGameStore?: CurrentGameStore;
   private summaryPlatform?: string;
   private summaryCachePlatform?: string;
+  private summaryQueueTag?: string;
+  private currentMode: "live" | "simulation" = "live";
   private snapshotKey = "";
   private summaryConfigKey = "";
   private refreshId = 0;
@@ -66,7 +78,8 @@ export class OngoingGamePrefetchService {
   private identityRequestId = 0;
   private summaryReads = new OngoingReadCache<CurrentGamePlayerStats>();
   private deepSummaryReads = new OngoingReadCache<void>();
-  private fastSummaryReads = new OngoingReadCache<PlayerSummaryResult[]>();
+  private fastSummaryReads = new OngoingReadCache<PlayerSummaryResult>();
+  private premadeMatchThreshold = defaultPremadeMatchThreshold;
   private summaryTtlMs = 30 * 60_000;
   private profileInFlight = new Map<string, Promise<void>>();
   private masteryInFlight = new Map<string, Promise<void>>();
@@ -79,7 +92,9 @@ export class OngoingGamePrefetchService {
   private encounterSummaryInFlight = new Map<string, Promise<EncounterSummary>>();
   private encounterSummaryCache = new Map<string, { summary: EncounterSummary; expiresAt: number }>();
   private encounterHistoryReads = new OngoingReadCache<RecentMatch[]>();
-  private pendingPlayerSummaryPatches = new Map<string, PlayerSummaryPatch>();
+  private pendingPlayerSummaryPatches = new Map<string, Partial<CurrentGamePlayer>>();
+  private retryingPlayers = new Map<string, AbortSignal>();
+  private retrySummary?: (puuid: string) => Promise<void>;
   private summaryFlushHandle: number | undefined;
   private summaryFlushListener?: SnapshotListener;
 
@@ -92,6 +107,8 @@ export class OngoingGamePrefetchService {
     this.currentGameStore = undefined;
     this.snapshotKey = "";
     this.summaryConfigKey = "";
+    this.retrySummary = undefined;
+    this.retryingPlayers.clear();
     this.encounterSummaryInFlight.clear();
     this.encounterSummaryCache.clear();
     this.encounterHistoryReads.clear();
@@ -122,7 +139,7 @@ export class OngoingGamePrefetchService {
     const startedAt = performance.now();
     const identityRequestId = this.identityRequestId + 1;
     this.identityRequestId = identityRequestId;
-    const identity = await getCurrentGameIdentitySnapshot();
+    const identity = await getCurrentGameIdentitySnapshot(settings.enabled);
     if (identityRequestId !== this.identityRequestId) {
       return cloneSnapshot(this.snapshot ?? identity);
     }
@@ -135,6 +152,48 @@ export class OngoingGamePrefetchService {
 
   hydrateDraftSnapshot(snapshot: CurrentGameSnapshot, options: RefreshOptions): Promise<CurrentGameSnapshot> {
     return Promise.resolve(this.hydrateSnapshot(snapshot, options, "simulation", performance.now()));
+  }
+
+  reloadPlayer(puuid: string): Promise<void> {
+    return this.retrySummary?.(puuid) ?? Promise.resolve();
+  }
+
+  private async reloadPlayerSummary(
+    puuid: string,
+    matchCount: number,
+    queueId: number | undefined,
+    queueScope: RefreshOptions["settings"]["queueScope"],
+    onSnapshot: SnapshotListener,
+  ): Promise<void> {
+    const player = this.currentGameStore?.playersByPuuid[puuid];
+    if (!player || (!player.summaryError && !player.deepError) || player.deepLoading
+      || this.retryingPlayers.has(puuid)) return;
+    const signal = this.summaryAbort.signal;
+    const { summaryPlatform, summaryCachePlatform, summaryQueueTag } = this;
+    this.retryingPlayers.set(puuid, signal);
+    const hasPreview = Boolean(player.stats?.recent.length);
+    this.updatePlayerSummary(puuid, hasPreview ? { deepLoading: true } : { status: "loading" }, onSnapshot);
+    try {
+      const stats = await getCurrentGamePlayerSummary(puuid, matchCount, 0, summaryPlatform, summaryQueueTag, true);
+      if (signal.aborted) return;
+      const filtered = filterStatsByQueue(stats, queueId, queueScope);
+      if ((filtered?.recent.length ?? 0) < (player.stats?.recent.length ?? 0)) {
+        this.updatePlayerSummary(puuid, { deepLoading: false, deepError: "补充战绩未返回完整样本" }, onSnapshot);
+        return;
+      }
+      this.updatePlayerSummary(puuid, { stats: filtered, requestedCount: matchCount }, onSnapshot);
+      const key = `${this.refreshId}:${this.snapshotKey}:${puuid}:${matchCount}`;
+      this.deepSummaryReads.remember(key, undefined, this.summaryTtlMs);
+      saveSummaryCache(puuid, matchCount, stats, summaryCachePlatform, summaryQueueTag);
+    } catch (error) {
+      if (signal.aborted) return;
+      const message = error instanceof Error ? error.message : String(error);
+      this.updatePlayerSummary(puuid, hasPreview
+        ? { deepLoading: false, deepError: message }
+        : { error: message, empty: isEmptySummaryError(message) }, onSnapshot);
+    } finally {
+      if (this.retryingPlayers.get(puuid) === signal) this.retryingPlayers.delete(puuid);
+    }
   }
 
   private profileContext(): ProfilePrefetchContext {
@@ -173,8 +232,13 @@ export class OngoingGamePrefetchService {
           ? updateCurrentGamePlayer(this.currentGameStore, targetPuuid, { encounterInfo: summary })
           : undefined;
         if (!nextStore || nextStore === this.currentGameStore) return;
-        this.currentGameStore = nextStore;
-        this.snapshot = currentGameStoreToSnapshot(nextStore);
+        // 合并本机 SQLite 遭遇记录与内存战绩摘要中的共同对局，避免空库返回覆盖动态遭遇。
+        const merged = mergeInMemoryDynamicEncounters(
+          currentGameStoreToSnapshot(nextStore),
+          this.currentMode === "simulation" ? this.snapshot.gameId : undefined,
+        );
+        this.currentGameStore = normalizeCurrentGameStore(merged);
+        this.snapshot = merged;
         onSnapshot(publishSnapshot(this.snapshot));
       },
     };
@@ -187,8 +251,15 @@ export class OngoingGamePrefetchService {
       getSnapshotKey: () => this.snapshotKey,
       getSummaryPlatform: () => this.summaryPlatform,
       getSummaryCachePlatform: () => this.summaryCachePlatform,
+      getSummaryQueueTag: () => this.summaryQueueTag,
       getSummaryTtlMs: () => this.summaryTtlMs,
+      getVisibleMatchCount: (puuid) => {
+        const pending = this.pendingPlayerSummaryPatches.get(puuid);
+        if (pending && "stats" in pending) return pending.stats?.recent.length ?? 0;
+        return this.currentGameStore?.playersByPuuid[puuid]?.stats?.recent.length ?? 0;
+      },
       getAbortSignal: () => this.summaryAbort.signal,
+      isRetrying: (puuid) => this.retryingPlayers.has(puuid),
       summaryReads: this.summaryReads,
       deepSummaryReads: this.deepSummaryReads,
       fastSummaryReads: this.fastSummaryReads,
@@ -206,25 +277,40 @@ export class OngoingGamePrefetchService {
     const previous = this.snapshot;
     if (mode === "live") syncEncounterFlow(identity, previous);
     const analyze = settings.enabled && (mode !== "live" || settings.lobbyPrefetch || identity.phase !== "lobby");
-    const merged = mergeIdentitySnapshot(identity, previous);
-    const fastMatchCount = Math.min(mode === "simulation" ? 50 : FAST_MATCH_COUNT, settings.matchCount);
+    const incoming = mode === "live" ? retainLoadingRoster(identity, previous) : identity;
+    const merged = mergeIdentitySnapshot(incoming, previous);
     const deepMatchCount = settings.matchCount;
+    const activeWithQueue = mode === "live" && (merged.queueId ?? 0) > 0
+      && (merged.phase === "champ-select" || merged.phase === "game-start" || merged.phase === "in-game");
+    // 选人和加载期间，已确认的玩家直接获取完整摘要。历史模拟保留首批优先。
+    const fastMatchCount = activeWithQueue ? Math.min(50, deepMatchCount)
+      : Math.min(mode === "simulation" ? 10 : FAST_MATCH_COUNT, deepMatchCount);
     // 此路径有意不拉取深度对局详情，仅在打开打野分析
     // 浮层后按需获取。
-    const nextSnapshotKey = `${mode}:${snapshotGameKey(merged)}`;
+    const nextSnapshotKey = mode === "live" && this.currentMode === "live" && canContinueLiveSummary(previous, incoming)
+      ? this.snapshotKey : `${mode}:${snapshotGameKey(merged)}`;
+    this.currentMode = mode;
     this.summaryPlatform = mode === "simulation" ? merged.platformId : undefined;
     this.summaryCachePlatform = merged.platformId ?? merged.region;
     this.summaryTtlMs = settings.cacheTtlMinutes * 60_000;
+    this.premadeMatchThreshold = settings.premadeMatchThreshold;
     const queueScope = mode === "simulation" ? "current" : settings.queueScope;
-    const nextSummaryConfigKey = `${analyze}:${fastMatchCount}:${deepMatchCount}:${queueScope}:${merged.queueId ?? "unknown"}`;
+    const queueTag = resolveOngoingQueueTag(merged.queueId, queueScope);
+    this.summaryQueueTag = queueTag;
+    const nextSummaryConfigKey = `${analyze}:${fastMatchCount}:${deepMatchCount}:${queueScope}:${queueTag ?? "all"}:${merged.queueId ?? "unknown"}`;
     const retainExistingSummaries = this.snapshotKey === nextSnapshotKey
       && this.summaryConfigKey === nextSummaryConfigKey;
     if (!retainExistingSummaries) {
+      this.pendingPlayerSummaryPatches.clear();
+      this.retryingPlayers.clear();
       this.summaryAbort.abort();
       this.summaryAbort = new AbortController();
       this.refreshId += 1;
       this.summaryConfigKey = nextSummaryConfigKey;
     }
+    this.retrySummary = analyze
+      ? (puuid) => this.reloadPlayerSummary(puuid, deepMatchCount, merged.queueId, queueScope, onSnapshot)
+      : undefined;
     const refreshId = this.refreshId;
     const prepared = !analyze ? {
       snapshot: {
@@ -237,10 +323,13 @@ export class OngoingGamePrefetchService {
             summaryLoading: false,
             summaryStatus: "empty" as const,
             summaryError: undefined,
+            deepLoading: false,
+            deepError: undefined,
           })),
         })),
       },
       missingPuuids: [],
+      deepPuuids: [],
     } : prepareSummaryLoadingWithRetention(
       merged,
       fastMatchCount,
@@ -249,6 +338,8 @@ export class OngoingGamePrefetchService {
       this.summaryCachePlatform,
       merged.queueId,
       queueScope,
+      queueTag,
+      deepMatchCount,
     );
     this.currentGameStore = normalizeCurrentGameStore(prepared.snapshot);
     for (const player of snapshotPlayers(prepared.snapshot)) {
@@ -269,7 +360,8 @@ export class OngoingGamePrefetchService {
         });
       }
     }
-    this.snapshot = currentGameStoreToSnapshot(this.currentGameStore);
+    this.snapshot = this.enrichDerivedRelations(currentGameStoreToSnapshot(this.currentGameStore));
+    this.currentGameStore = normalizeCurrentGameStore(this.snapshot);
     this.snapshotKey = nextSnapshotKey;
     onSnapshot(publishSnapshot(this.snapshot));
     this.log(prepared.snapshot, startedAt, "identity");
@@ -301,16 +393,19 @@ export class OngoingGamePrefetchService {
       }
     }
 
-    // 遭遇记录属于辅助信息，不得在首屏与十人核心战绩
-    // 摘要请求争抢并发资源。
     const encounterCtx = this.encounterContext();
+    // 本机 SQLite 遭遇记录读取耗时极低且不占用网络通道，与首屏战绩摘要并行查询以即时展示「遇到过」标签；
+    // 模拟模式绝不写库、不调 syncEncounterGameflow、也不发起额外好友战绩请求。
+    const localEncounterRequest = analyze
+      ? prefetchEncounterSummaries(encounterCtx, prepared.snapshot, nextSnapshotKey, onSnapshot).catch(() => undefined)
+      : Promise.resolve();
+
+    // 深度大样本与动态好友战绩遭遇回退延后至首屏快速摘要之后，避免与十人首屏争抢 SGP 并发。
     void fastSummaryRequest.catch(() => undefined).then(() => {
       if (!analyze || refreshId !== this.refreshId || nextSnapshotKey !== this.snapshotKey) return;
-      if (analyze && deepMatchCount > fastMatchCount) {
+      if (prepared.deepPuuids.length) {
         scheduleDeepSummaries(summaryCtx, {
-          puuids: snapshotPlayers(this.snapshot)
-            .map((player) => player.puuid)
-            .filter((puuid) => puuid && !puuid.startsWith("unknown-")),
+          puuids: prepared.deepPuuids,
           matchCount: deepMatchCount,
           queueId: merged.queueId,
           queueScope,
@@ -319,9 +414,7 @@ export class OngoingGamePrefetchService {
           onSnapshot,
         });
       }
-      if (mode === "live") {
-        return prefetchEncounterSummaries(encounterCtx, prepared.snapshot, nextSnapshotKey, onSnapshot);
-      }
+      return localEncounterRequest;
     }).then(() => {
       if (analyze && mode === "live" && refreshId === this.refreshId && nextSnapshotKey === this.snapshotKey) {
         return prefetchDynamicEncounters(encounterCtx, prepared.snapshot, nextSnapshotKey, deepMatchCount, onSnapshot);
@@ -336,7 +429,16 @@ export class OngoingGamePrefetchService {
     onSnapshot: SnapshotListener,
   ): void {
     if (!this.snapshot) return;
-    this.pendingPlayerSummaryPatches.set(puuid, result);
+    const patch: Partial<CurrentGamePlayer> = "deepLoading" in result
+      ? { deepLoading: result.deepLoading, deepError: result.deepError }
+      : "error" in result
+        ? { summaryStatus: result.empty ? "empty" : "error", summaryLoading: false,
+          summaryError: result.empty ? undefined : result.error, deepLoading: false, deepError: undefined }
+        : "status" in result
+          ? { summaryStatus: result.status, summaryLoading: true, summaryError: undefined }
+          : { stats: result.stats, summaryRequestedCount: result.requestedCount, summaryStatus: result.stats ? "success" : "empty", summaryLoading: false,
+            summaryError: undefined, deepLoading: false, deepError: undefined };
+    this.pendingPlayerSummaryPatches.set(puuid, { ...this.pendingPlayerSummaryPatches.get(puuid), ...patch });
     this.summaryFlushListener = onSnapshot;
     if (this.summaryFlushHandle !== undefined) return;
     const flush = () => {
@@ -349,22 +451,12 @@ export class OngoingGamePrefetchService {
       let nextStore = this.currentGameStore;
       for (const [targetPuuid, patch] of patches) {
         if (!nextStore) break;
-        const playerPatch: Partial<CurrentGamePlayer> = "error" in patch
-          ? {
-            summaryStatus: patch.empty ? "empty" : "error",
-            summaryLoading: false,
-            summaryError: patch.empty ? undefined : patch.error,
-          }
-          : "status" in patch
-            ? { summaryStatus: patch.status, summaryLoading: true, summaryError: undefined }
-            : patch.stats
-              ? { stats: patch.stats, summaryStatus: "success", summaryLoading: false, summaryError: undefined }
-              : { summaryStatus: "empty", summaryLoading: false, summaryError: undefined };
-        nextStore = updateCurrentGamePlayer(nextStore, targetPuuid, playerPatch);
+        nextStore = updateCurrentGamePlayer(nextStore, targetPuuid, patch);
       }
       if (!nextStore || nextStore === this.currentGameStore) return;
-      this.currentGameStore = nextStore;
-      this.snapshot = currentGameStoreToSnapshot(nextStore);
+      const derived = this.enrichDerivedRelations(currentGameStoreToSnapshot(nextStore));
+      this.currentGameStore = normalizeCurrentGameStore(derived);
+      this.snapshot = derived;
       listener(publishSnapshot(this.snapshot));
     };
     if (typeof requestAnimationFrame === "function") {
@@ -372,6 +464,14 @@ export class OngoingGamePrefetchService {
     } else {
       this.summaryFlushHandle = setTimeout(flush, 16) as unknown as number;
     }
+  }
+
+  private enrichDerivedRelations(snapshot: CurrentGameSnapshot): CurrentGameSnapshot {
+    const withPremades = mergeInferredPremadeGroups(snapshot, this.premadeMatchThreshold);
+    return mergeInMemoryDynamicEncounters(
+      withPremades,
+      this.currentMode === "simulation" ? snapshot.gameId : undefined,
+    );
   }
 
   private log(snapshot: CurrentGameSnapshot, startedAt: number, stage: string): void {

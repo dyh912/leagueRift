@@ -30,7 +30,7 @@ const CURRENT_GAME_MIN_MATCH_COUNT: usize = 20;
 const CURRENT_GAME_FAST_SUMMARY_MIN_MATCH_COUNT: usize = 5;
 const CURRENT_GAME_MAX_MATCH_COUNT: usize = 200;
 const CURRENT_GAME_HISTORY_CONCURRENCY: usize = 4;
-const CURRENT_GAME_SUMMARY_CONCURRENCY: usize = 4;
+const CURRENT_GAME_SUMMARY_CONCURRENCY: usize = 5;
 const CLIENT_CMD_DEFAULT_POLL_INTERVAL_MS: u64 = 2_000;
 const CLIENT_CMD_LONG_POLL_INTERVAL_MS: u64 = 60_000;
 const AUTO_CONNECT_LCU: bool = true;
@@ -271,6 +271,18 @@ pub struct ChampionMetadata {
     extra: HashMap<String, Value>,
 }
 
+/// 仅汇总同一历史对局的队友数据，缺失的总量保留为空。
+#[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct HistoricalTeamTotals {
+    size: usize,
+    kills: Option<i64>,
+    damage: Option<i64>,
+    damage_taken: Option<i64>,
+    gold: Option<i64>,
+    vision: Option<i64>,
+}
+
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RecentMatch {
@@ -294,6 +306,8 @@ pub struct RecentMatch {
     player_subteam_id: Option<i64>,
     subteam_placement: Option<i64>,
     team_identifier: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    win_result: Option<&'static str>,
     win: bool,
     kills: i64,
     deaths: i64,
@@ -303,8 +317,16 @@ pub struct RecentMatch {
     role_bound_item: i64,
     creep_score: i64,
     damage_to_champions: i64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    damage_taken: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    healing: Option<i64>,
     gold_earned: i64,
     vision_score: i64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    solo_kills: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    enemy_missing_pings: Option<i64>,
     spell_ids: Vec<i64>,
     perk_ids: Vec<i64>,
     augment_ids: Vec<i64>,
@@ -312,6 +334,8 @@ pub struct RecentMatch {
     sub_style_id: i64,
     kill_participation: i64,
     damage_share: i64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    historical_team: Option<HistoricalTeamTotals>,
     #[serde(skip_serializing_if = "Option::is_none")]
     highlight_tags: Option<Vec<MatchHighlightTag>>,
     ally_champion_ids: Vec<i64>,
@@ -637,23 +661,43 @@ pub struct CurrentGameRecentMatch {
     champion_id: i64,
     queue_id: i64,
     game_mode: String,
+    game_type: String,
+    queue_category: Option<&'static str>,
     map_id: i64,
     subteam_placement: Option<i64>,
     team_position: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    win_result: Option<&'static str>,
     win: bool,
     kills: i64,
     deaths: i64,
     assists: i64,
     damage_to_champions: i64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    damage_taken: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    healing: Option<i64>,
+    kill_participation: i64,
+    damage_share: i64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    historical_team: Option<HistoricalTeamTotals>,
     creep_score: i64,
     gold_earned: i64,
     duration_seconds: i64,
     vision_score: i64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    solo_kills: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    enemy_missing_pings: Option<i64>,
     spell_ids: Vec<i64>,
     perk_ids: Vec<i64>,
     primary_style_id: i64,
     sub_style_id: i64,
     started_at: i64,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    teammate_puuids: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    opponent_puuids: Vec<String>,
 }
 
 #[derive(Serialize)]
@@ -683,7 +727,6 @@ pub struct PlayerSummaryResult {
 #[derive(Clone)]
 struct FriendProfile {
     id: String,
-    summoner_id: Option<i64>,
     game_name: String,
     tag_line: Option<String>,
     profile_icon_id: Option<i64>,
@@ -908,6 +951,7 @@ include!("bridge/replays.rs");
 include!("bridge/account_assets.rs");
 include!("bridge/matches.rs");
 include!("bridge/profiles.rs");
+pub(crate) mod player_search;
 include!("bridge/player_assets.rs");
 include!("bridge/player_platform.rs");
 include!("bridge/rank_history.rs");
@@ -920,6 +964,8 @@ include!("bridge/sgp.rs");
 include!("bridge/sgp_match_core.rs");
 include!("bridge/match_identity.rs");
 include!("bridge/remote_game.rs");
+mod ongoing_history_window;
+mod ongoing_live_roster;
 include!("bridge/current_game.rs");
 include!("bridge/encounters.rs");
 include!("bridge/match_normalization.rs");

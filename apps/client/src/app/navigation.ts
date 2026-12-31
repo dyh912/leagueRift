@@ -2,6 +2,7 @@ import type { LeagueRiftIconName } from "../ui/LeagueRiftIcon";
 
 export type AppPage =
   | "overview"
+  | "achievements"
   | "ongoing"
   | "matches"
   | "bp-simulator"
@@ -25,6 +26,7 @@ export const navigationItems: NavigationItem[] = [
 
 export const pageMeta: Record<AppPage, [string, string]> = {
   overview: ["LeagueRift", "概览"],
+  achievements: ["LeagueRift", "成就系统"],
   ongoing: ["实时对局", "对局速览"],
   matches: ["竞技数据", "战绩与对局分析"],
   "bp-simulator": ["BP 模拟", "单人阵容练习"],

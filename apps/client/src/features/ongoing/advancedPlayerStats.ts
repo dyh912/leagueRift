@@ -48,7 +48,7 @@ export function analyzeAdvancedPlayerStats(details: MatchDetail[], puuid: string
     }
     if (Number(game.mapId) !== 11 || (game.gameMode && game.gameMode !== "CLASSIC")
       || isExcludedJungleMode(String(game.gameMode ?? ""), String(game.gameType ?? ""))
-      || !covers(Math.min(900, duration) * 1_000) || lastTimestamp + 60_000 < Math.min(900, duration) * 1_000) continue;
+      || duration < 900 || !covers(900_000) || lastTimestamp + 60_000 < 900_000) continue;
     const enemies = players.filter((p) => p.teamId !== player.teamId);
     const explicit = enemies.filter((p) => normalizePosition(rawParticipantPosition(p)) === "JUNGLE");
     const smite = enemies.filter((p) => ["UNKNOWN", ""].includes(normalizePosition(rawParticipantPosition(p))) && hasSmite(p));

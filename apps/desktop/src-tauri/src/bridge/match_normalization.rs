@@ -3,6 +3,22 @@ fn normalize_match(game: &Value, puuid: &str) -> Option<RecentMatch> {
     normalize_match_with_source(game, puuid, "lcu")
 }
 
+fn special_match_result(game: &Value, stats: &Value) -> Option<&'static str> {
+    let outcome = string_field(game, "endOfGameResult")
+        .map(|value| value.trim().to_ascii_lowercase());
+    if outcome.as_deref().is_some_and(|value| {
+        value == "abort" || value.starts_with("abort_") || value == "terminated"
+    }) {
+        return Some("abort");
+    }
+    if outcome.as_deref() == Some("remake")
+        || bool_field(stats, "gameEndedInEarlySurrender") == Some(true)
+    {
+        return Some("remake");
+    }
+    None
+}
+
 fn normalize_match_with_source(
     game: &Value,
     puuid: &str,
@@ -39,30 +55,26 @@ fn normalize_match_with_source(
     let player_subteam_id = participant_player_subteam_id(participant, stats);
     let subteam_placement = participant_subteam_placement(participant, stats);
     let team_identifier = match_team_identifier(is_cherry_subteam, team_id, player_subteam_id);
-    let team_kills = participants
+    let teammates: Vec<_> = participants
         .iter()
-        .filter(|candidate| {
+        .filter_map(|candidate| {
             let candidate_stats = candidate.get("stats").unwrap_or(candidate);
-            participant_team_identifier(candidate, candidate_stats, is_cherry_subteam)
-                == team_identifier
+            (participant_team_identifier(candidate, candidate_stats, is_cherry_subteam) == team_identifier)
+                .then_some(candidate_stats)
         })
-        .map(|candidate| {
-            let candidate_stats = candidate.get("stats").unwrap_or(candidate);
-            int_field(candidate_stats, "kills").unwrap_or_default()
-        })
-        .sum::<i64>();
-    let team_damage = participants
-        .iter()
-        .filter(|candidate| {
-            let candidate_stats = candidate.get("stats").unwrap_or(candidate);
-            participant_team_identifier(candidate, candidate_stats, is_cherry_subteam)
-                == team_identifier
-        })
-        .map(|candidate| {
-            let candidate_stats = candidate.get("stats").unwrap_or(candidate);
-            int_field(candidate_stats, "totalDamageDealtToChampions").unwrap_or_default()
-        })
-        .sum::<i64>();
+        .collect();
+    let total = |field| teammates.iter().map(|item| int_field(item, field).filter(|value| *value >= 0)).sum::<Option<i64>>();
+    let historical_team = (teammates.len() >= 2 && (int_field(game, "mapId") != Some(11) || teammates.len() == 5))
+        .then(|| HistoricalTeamTotals {
+            size: teammates.len(),
+            kills: total("kills"),
+            damage: total("totalDamageDealtToChampions"),
+            damage_taken: total("totalDamageTaken"),
+            gold: total("goldEarned"),
+            vision: total("visionScore"),
+        });
+    let team_kills = teammates.iter().filter_map(|item| int_field(item, "kills")).sum::<i64>();
+    let team_damage = teammates.iter().filter_map(|item| int_field(item, "totalDamageDealtToChampions")).sum::<i64>();
     let highlight_tags = Some(build_match_highlight_tags(
         game, participant, participants, &team_identifier, team_kills, is_cherry_subteam,
     ));
@@ -174,6 +186,7 @@ fn normalize_match_with_source(
         player_subteam_id,
         subteam_placement,
         team_identifier: team_identifier.clone(),
+        win_result: special_match_result(game, stats),
         win: bool_field(stats, "win").unwrap_or(false),
         kills: int_field(stats, "kills").unwrap_or_default(),
         deaths: int_field(stats, "deaths").unwrap_or_default(),
@@ -184,8 +197,20 @@ fn normalize_match_with_source(
         creep_score: int_field(stats, "totalMinionsKilled").unwrap_or_default()
             + int_field(stats, "neutralMinionsKilled").unwrap_or_default(),
         damage_to_champions: int_field(stats, "totalDamageDealtToChampions").unwrap_or_default(),
+        damage_taken: int_field(stats, "totalDamageTaken"),
+        healing: int_field(stats, "totalHeal"),
         gold_earned: int_field(stats, "goldEarned").unwrap_or_default(),
         vision_score: int_field(stats, "visionScore").unwrap_or_default(),
+        solo_kills: participant
+            .get("challenges")
+            .and_then(|challenges| int_field(challenges, "soloKills"))
+            .or_else(|| {
+                stats
+                    .get("challenges")
+                    .and_then(|challenges| int_field(challenges, "soloKills"))
+            }),
+        enemy_missing_pings: int_field(stats, "enemyMissingPings")
+            .or_else(|| int_field(participant, "enemyMissingPings")),
         spell_ids: ["spell1Id", "spell2Id"]
             .into_iter()
             .filter_map(|field| int_field(participant, field).or_else(|| int_field(stats, field)))
@@ -218,6 +243,7 @@ fn normalize_match_with_source(
         } else {
             0
         },
+        historical_team,
         highlight_tags,
         ally_champion_ids: champion_ids_for_team(true),
         enemy_champion_ids: champion_ids_for_team(false),
@@ -620,62 +646,6 @@ fn split_riot_id(value: &str) -> Option<(&str, &str)> {
     let name = name.trim();
     let tag = tag.trim();
     (!name.is_empty() && !tag.is_empty()).then_some((name, tag))
-}
-
-fn normalize_summoner_query(value: &str) -> String {
-    let normalized = value.replace('＃', "#").replace('\u{3000}', " ");
-    let collapsed = normalized.split_whitespace().collect::<Vec<_>>().join(" ");
-    if collapsed.contains('#') {
-        let mut parts = collapsed.splitn(2, '#');
-        let name = parts.next().unwrap_or_default().trim();
-        let tag = parts.next().unwrap_or_default().trim();
-        return if name.is_empty() || tag.is_empty() {
-            collapsed
-        } else {
-            format!("{name}#{tag}")
-        };
-    }
-    let parts = collapsed.split_whitespace().collect::<Vec<_>>();
-    if parts.len() >= 2 {
-        let tag = parts[parts.len() - 1];
-        if looks_like_riot_tag(tag) {
-            return format!("{}#{}", parts[..parts.len() - 1].join(" "), tag);
-        }
-    }
-    collapsed
-}
-
-fn looks_like_riot_tag(value: &str) -> bool {
-    let count = value.chars().count();
-    (2..=16).contains(&count)
-        && value
-            .chars()
-            .all(|item| item.is_ascii_alphanumeric() || matches!(item, '_' | '-'))
-}
-
-fn query_matches_profile(
-    query: &str,
-    puuid: &str,
-    game_name: &str,
-    tag_line: Option<&str>,
-) -> bool {
-    let normalized = query.trim().to_lowercase();
-    if normalized.is_empty() {
-        return false;
-    }
-    if puuid.eq_ignore_ascii_case(query) {
-        return true;
-    }
-    let name = game_name.to_lowercase();
-    if name == normalized {
-        return true;
-    }
-    if let Some(tag) = tag_line {
-        let riot_id = format!("{}#{}", game_name, tag).to_lowercase();
-        riot_id == normalized || riot_id.replace(' ', "") == normalized.replace(' ', "")
-    } else {
-        false
-    }
 }
 
 fn encode_query_component(value: &str) -> String {

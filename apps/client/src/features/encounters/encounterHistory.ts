@@ -108,11 +108,12 @@ export async function loadEncounterGameViewModel(record: EncounteredGameRecord):
 export async function loadEncounterGameViews(
   records: EncounteredGameRecord[],
   onView?: (view: EncounterGameViewModel) => void,
+  cancelled?: () => boolean,
 ): Promise<EncounterGameViewModel[]> {
   const results: EncounterGameViewModel[] = [];
   let cursor = 0;
   await Promise.all(Array.from({ length: Math.min(3, records.length) }, async () => {
-    while (cursor < records.length) {
+    while (cursor < records.length && !cancelled?.()) {
       const index = cursor++;
       const view = await loadEncounterGameViewModel(records[index]!);
       results[index] = view;

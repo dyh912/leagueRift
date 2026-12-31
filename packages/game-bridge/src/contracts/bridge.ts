@@ -61,11 +61,13 @@ export interface GameBridge {
     matchCount?: number,
     detailCount?: number,
     platformId?: string,
+    queueTag?: string,
   ): Promise<CurrentGamePlayerStats>;
   getCurrentGamePlayerSummaries(
     puuids: string[],
     fastMatchCount?: number,
     platformId?: string,
+    queueTag?: string,
   ): Promise<PlayerSummaryResult[]>;
   getRemoteLiveGame(puuid: string, platformId?: string, forceRefresh?: boolean): Promise<RemoteLiveGameSnapshot>;
   launchRemoteSpectate(puuid: string, platformId?: string): Promise<SpectateLaunchResult>;

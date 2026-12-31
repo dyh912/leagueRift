@@ -1,0 +1,691 @@
+/* LeagueRift 独立成就系统主页面样式（严格限定 .lr-ach-page* 命名空间） */
+
+.lr-ach-page__container {
+  display: grid;
+  gap: 16px;
+  padding-bottom: 24px;
+}
+
+.lr-ach-page__topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  background: linear-gradient(135deg, rgba(13, 21, 35, 0.88), rgba(9, 14, 24, 0.92));
+}
+
+.lr-ach-page__topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.lr-ach-page__back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 9px;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  background: rgba(255, 255, 255, 0.05);
+  color: #e2e8f0;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease;
+}
+
+.lr-ach-page__back-btn:hover {
+  border-color: rgba(119, 185, 232, 0.56);
+  background: rgba(119, 185, 232, 0.14);
+}
+
+.lr-ach-page__kicker {
+  display: block;
+  color: #6ea8d6;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.lr-ach-page__topbar h1 {
+  margin: 2px 0 0;
+  color: #f8fafc;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.lr-ach-page__mode-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 8px;
+}
+
+.lr-ach-page__mode-tabs button {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 9px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(15, 23, 42, 0.65);
+  color: #94a3b8;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
+}
+
+.lr-ach-page__mode-tabs button.is-active {
+  border-color: rgba(251, 191, 36, 0.56);
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.16), rgba(56, 189, 248, 0.14));
+  color: #fef08a;
+}
+
+.lr-ach-page__tier-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.lr-ach-page__tier-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  background: rgba(15, 23, 42, 0.72);
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+.lr-ach-page__tier-pill i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.lr-ach-page__tier-pill strong {
+  color: #f8fafc;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Hero 总览与佩戴面板 */
+.lr-ach-page__hero {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.95fr) minmax(0, 1.35fr);
+  gap: 16px;
+  padding: 18px;
+  border-radius: 16px;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  background:
+    radial-gradient(circle at 12% 24%, rgba(56, 189, 248, 0.14), transparent 42%),
+    linear-gradient(145deg, rgba(14, 23, 39, 0.92), rgba(9, 14, 24, 0.96));
+}
+
+.lr-ach-page__score-block {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-right: 12px;
+  border-right: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.lr-ach-page__ring-box {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+}
+
+.lr-ach-page__ring-svg {
+  width: 96px;
+  height: 96px;
+  transform: rotate(-90deg);
+}
+
+.lr-ach-page__ring-gem {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.lr-ach-page__score-copy {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.lr-ach-page__score-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.lr-ach-page__score-meta span {
+  color: #cbd5e1;
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.lr-ach-page__score-num {
+  color: #ffffff;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.lr-ach-page__score-sub {
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.lr-ach-page__loadout {
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.lr-ach-page__loadout-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.lr-ach-page__loadout-head h2 {
+  margin: 0;
+  color: #f8fafc;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.lr-ach-page__loadout-head p {
+  margin: 3px 0 0;
+  color: #8b9bb0;
+  font-size: 11px;
+}
+
+.lr-ach-page__loadout-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.lr-ach-page__toggle-btn {
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  background: rgba(15, 23, 42, 0.72);
+  color: #cbd5e1;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
+}
+
+.lr-ach-page__toggle-btn.is-active {
+  border-color: rgba(56, 189, 248, 0.56);
+  background: rgba(56, 189, 248, 0.16);
+  color: #e0f2fe;
+}
+
+.lr-ach-page__title-select {
+  min-width: 156px;
+}
+
+.lr-ach-page__slots {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.lr-ach-page__slot {
+  min-height: 52px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px dashed rgba(148, 163, 184, 0.24);
+  background: rgba(15, 23, 42, 0.52);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #7c8da1;
+  font-size: 11px;
+  text-align: center;
+}
+
+.lr-ach-page__slot.is-filled {
+  border-style: solid;
+  background: rgba(15, 23, 42, 0.86);
+  justify-content: space-between;
+  text-align: left;
+}
+
+.lr-ach-page__slot-info {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.lr-ach-page__slot-info strong {
+  color: #f8fafc;
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lr-ach-page__slot-info small {
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.lr-ach-page__unequip-btn {
+  flex-shrink: 0;
+  padding: 3px 7px;
+  border-radius: 6px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  background: transparent;
+  color: #94a3b8;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.lr-ach-page__unequip-btn:hover {
+  border-color: rgba(244, 63, 94, 0.48);
+  color: #fda4af;
+}
+
+/* 7 阶宝石进化图鉴 */
+.lr-ach-page__ladder {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  background: rgba(11, 17, 29, 0.82);
+}
+
+.lr-ach-page__ladder-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.lr-ach-page__ladder-head strong {
+  color: #f8fafc;
+  font-size: 13px;
+}
+
+.lr-ach-page__ladder-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.lr-ach-page__ladder-item {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 10px 6px;
+  border-radius: 11px;
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  background: rgba(15, 23, 42, 0.64);
+  color: #cbd5e1;
+  cursor: pointer;
+  transition: transform 140ms ease, border-color 150ms ease, background 150ms ease;
+}
+
+.lr-ach-page__ladder-item:hover {
+  transform: translateY(-2px);
+  border-color: rgba(119, 185, 232, 0.45);
+}
+
+.lr-ach-page__ladder-item.is-selected {
+  background: linear-gradient(180deg, rgba(24, 38, 64, 0.9), rgba(11, 17, 29, 0.95));
+}
+
+.lr-ach-page__ladder-item strong {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.lr-ach-page__ladder-item small {
+  color: #7c8da1;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 主体工作区 */
+.lr-ach-page__workspace {
+  display: grid;
+  grid-template-columns: 224px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.lr-ach-page__sidebar {
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 14px;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  background: rgba(11, 17, 29, 0.82);
+}
+
+.lr-ach-page__cat-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #94a3b8;
+  text-align: left;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.lr-ach-page__cat-btn:hover {
+  background: rgba(255, 255, 255, 0.04);
+  color: #e2e8f0;
+}
+
+.lr-ach-page__cat-btn.is-active {
+  background: rgba(56, 189, 248, 0.12);
+  border-color: rgba(56, 189, 248, 0.42);
+  color: #f8fafc;
+}
+
+.lr-ach-page__cat-btn strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.lr-ach-page__cat-btn small {
+  display: block;
+  margin-top: 2px;
+  color: #7c8da1;
+  font-size: 10px;
+}
+
+.lr-ach-page__cat-btn > span {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.86;
+}
+
+.lr-ach-page__cat-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.lr-ach-page__content {
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.lr-ach-page__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.lr-ach-page__toolbar-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.lr-ach-page__toolbar-title strong {
+  color: #f8fafc;
+  font-size: 15px;
+}
+
+.lr-ach-page__toolbar-title span {
+  color: #8b9bb0;
+  font-size: 12px;
+}
+
+.lr-ach-page__filters {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lr-ach-page__filter-select {
+  min-width: 116px;
+}
+
+.lr-ach-page__empty {
+  padding: 36px 20px;
+  border-radius: 14px;
+  border: 1px dashed rgba(148, 163, 184, 0.2);
+  color: #8b9bb0;
+  text-align: center;
+  font-size: 13px;
+}
+
+.lr-ach-page__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+}
+
+.lr-ach-page__card {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 13px;
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  background: rgba(13, 21, 35, 0.78);
+  transition: border-color 150ms ease, background 150ms ease;
+}
+
+.lr-ach-page__card.is-unlocked {
+  border-color: rgba(119, 185, 232, 0.24);
+  background: rgba(16, 26, 44, 0.86);
+}
+
+.lr-ach-page__card-top {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 11px;
+}
+
+.lr-ach-page__card-gem {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+}
+
+.lr-ach-page__card-copy {
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+}
+
+.lr-ach-page__card-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.lr-ach-page__card-title-row h3 {
+  margin: 0;
+  color: #f8fafc;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.lr-ach-page__card-tier {
+  padding: 1px 6px;
+  border-radius: 6px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  color: #94a3b8;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.lr-ach-page__card-pts {
+  color: #94a3b8;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.lr-ach-page__card-copy p {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.lr-ach-page__equip-btn {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  background: rgba(15, 23, 42, 0.8);
+  color: #e2e8f0;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.lr-ach-page__equip-btn:hover:not(:disabled) {
+  border-color: rgba(56, 189, 248, 0.65);
+  background: rgba(56, 189, 248, 0.14);
+}
+
+.lr-ach-page__equip-btn.is-equipped {
+  border-color: rgba(56, 189, 248, 0.72);
+  background: rgba(56, 189, 248, 0.22);
+  color: #e0f2fe;
+}
+
+.lr-ach-page__equip-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.lr-ach-page__card-foot {
+  display: grid;
+  gap: 6px;
+}
+
+.lr-ach-page__card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: #8b9bb0;
+}
+
+.lr-ach-page__card-meta strong {
+  color: #e2e8f0;
+  font-variant-numeric: tabular-nums;
+}
+
+.lr-ach-page__card-bar {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.lr-ach-page__card-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #475569, #64748b);
+}
+
+.lr-ach-page__steps {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.lr-ach-page__steps span {
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.18);
+}
+
+@media (max-width: 1100px) {
+  .lr-ach-page__hero {
+    grid-template-columns: 1fr;
+  }
+
+  .lr-ach-page__score-block {
+    padding-right: 0;
+    padding-bottom: 14px;
+    border-right: 0;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  }
+
+  .lr-ach-page__workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .lr-ach-page__sidebar {
+    display: flex;
+    overflow-x: auto;
+  }
+
+  .lr-ach-page__cat-btn {
+    width: auto;
+    min-width: 146px;
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 780px) {
+  .lr-ach-page__ladder-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .lr-ach-page__slots,
+  .lr-ach-page__grid {
+    grid-template-columns: 1fr;
+  }
+}

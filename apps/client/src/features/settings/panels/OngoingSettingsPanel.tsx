@@ -1,5 +1,5 @@
 import type { OngoingDisplaySettings } from "../../ongoing/OngoingReadOnlyModel";
-import { ongoingCacheTtlOptions, ongoingDetailCountOptions, ongoingMatchCountOptions, opggRegionOptions, opggTierOptions } from "../../ongoing/ongoingSettings";
+import { ongoingCacheTtlOptions, ongoingDetailCountMax, ongoingDetailCountOptions, ongoingMatchCountOptions, opggRegionOptions, opggTierOptions } from "../../ongoing/ongoingSettings";
 import { SettingsRow, SettingsSection, SettingsSelect, SettingsStatus, SettingsStepper, SettingsSwitch, SettingsRadioGroup } from "../SettingsControls";
 import type { SettingsPanelContext } from "../settingsPanelContext";
 
@@ -38,6 +38,9 @@ export function OngoingSettingsPanel({ settings, updateSection, ongoingDisplaySe
       </SettingsRow>
       <SettingsRow title="英雄数据来源" description="选择玩家卡片英雄池的数据来源。">
         <SettingsSelect value={ongoingDisplaySettings.championUsageMode} label="英雄数据来源" options={[{ id: "recent", label: "近期使用" }, { id: "mastery", label: "英雄熟练度" }, { id: "none", label: "不显示" }]} disabled={!ongoingDisplaySettings.showChampionPool} onChange={(value) => updateDisplay({ championUsageMode: value })}/>
+      </SettingsRow>
+      <SettingsRow title="打野偏好" description="可以为有打野历史的其他玩家按需查看。">
+        <SettingsSelect value={ongoingDisplaySettings.jungleDisplay ?? "junglers"} label="打野偏好" options={[{ id: "junglers", label: "本局打野" }, { id: "all", label: "有打野战绩的玩家" }, { id: "none", label: "关闭" }]} onChange={(value) => updateDisplay({ jungleDisplay: value === "all" || value === "none" ? value : "junglers" })}/>
       </SettingsRow>
       <SettingsRow title="强化战绩条边界" description="在玩家卡片的近期战绩小条上显示更明确的边界。">
         <SettingsSwitch checked={ongoingDisplaySettings.showMatchHistoryItemBorder} label="强化战绩条边界" onChange={(checked) => updateDisplay({ showMatchHistoryItemBorder: checked })}/>
@@ -80,8 +83,11 @@ export function OngoingSettingsPanel({ settings, updateSection, ongoingDisplaySe
         <SettingsRow title="对局战绩分析数量" description="每名玩家用于近期表现摘要的战绩数量。">
           <SettingsStepper value={ongoing.matchCount} min={20} max={200} options={ongoingMatchCountOptions} label="对局战绩分析数量" suffix="场" onChange={(value) => updateSection("ongoing", { matchCount: value })}/>
         </SettingsRow>
-        <SettingsRow title="打野详情样本上限" description="仅对局中的打野分析使用，每名玩家最多读取 12 场有效样本。">
-          <SettingsStepper value={Math.min(ongoing.detailCount, 12)} min={1} max={12} options={ongoingDetailCountOptions} label="打野详情样本上限" suffix="场" onChange={(value) => updateSection("ongoing", { detailCount: value })}/>
+        <SettingsRow title="推断开黑所需场次" description="同队共同对局达到该数量后标记为开黑。">
+          <SettingsStepper value={ongoing.premadeMatchThreshold} min={2} max={20} options={[3, 5, 8, 10, 15, 20]} label="推断开黑所需场次" suffix="场" onChange={(value) => updateSection("ongoing", { premadeMatchThreshold: value })}/>
+        </SettingsRow>
+        <SettingsRow title="打野详情样本上限" description="对局中每名玩家用于打野分析的有效样本上限。">
+          <SettingsStepper value={ongoing.detailCount} min={1} max={ongoingDetailCountMax} options={ongoingDetailCountOptions} label="打野详情样本上限" suffix="场" onChange={(value) => updateSection("ongoing", { detailCount: value })}/>
         </SettingsRow>
         <SettingsRow title="分析缓存时间" description="近期战绩摘要在本机的缓存有效期。">
           <SettingsSelect value={String(ongoing.cacheTtlMinutes)} label="分析缓存时间" options={ongoingCacheTtlOptions.map((minutes) => ({ id: String(minutes), label: minutes === 60 ? "1 小时" : `${minutes} 分钟` }))} onChange={(value) => updateSection("ongoing", { cacheTtlMinutes: Number(value) as 10 | 30 | 60 })}/>

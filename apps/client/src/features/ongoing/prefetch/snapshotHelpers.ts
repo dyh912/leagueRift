@@ -1,4 +1,4 @@
-import { filterStatsByQueue, loadSummaryCache } from "../ongoingSummaryCache";
+import { filterStatsByQueue, loadSummaryWindow } from "../ongoingSummaryCache";
 import type {
   CurrentGamePlayer,
   CurrentGamePlayerStats,
@@ -12,7 +12,8 @@ export type SnapshotListener = (snapshot: CurrentGameSnapshot) => void;
 /** 单名玩家战绩摘要异步状态补丁 */
 export type PlayerSummaryPatch =
   | { status: "loading" }
-  | { stats?: CurrentGamePlayerStats }
+  | { deepLoading: boolean; deepError?: string }
+  | { stats?: CurrentGamePlayerStats; requestedCount: number }
   | { error: string; empty: boolean };
 
 /** 触发实时或模拟对局预取的配置项 */
@@ -25,6 +26,7 @@ export type RefreshOptions = {
 
 /** 按对局阶段返回身份轮询间隔毫秒数 */
 export function ongoingRefreshIntervalMs(phase?: string): number {
+  if (phase === "game-start") return 850;
   return phase === "champ-select" ? 2_500 : 5_000;
 }
 
@@ -88,6 +90,53 @@ export function snapshotGameKey(snapshot: CurrentGameSnapshot): string {
   return `${snapshot.platformId ?? snapshot.region ?? "local"}:${snapshot.localPuuid ?? ""}:${snapshot.gameId ?? ""}:${snapshot.queueId ?? ""}:${players}`;
 }
 
+function activePhase(phase: CurrentGameSnapshot["phase"]): boolean {
+  return phase === "champ-select" || phase === "game-start" || phase === "in-game";
+}
+
+function confirmedId(gameId?: string): string | undefined {
+  return gameId && gameId !== "0" && gameId !== "-1" ? gameId : undefined;
+}
+
+/** 阵容晚于阶段更新时，同一局继续使用已发出的按玩家请求。 */
+export function canContinueLiveSummary(previous: CurrentGameSnapshot | undefined, next: CurrentGameSnapshot): boolean {
+  if (!previous || !activePhase(previous.phase) || !activePhase(next.phase)
+    || previous.localPuuid !== next.localPuuid || previous.platformId !== next.platformId
+    || previous.region !== next.region || previous.queueId !== next.queueId) return false;
+  const oldId = confirmedId(previous.gameId);
+  const nextId = confirmedId(next.gameId);
+  if (oldId && nextId) return oldId === nextId;
+  if (next.phase === "champ-select" && previous.phase !== "champ-select") return false;
+  const visible = new Set(snapshotPlayers(next).filter((player) => isResolvedPuuid(player.puuid)).map((player) => player.puuid));
+  return snapshotPlayers(previous).some((player) => player.puuid !== next.localPuuid && visible.has(player.puuid));
+}
+
+/** 对局编号已确认时，跨加载阶段保留尚未回填的已知阵容。 */
+export function retainLoadingRoster(next: CurrentGameSnapshot, previous?: CurrentGameSnapshot): CurrentGameSnapshot {
+  if (!previous || !activePhase(previous.phase) || (next.phase !== "game-start" && next.phase !== "in-game")
+    || !confirmedId(next.gameId) || next.gameId !== previous.gameId || next.localPuuid !== previous.localPuuid
+    || next.platformId !== previous.platformId || next.region !== previous.region || next.queueId !== previous.queueId) return next;
+  const known = new Set(snapshotPlayers(next).filter((player) => isResolvedPuuid(player.puuid)).map((player) => player.puuid));
+  const teams = [...next.teams];
+  for (const oldTeam of previous.teams) {
+    const index = teams.findIndex((team) => team.id === oldTeam.id);
+    const team = teams[index];
+    const carried = oldTeam.players.filter((player) => isResolvedPuuid(player.puuid) && !known.has(player.puuid));
+    if (!carried.length) continue;
+    if (!team) {
+      teams.push({ ...oldTeam, players: carried });
+    } else {
+      const bySummoner = new Map(carried.filter((player) => player.summonerId).map((player) => [player.summonerId, player]));
+      const players = team.players.map((player) =>
+        !isResolvedPuuid(player.puuid) ? bySummoner.get(player.summonerId) ?? player : player);
+      const canAppend = team.players.length < oldTeam.players.length
+        && team.players.every((player) => oldTeam.players.some((old) => old.puuid === player.puuid));
+      teams[index] = { ...team, players: canAppend ? [...players, ...carried] : players };
+    }
+  }
+  return { ...next, teams };
+}
+
 /** 深拷贝返回给调用方的快照副本 */
 export function cloneSnapshot(snapshot: CurrentGameSnapshot): CurrentGameSnapshot {
   return {
@@ -148,14 +197,17 @@ export function mergeIdentitySnapshot(
       : previous.teams).map((team) => ({
       ...team,
       players: team.players.map((player, index) => {
-        const previousPlayer = (isResolvedPuuid(player.puuid) ? previousByPuuid.get(player.puuid) : undefined)
-          ?? previousBySlot.get(playerSlotKey(team.id, player, index));
+        const slot = previousBySlot.get(playerSlotKey(team.id, player, index));
+        const previousPlayer = isResolvedPuuid(player.puuid)
+          ? previousByPuuid.get(player.puuid)
+          : slot?.puuid === player.puuid ? slot : undefined;
         const nextPlayer = {
           ...player,
           stats: previousPlayer?.stats,
           summaryStatus: previousPlayer?.summaryStatus,
           summaryLoading: previousPlayer?.summaryLoading,
           summaryError: previousPlayer?.summaryError,
+          summaryRequestedCount: previousPlayer?.summaryRequestedCount,
           deepLoading: previousPlayer?.deepLoading,
           deepError: previousPlayer?.deepError,
           encounterInfo: previousPlayer?.encounterInfo,
@@ -184,17 +236,21 @@ export function prepareSummaryLoadingWithRetention(
   platform?: string,
   queueId?: number,
   queueScope: OngoingAnalysisSettings["queueScope"] = "all",
+  queueTag?: string,
+  deepMatchCount = matchCount,
 ): {
   snapshot: CurrentGameSnapshot;
   missingPuuids: string[];
+  deepPuuids: string[];
 } {
-  const missingPuuids: string[] = [];
-  const seen = new Set<string>();
+  const missingPuuids = new Set<string>();
+  const deepPuuids = new Set<string>();
   const next: CurrentGameSnapshot = {
     ...snapshot,
     teams: snapshot.teams.map((team) => ({
       ...team,
-      players: team.players.map((player) => {
+      players: team.players.map((original) => {
+        const player = retainExistingSummaries ? original : { ...original, deepLoading: undefined, deepError: undefined };
         if (!isResolvedPuuid(player.puuid)) {
           if (player.summaryStatus === "empty" && !player.summaryLoading && !player.summaryError) return player;
           return {
@@ -205,6 +261,7 @@ export function prepareSummaryLoadingWithRetention(
           };
         }
         if (retainExistingSummaries && player.stats) {
+          if ((player.summaryRequestedCount ?? (player.stats.recent.length || matchCount)) < deepMatchCount) deepPuuids.add(player.puuid);
           if (player.summaryStatus === "success" && !player.summaryLoading && !player.summaryError) return player;
           return {
             ...player,
@@ -213,9 +270,12 @@ export function prepareSummaryLoadingWithRetention(
             summaryError: undefined,
           };
         }
-        const rawCached = loadSummaryCache(player.puuid, matchCount, ttlMinutes, platform);
-        const cached = rawCached && filterStatsByQueue(rawCached, queueId, queueScope);
-        if (rawCached && !cached) {
+        const window = loadSummaryWindow(player.puuid, deepMatchCount, ttlMinutes, platform, queueTag);
+        const cached = window && filterStatsByQueue(window.stats, queueId, queueScope);
+        if ((cached && window && window.requestedCount < deepMatchCount) || (!cached && deepMatchCount > matchCount)) {
+          deepPuuids.add(player.puuid);
+        }
+        if (window && !cached && window.requestedCount >= deepMatchCount) {
           return { ...player, stats: undefined, summaryStatus: "empty", summaryLoading: false, summaryError: undefined };
         }
         if (cached) {
@@ -226,14 +286,18 @@ export function prepareSummaryLoadingWithRetention(
           return {
             ...player,
             stats: cached,
+            summaryRequestedCount: window?.requestedCount,
             summaryStatus: "success",
             summaryLoading: false,
             summaryError: undefined,
           };
         }
+        missingPuuids.add(player.puuid);
+        if (retainExistingSummaries && player.summaryStatus === "error") return player;
         return {
           ...player,
           stats: undefined,
+          summaryRequestedCount: undefined,
           summaryStatus: "queued",
           summaryLoading: false,
           summaryError: undefined,
@@ -243,26 +307,7 @@ export function prepareSummaryLoadingWithRetention(
     premadeGroups: snapshot.premadeGroups.map((group) => ({ ...group, playerPuuids: [...group.playerPuuids] })),
   };
 
-  for (const team of next.teams) {
-    for (const player of team.players) {
-      if (!isResolvedPuuid(player.puuid)) {
-        continue;
-      }
-      if (retainExistingSummaries && player.stats) {
-        continue;
-      }
-      const rawCached = loadSummaryCache(player.puuid, matchCount, ttlMinutes, platform);
-      if (rawCached) {
-        continue;
-      }
-      if (!seen.has(player.puuid)) {
-        seen.add(player.puuid);
-        missingPuuids.push(player.puuid);
-      }
-    }
-  }
-
-  return { snapshot: next, missingPuuids };
+  return { snapshot: next, missingPuuids: [...missingPuuids], deepPuuids: [...deepPuuids] };
 }
 
 /** 判断摘要错误信息是否表示“暂无近期战绩”的空数据态 */

@@ -392,145 +392,13 @@ pub async fn search_player_profile(
     query: String,
     region: Option<String>,
 ) -> Result<FriendRankingEntry, BridgeError> {
-    let query = query.trim();
-    if !valid_display_field(query, 128)
-        || region
-            .as_deref()
-            .is_some_and(|value| !valid_display_field(value, 32))
-    {
-        return Err(BridgeError::LeagueClientRequest(
-            "invalid summoner search".to_owned(),
-        ));
-    }
-    let normalized_query = normalize_summoner_query(query);
-    let query = normalized_query.as_str();
-    let connection = find_lcu_connection();
-    let has_lcu_connection = connection.is_some();
-    let current_platform = connection.as_ref().and_then(current_connection_platform);
-    let requested_wegame_area = match region.as_deref().map(str::trim) {
-        Some(value) if !value.is_empty() && !matches!(value, "当前大区" | "艾欧尼亚（当前）") => {
-            wegame_area_id(None, Some(value))
-        }
-        Some("当前大区") | Some("艾欧尼亚（当前）") => {
-            current_platform
-                .as_deref()
-                .and_then(|platform| wegame_area_id(Some(platform), None))
-        }
-        _ => wegame_area_id(current_platform.as_deref(), None),
-    };
-
-    if let Some(connection) = connection {
-        let client = lcu_client()?;
-        if let Ok(selected_platform) = resolve_search_platform(region.as_deref(), &connection) {
-            let is_current_region = Some(selected_platform.as_str()) == current_platform.as_deref();
-
-            if is_current_region {
-                if let Ok(current) = lcu_get::<LcuSummoner>(
-                    &client,
-                    &connection,
-                    "/lol-summoner/v1/current-summoner",
-                )
-                .await
-                {
-                    let current_name = normalized_summoner_name(&current);
-                    if query_matches_profile(
-                        query,
-                        &current.puuid,
-                        &current_name,
-                        current.tag_line.as_deref(),
-                    ) {
-                        return friend_entry_from_summoner(
-                            &client,
-                            &connection,
-                            current,
-                            true,
-                            "当前账号",
-                        )
-                        .await;
-                    }
-                }
-
-                if let Ok(friends) = fetch_friend_profiles(&client, &connection).await {
-                    if let Some(friend) = friends.into_iter().find(|friend| {
-                        query_matches_profile(
-                            query,
-                            &friend.id,
-                            &friend.game_name,
-                            friend.tag_line.as_deref(),
-                        )
-                    }) {
-                        return friend_entry_from_profile(&client, &connection, friend, "League 好友")
-                            .await;
-                    }
-                }
-
-                if let Some(summoner) = search_lcu_summoner(&client, &connection, query).await? {
-                    return friend_entry_from_summoner(
-                        &client,
-                        &connection,
-                        summoner,
-                        false,
-                        "搜索结果",
-                    )
-                    .await;
-                }
-            } else {
-                if valid_public_identifier(query) {
-                    return friend_entry_from_puuid_in_platform(
-                        &client,
-                        &connection,
-                        query,
-                        &selected_platform,
-                        "搜索结果",
-                        None,
-                        None,
-                        None,
-                    )
-                    .await;
-                }
-
-                if let Some((name, tag)) = split_riot_id(query) {
-                    let riot_id = format!("{name}#{tag}");
-                    if let Some(summoner) =
-                        search_lcu_summoner(&client, &connection, &riot_id).await?
-                    {
-                        return friend_entry_from_puuid_in_platform(
-                            &client,
-                            &connection,
-                            &summoner.puuid,
-                            &selected_platform,
-                            "搜索结果",
-                            Some(normalized_summoner_name(&summoner)),
-                            summoner.tag_line,
-                            summoner.profile_icon_id.map(i64::from),
-                        )
-                        .await;
-                    }
-                }
-            }
-        }
-    }
-
-    if let Ok(Some(profile)) = search_wegame_profile(&state, query, requested_wegame_area).await {
-        return Ok(friend_entry_from_wegame_profile(profile));
-    }
-
-    if !has_lcu_connection {
-        return Err(BridgeError::LeagueClientRequest(
-            "WeGame 本地会话不可用；请保持 WeGame 登录并重试".to_owned(),
-        ));
-    }
-    Err(BridgeError::LeagueClientRequest(
-        "没有找到匹配的召唤师；请使用完整的 Riot ID（名称#标语）".to_owned(),
-    ))
+    player_search::first_profile(&state, &query, region.as_deref()).await
 }
 
 fn friend_entry_from_wegame_profile(profile: WeGameProfile) -> FriendRankingEntry {
     let platform_id = wegame_platform_id(profile.area_id).map(str::to_owned);
-    let region = Some(
-        wegame_area_name(profile.area_id)
-            .to_owned(),
-    );
+    let region = Some(platform_id.as_deref().map(platform_display_name)
+        .unwrap_or_else(|| wegame_area_name(profile.area_id).to_owned()));
     FriendRankingEntry {
         summoner_level: None,
         id: format!("wegame-{}", uuid::Uuid::new_v4().simple()),
@@ -557,38 +425,13 @@ fn friend_entry_from_wegame_profile(profile: WeGameProfile) -> FriendRankingEntr
 async fn search_lcu_summoner(
     client: &Client,
     connection: &LcuConnection,
-    query: &str,
+    puuid: &str,
 ) -> Result<Option<LcuSummoner>, BridgeError> {
-    let normalized_query = normalize_summoner_query(query);
-    let query = normalized_query.as_str();
-    let mut candidates = Vec::new();
-    if valid_public_identifier(query) {
-        candidates.push(format!("/lol-summoner/v1/summoners/puuid/{query}"));
+    if !valid_public_identifier(puuid) {
+        return Ok(None);
     }
-    if let Some((name, tag)) = split_riot_id(query) {
-        candidates.push(format!(
-            "/lol-summoner/v1/summoners?name={}",
-            encode_query_component(&format!("{name}#{tag}")),
-        ));
-        candidates.push(format!(
-            "/lol-summoner/v1/summoners?name={}",
-            encode_query_component(name),
-        ));
-    } else {
-        candidates.push(format!(
-            "/lol-summoner/v1/summoners?name={}",
-            encode_query_component(query),
-        ));
-    }
-
-    for path in candidates {
-        if let Ok(summoner) = lcu_get::<LcuSummoner>(client, connection, &path).await {
-            if !summoner.puuid.is_empty() {
-                return Ok(Some(summoner));
-            }
-        }
-    }
-    Ok(None)
+    let path = format!("/lol-summoner/v1/summoners/puuid/{puuid}");
+    Ok(lcu_get::<LcuSummoner>(client, connection, &path).await.ok().filter(|profile| profile.puuid == puuid))
 }
 
 async fn friend_entry_from_puuid_in_platform(
@@ -644,105 +487,6 @@ async fn friend_entry_from_puuid_in_platform(
         match_history_available: None,
         assets: None,
         champion_mastery: None,
-        hero_ranking_candidates: None,
-        hero_ranking: None,
-    })
-}
-
-async fn friend_entry_from_profile(
-    client: &Client,
-    connection: &LcuConnection,
-    profile: FriendProfile,
-    default_status: &str,
-) -> Result<FriendRankingEntry, BridgeError> {
-    let ranked = fetch_ranked(client, connection, &profile.id)
-        .await
-        .unwrap_or_default()
-        .into_iter()
-        .map(FriendRankedEntry::from)
-        .collect();
-    let platform_id = current_connection_platform(connection);
-    let (assets, champion_mastery) = fetch_player_collections(
-        client,
-        connection,
-        profile.summoner_id,
-        &profile.id,
-        profile.is_current_user,
-    )
-    .await;
-    Ok(FriendRankingEntry {
-        summoner_level: None,
-        id: profile.id,
-        game_name: profile.game_name,
-        tag_line: profile.tag_line,
-        profile_icon_id: profile.profile_icon_id,
-        region: platform_id
-            .as_deref()
-            .map(platform_display_name)
-            .or_else(|| connection.region.clone()),
-        platform_id,
-        availability: profile.availability,
-        game_status: if profile.game_status.is_empty() {
-            default_status.to_owned()
-        } else {
-            profile.game_status
-        },
-        is_current_user: profile.is_current_user,
-        privacy: CareerPrivacy::Unknown,
-        privacy_source: None,
-        ranked,
-        ranked_status: None,
-        match_history_available: None,
-        assets,
-        champion_mastery,
-        hero_ranking_candidates: None,
-        hero_ranking: None,
-    })
-}
-
-async fn friend_entry_from_summoner(
-    client: &Client,
-    connection: &LcuConnection,
-    summoner: LcuSummoner,
-    is_current_user: bool,
-    game_status: &str,
-) -> Result<FriendRankingEntry, BridgeError> {
-    let ranked = fetch_ranked(client, connection, &summoner.puuid)
-        .await
-        .unwrap_or_default()
-        .into_iter()
-        .map(FriendRankedEntry::from)
-        .collect();
-    let platform_id = current_connection_platform(connection);
-    let (assets, champion_mastery) = fetch_player_collections(
-        client,
-        connection,
-        summoner.summoner_id,
-        &summoner.puuid,
-        is_current_user,
-    )
-    .await;
-    Ok(FriendRankingEntry {
-        summoner_level: summoner.summoner_level,
-        id: summoner.puuid.clone(),
-        game_name: normalized_summoner_name(&summoner),
-        tag_line: summoner.tag_line,
-        profile_icon_id: summoner.profile_icon_id.map(i64::from),
-        region: platform_id
-            .as_deref()
-            .map(platform_display_name)
-            .or_else(|| connection.region.clone()),
-        platform_id,
-        availability: String::new(),
-        game_status: game_status.to_owned(),
-        is_current_user,
-        privacy: normalize_career_privacy(summoner.privacy.as_deref()),
-        privacy_source: Some("lcu"),
-        ranked,
-        ranked_status: None,
-        match_history_available: None,
-        assets,
-        champion_mastery,
         hero_ranking_candidates: None,
         hero_ranking: None,
     })

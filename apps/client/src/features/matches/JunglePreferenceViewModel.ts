@@ -273,9 +273,10 @@ function percentage(value: number): string {
   return `${Math.round(value * 100)}%`;
 }
 
-function decimal(value: number | null): string {
+function decimal(value: number | null, single = false): string {
   if (value === null) return "—";
-  return value >= 10 ? value.toFixed(1) : value.toFixed(2).replace(/\.?0+$/, "");
+  if (single && Number.isInteger(value)) return String(value);
+  return value.toFixed(1);
 }
 
 function timeLabel(seconds: number | null | undefined): string | undefined {
@@ -306,7 +307,7 @@ function objectiveMetrics(data: JunglePreferenceData, mode: JungleObjectiveTextM
       key: "voidgrub",
       icon: "voidgrub",
       label: single ? "潮虫" : "场均潮虫",
-      value: decimal(objectives.avgVoidgrubs),
+      value: decimal(objectives.avgVoidgrubs, single),
       firstTime: timeLabel(objectives.avgFirstVoidgrubTime),
     },
     {
@@ -319,21 +320,21 @@ function objectiveMetrics(data: JunglePreferenceData, mode: JungleObjectiveTextM
       key: "herald",
       icon: "herald",
       label: single ? "先锋" : "场均先锋",
-      value: decimal(objectives.avgHeralds),
+      value: decimal(objectives.avgHeralds, single),
       firstTime: timeLabel(objectives.avgFirstHeraldTime),
     },
     {
       key: "dragon",
       icon: "dragon",
       label: single ? "小龙" : "场均小龙",
-      value: decimal(objectives.avgDragons),
+      value: decimal(objectives.avgDragons, single),
       firstTime: timeLabel(objectives.avgFirstDragonTime),
     },
     {
       key: "baron",
       icon: "baron",
       label: single ? "大龙" : "场均大龙",
-      value: decimal(objectives.avgBarons),
+      value: decimal(objectives.avgBarons, single),
       firstTime: timeLabel(objectives.avgFirstBaronTime),
     },
   ];

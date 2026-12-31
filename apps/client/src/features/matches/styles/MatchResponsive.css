@@ -22,29 +22,6 @@
 .asset-grid strong { display: block; }
 .asset-grid span { color: #8993a4; font-size: 9px; }
 .asset-grid strong { margin-top: 3px; color: #f3f4f8; font-size: 20px; }
-.encounter-card button {
-  width: 100%;
-  display: grid;
-  grid-template-columns: 28px minmax(0,1fr) auto;
-  gap: 8px;
-  align-items: center;
-  padding: 6px 0;
-  border: 0;
-  border-top: 1px solid rgba(255,255,255,.05);
-  color: #dce1e9;
-  background: transparent;
-  text-align: left;
-  cursor: pointer;
-}
-.encounter-card button:hover { background: rgba(255,255,255,.035); }
-.encounter-card button img { width: 28px; height: 28px; border-radius: 6px; object-fit: cover; }
-.encounter-card button span { min-width: 0; }
-.encounter-card button strong,
-.encounter-card button small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.encounter-card button strong { font-size: 9px; }
-.encounter-card button small { margin-top: 2px; color: #788293; font-size: 7px; }
-.encounter-card button > b { color: #9da7b6; font-size: 8px; white-space: nowrap; }
-.encounter-card p { margin: 0; color: #737d8d; font-size: 9px; }
 .match-history-feed { padding: 0; border: 0; background: transparent; box-shadow: none; backdrop-filter: none; }
 
 .match-cards .match-row {

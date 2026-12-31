@@ -13,7 +13,6 @@ import {
   positionName,
   queueCategory,
   queueRanked,
-  rankedTierName,
 } from "../../../game-data";
 import type { DetailParticipant } from "../jungleRoleResolver";
 import { percentageValue, shouldShowCreepScoreContext } from "../matchDisplayRules";
@@ -330,55 +329,32 @@ export function buildOverview(matches: RecentMatch[]) {
 
 export function collectEncounters(matches: RecentMatch[], side: "allyRoster" | "enemyRoster", selfPuuid?: string) {
   const players = new Map<string, MatchRosterPlayer & { games: number; wins: number }>();
+  const seen = new Set<string>();
+  const owner = selfPuuid?.trim().toLowerCase();
   for (const match of matches) {
-    for (const player of match[side] ?? []) {
-      if (!player.puuid || player.puuid === selfPuuid) continue;
-      const current = players.get(player.puuid) ?? { ...player, games: 0, wins: 0 };
+    const roster = match[side] ?? [];
+    const arena = match.arenaTeams ?? [];
+    const arenaOwner = arena.find(team => team.players.some(player => player.puuid?.toLowerCase() === owner))?.teamIdentifier ?? match.teamIdentifier;
+    const members = arena.length && arenaOwner
+      ? arena.filter(team => (team.teamIdentifier === arenaOwner) === (side === "allyRoster")).flatMap(team => team.players)
+      : roster;
+    for (const player of members) {
+      const id = player.puuid?.trim().toLowerCase();
+      if (!id || id === owner || id.startsWith("unknown-") || !match.gameId) continue;
+      const key = `${match.gameId}:${id}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const current = players.get(id) ?? { ...player, games: 0, wins: 0 };
+      current.tagLine ||= player.tagLine;
+      current.profileIconId ??= player.profileIconId;
       current.games += 1;
-      current.wins += side === "allyRoster"
-        ? Number(match.win)
-        : Number(!match.win);
-      players.set(player.puuid, current);
+      current.wins += Number(side === "allyRoster" ? match.win : !match.win);
+      players.set(id, current);
     }
   }
   return [...players.values()]
-    .sort((left, right) => right.games - left.games || right.wins - left.wins)
-    .slice(0, 5);
-}
-
-export function normalizeSearchQuery(value: string): string {
-  const trimmed = value.replace(/＃/g, "#").replace(/\s+#\s*/g, "#").replace(/\s+/g, " ").trim();
-  if (trimmed.includes("#")) return trimmed;
-  const parts = trimmed.split(" ");
-  if (parts.length >= 2) {
-    const tag = parts[parts.length - 1];
-    if (/^[\p{Letter}\p{Number}_-]{2,}$/u.test(tag)) {
-      return `${parts.slice(0, -1).join(" ")}#${tag}`;
-    }
-  }
-  return trimmed;
-}
-
-export function searchKey(value?: string): string {
-  return (value ?? "").toLocaleLowerCase().replace(/\s+/g, "").replace(/＃/g, "#");
-}
-
-export function profileMatchesSearch(
-  query: string,
-  profile: Pick<FriendRankingEntry, "id" | "gameName" | "tagLine" | "region" | "platformId" | "gameStatus">,
-): boolean {
-  const needle = searchKey(query);
-  if (!needle) return false;
-  const riotId = profile.tagLine ? `${profile.gameName}#${profile.tagLine}` : "";
-  return [
-    profile.id,
-    profile.gameName,
-    profile.tagLine,
-    riotId,
-    profile.region,
-    profile.platformId,
-    profile.gameStatus,
-  ].some((value) => searchKey(value).includes(needle));
+    .filter(player => player.games >= 2)
+    .sort((left, right) => right.games - left.games || right.wins - left.wins);
 }
 
 export function profileFromQuickSummoner(summoner: QuickSummoner): FriendRankingEntry {
@@ -448,40 +424,4 @@ export function friendStatusLabel(friend: Pick<FriendRankingEntry, "availability
   if (availability === "online" || availability === "chat") return friend.gameStatus || "在线";
   if (availability === "away") return "离开";
   return "离线";
-}
-
-export function rankedDivisionLabel(division?: string): string {
-  return division && division.toUpperCase() !== "NA" ? ` ${division.toUpperCase()}` : "";
-}
-
-export function primaryRankedEntry(friend: FriendRankingEntry) {
-  return friend.ranked.find((entry) => entry.queue === "RANKED_SOLO_5x5" && entry.tier !== "NA")
-    ?? friend.ranked.find((entry) => entry.tier !== "NA");
-}
-
-export function searchRankLabel(friend: FriendRankingEntry): string {
-  const ranked = primaryRankedEntry(friend);
-  return ranked
-    ? `${rankedTierName(ranked.tier)}${rankedDivisionLabel(ranked.division)} · ${ranked.leaguePoints} LP`
-    : "未定级";
-}
-
-export function searchRecordLabel(friend: FriendRankingEntry): string {
-  const ranked = primaryRankedEntry(friend);
-  if (!ranked) return "暂无排位数据";
-  return ranked.losses == null
-    ? `${ranked.wins} 胜 · 负场暂无`
-    : `${ranked.wins} 胜 ${ranked.losses} 负`;
-}
-
-export function shortPlayerId(id: string): string {
-  return id.length > 18 ? `${id.slice(0, 8)}...${id.slice(-6)}` : id;
-}
-
-export function summonerMatchesQuery(item: Pick<QuickSummoner, "gameName" | "tagLine" | "label" | "gameStatus">, query: string): boolean {
-  const needle = query.trim().toLocaleLowerCase();
-  if (!needle) return true;
-  return [item.gameName, item.tagLine, item.label, item.gameStatus]
-    .filter(Boolean)
-    .some((value) => value?.toLocaleLowerCase().includes(needle));
 }
