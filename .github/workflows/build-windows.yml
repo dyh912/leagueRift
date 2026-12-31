@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: "可选：若填写 tag（如 v1.2.1），构建完成后同步上传至对应 GitHub Release"
+        description: "可选：若填写 tag（如 v1.2.2），构建完成后同步上传至对应 GitHub Release"
         required: false
         default: ""
 
@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   build-windows:
-    name: Build Windows x64 NSIS Installer
+    name: Build & Sign Windows x64 NSIS Installer
     runs-on: windows-latest
     steps:
       - name: Checkout repository
@@ -46,25 +46,54 @@ jobs:
           npm run check
           npm run lint
 
-      - name: Build Windows NSIS installer (.exe)
+      - name: Build & sign Windows NSIS installer (.exe)
         run: npm run desktop:build
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
 
-      - name: Collect artifacts & compute SHA-256
+      - name: Collect artifacts, generate latest.json & compute SHA-256
         shell: pwsh
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
           New-Item -ItemType Directory -Force -Path dist-release | Out-Null
-          $installers = Get-ChildItem -Path "apps/desktop/src-tauri/target/release/bundle/nsis" -Filter "*-setup.exe"
-          if ($installers.Count -eq 0) {
+          $pkg = Get-Content "package.json" -Raw | ConvertFrom-Json
+          $version = $pkg.version
+          $tag = if ($env:RELEASE_TAG -and $env:RELEASE_TAG.StartsWith("v")) { $env:RELEASE_TAG } else { "v$version" }
+          $nsisDir = "apps/desktop/src-tauri/target/release/bundle/nsis"
+          $installer = Get-ChildItem -Path $nsisDir -Filter "*-setup.exe" | Select-Object -First 1
+          if (-not $installer) {
             throw "No NSIS setup.exe found after desktop:build"
           }
-          $lines = @()
-          foreach ($file in $installers) {
-            Copy-Item -Path $file.FullName -Destination (Join-Path "dist-release" $file.Name) -Force
-            $hash = (Get-FileHash -Path $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
-            $lines += "$hash  $($file.Name)"
+          Copy-Item -Path $installer.FullName -Destination (Join-Path "dist-release" $installer.Name) -Force
+          $hash = (Get-FileHash -Path $installer.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $($installer.Name)" | Set-Content -Path "dist-release/SHA256SUMS.txt" -Encoding UTF8
+
+          $sigPath = "$($installer.FullName).sig"
+          if (Test-Path $sigPath) {
+            Copy-Item -Path $sigPath -Destination (Join-Path "dist-release" "$($installer.Name).sig") -Force
+            $signature = (Get-Content $sigPath -Raw).Trim()
+            $releaseNotesObj = Get-Content "apps/client/src/features/update/currentRelease.json" -Raw | ConvertFrom-Json
+            $notes = if ($releaseNotesObj.notes) { $releaseNotesObj.notes } else { "LeagueRift $version" }
+            $downloadUrl = "https://github.com/$($env:GITHUB_REPOSITORY)/releases/download/$tag/$($installer.Name)"
+            $manifest = [ordered]@{
+              version   = $version
+              notes     = $notes
+              pub_date  = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+              platforms = [ordered]@{
+                "windows-x86_64" = [ordered]@{
+                  signature = $signature
+                  url       = $downloadUrl
+                }
+              }
+            }
+            $manifest | ConvertTo-Json -Depth 5 | Set-Content -Path "dist-release/latest.json" -Encoding UTF8
+            Write-Output "Generated signed updater manifest: dist-release/latest.json"
+          } else {
+            Write-Warning "No .sig file found (TAURI_SIGNING_PRIVATE_KEY not configured); skipping latest.json"
           }
-          $lines | Set-Content -Path "dist-release/SHA256SUMS.txt" -Encoding UTF8
-          Get-Content "dist-release/SHA256SUMS.txt"
+          Get-ChildItem "dist-release" | Select-Object Name, Length
 
       - name: Upload installer artifact
         uses: actions/upload-artifact@v4
@@ -82,4 +111,6 @@ jobs:
           generate_release_notes: true
           files: |
             dist-release/*-setup.exe
+            dist-release/*-setup.exe.sig
+            dist-release/latest.json
             dist-release/SHA256SUMS.txt

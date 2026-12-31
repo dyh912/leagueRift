@@ -8,7 +8,7 @@
 
 免费开源的 Windows 英雄联盟本地桌面助手。基于 **Tauri 2 + Rust 原生核心** 直连本机 LCU / SGP 客户端，集 **实时十人对局分析**、**OP.GG 英雄榜与一键符文出装**、**深度战绩与跨区搜索**、**7 阶铝箔宝石成就殿堂**、**单人全局 BP 模拟**、**对局自动化**、**本机 MCP** 与 **BYOK AI 教练** 于一体——全程本地运行、免登录、不上传隐私。
 
-[![最新版本](https://img.shields.io/badge/%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC-v1.2.1-6366f1?style=flat-square)](https://github.com/dyh912/leagueRift/releases/latest)
+[![最新版本](https://img.shields.io/badge/%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC-v1.2.2-6366f1?style=flat-square)](https://github.com/dyh912/leagueRift/releases/latest)
 [![Windows 构建](https://img.shields.io/github/actions/workflow/status/dyh912/leagueRift/build-windows.yml?style=flat-square&label=Windows%20EXE%20%E6%9E%84%E5%BB%BA)](https://github.com/dyh912/leagueRift/actions/workflows/build-windows.yml)
 [![平台](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0284c7?style=flat-square)](#下载与安装)
 [![协议](https://img.shields.io/badge/License-MIT-10b981?style=flat-square)](LICENSE)
@@ -18,7 +18,7 @@
 
 **[📥 下载 Windows 安装包 (.exe)](https://github.com/dyh912/leagueRift/releases/latest) · [🖥 实机界面预览](#实机界面展示) · [✨ 核心功能](#核心功能一览) · [🚀 快速上手](#第一次打开先试试这四件事) · [🛠 本地构建](#本地开发与构建)**
 
-下载最新 Release 中的 `LeagueRift_1.2.1_x64-setup.exe` 安装即可，开箱即用无需登录账号。
+下载最新 Release 中的 `LeagueRift_1.2.2_x64-setup.exe` 安装即可，开箱即用无需登录账号，且**内置基于 GitHub Releases 的签名自动远程更新**。
 
 [GitHub Actions 自动构建](https://github.com/dyh912/leagueRift/actions/workflows/build-windows.yml) · [隐私边界](#本地运行与隐私边界) · [常见问题](#常见问题) · [参与贡献](CONTRIBUTING.md) · [反馈问题](https://github.com/dyh912/leagueRift/issues)
 
@@ -122,10 +122,10 @@
 
 前往 [GitHub Releases](https://github.com/dyh912/leagueRift/releases/latest) 下载最新版安装程序：
 
-1. 下载 `LeagueRift_1.2.1_x64-setup.exe`（约 12.5 MB，纯 Rust + React 轻量打包）。
+1. 下载 `LeagueRift_1.2.2_x64-setup.exe`（约 12.6 MB，纯 Rust + React 轻量打包，后续版本可直接在应用内一键自动远程更新）。
 2. 可选：对照同页 `SHA256SUMS.txt` 校验文件完整性：
    ```powershell
-   Get-FileHash .\LeagueRift_1.2.1_x64-setup.exe -Algorithm SHA256
+   Get-FileHash .\LeagueRift_1.2.2_x64-setup.exe -Algorithm SHA256
    ```
 3. 双击安装运行；由于当前未购买商业 Authenticode 代码签名证书，Windows SmartScreen 首次运行时可能会弹出提示，点击「更多信息 → 仍要运行」即可。
 

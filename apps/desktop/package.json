@@ -1,7 +1,7 @@
 {
   "name": "@leaguerift/desktop",
   "private": true,
-  "version": "1.2.1",
+  "version": "1.2.2",
   "scripts": {
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build"

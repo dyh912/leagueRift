@@ -76,10 +76,14 @@ function errorFromException(exception: unknown, fallback: UpdateErrorCode): Upda
 }
 
 function validateUpdateResponse(update: Update): void {
-  const raw = update.rawJson ?? {};
+  const raw = (update.rawJson ?? {}) as Record<string, unknown>;
   const version = typeof raw.version === "string" && raw.version ? raw.version : update.version;
-  const url = raw.url;
-  const signature = raw.signature;
+  const platforms = raw.platforms && typeof raw.platforms === "object"
+    ? (raw.platforms as Record<string, { url?: unknown; signature?: unknown } | undefined>)
+    : undefined;
+  const platformEntry = platforms?.[LEAGUERIFT_UPDATE_TARGET] ?? platforms?.["windows-x86_64-nsis"];
+  const url = raw.url ?? platformEntry?.url;
+  const signature = raw.signature ?? platformEntry?.signature;
   const publishedAt = raw.pub_date;
   if (!semverParts(version)) throw new Error(`INVALID_RESPONSE:${version}`);
   if (!isSupportedWindowsUpdateArtifact(url)) throw new Error("INVALID_RESPONSE:url");

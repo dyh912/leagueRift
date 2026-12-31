@@ -1,6 +1,6 @@
 [package]
 name = "leaguerift-desktop"
-version = "1.2.1"
+version = "1.2.2"
 description = "LeagueRift Windows League of Legends local companion"
 edition = "2024"
 default-run = "leaguerift-desktop"
@@ -29,6 +29,7 @@ serde_json = "1"
 sha2 = "0.10"
 sysinfo = "0.37"
 tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-updater = "2"
 thiserror = "2"
 tokio = { version = "1", features = ["io-util", "macros", "net", "rt-multi-thread", "sync", "time"] }
 tokio-tungstenite = { version = "0.26", features = ["native-tls"] }

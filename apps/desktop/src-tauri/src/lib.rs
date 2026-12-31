@@ -43,6 +43,7 @@ use window_controls::{handle_window_event, initialize, respond_close_request, se
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let app = tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .register_asynchronous_uri_scheme_protocol("leaguerift", |_context, request, responder| {
             let path = request
                 .uri()
